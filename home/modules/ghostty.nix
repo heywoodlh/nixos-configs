@@ -83,6 +83,7 @@ in {
           ];
         }
         // optionalAttrs (stdenv.hostPlatform.isLinux) {
+          window-theme = "ghostty";
           quick-terminal-position = "top";
           quick-terminal-size = "97%";
           quick-terminal-autohide = false;

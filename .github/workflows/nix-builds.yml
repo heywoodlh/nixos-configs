@@ -186,18 +186,27 @@ jobs:
             wait "$heartbeat_pid" 2>/dev/null || true
           }
           trap cleanup EXIT
-          nix eval --accept-flake-config --json .#nixosConfigurations --apply 'builtins.attrNames' |
-            jq -r '.[]' |
-            while IFS= read -r name; do
-              echo "Validating NixOS configuration: $name"
-              nix eval --impure --accept-flake-config --raw ".#nixosConfigurations.$name.config.system.build.toplevel.drvPath" >/dev/null
+          retry() {
+            local attempt=1
+            until "$@"; do
+              if [ "$attempt" -ge 3 ]; then
+                return 1
+              fi
+              attempt=$((attempt + 1))
+              echo "retrying ($attempt/3): $*" >&2
+              sleep 20
             done
-          nix eval --accept-flake-config --json .#homeConfigurations --apply 'builtins.attrNames' |
-            jq -r '.[]' |
-            while IFS= read -r name; do
-              echo "Validating Home Manager configuration: $name"
-              nix eval --impure --accept-flake-config --raw ".#homeConfigurations.$name.activationPackage.drvPath" >/dev/null
-            done
+          }
+          configs="$(retry nix eval --accept-flake-config --json .#nixosConfigurations --apply 'builtins.attrNames')"
+          for name in $(printf '%s' "$configs" | jq -r '.[]'); do
+            echo "Validating NixOS configuration: $name"
+            retry nix eval --impure --accept-flake-config --raw ".#nixosConfigurations.$name.config.system.build.toplevel.drvPath" >/dev/null
+          done
+          homes="$(retry nix eval --accept-flake-config --json .#homeConfigurations --apply 'builtins.attrNames')"
+          for name in $(printf '%s' "$homes" | jq -r '.[]'); do
+            echo "Validating Home Manager configuration: $name"
+            retry nix eval --impure --accept-flake-config --raw ".#homeConfigurations.$name.activationPackage.drvPath" >/dev/null
+          done
 
       - name: Build configurations
         if: github.event_name == 'push'
@@ -282,12 +291,22 @@ jobs:
             wait "$heartbeat_pid" 2>/dev/null || true
           }
           trap cleanup EXIT
-          nix eval --accept-flake-config --json .#darwinConfigurations --apply 'builtins.attrNames' |
-            jq -r '.[]' |
-            while IFS= read -r name; do
-              echo "Evaluating nix-darwin configuration: $name"
-              nix eval --accept-flake-config --raw ".#darwinConfigurations.$name.config.system.build.toplevel.drvPath" >/dev/null
+          retry() {
+            local attempt=1
+            until "$@"; do
+              if [ "$attempt" -ge 3 ]; then
+                return 1
+              fi
+              attempt=$((attempt + 1))
+              echo "retrying ($attempt/3): $*" >&2
+              sleep 20
             done
+          }
+          hosts="$(retry nix eval --accept-flake-config --json .#darwinConfigurations --apply 'builtins.attrNames')"
+          for name in $(printf '%s' "$hosts" | jq -r '.[]'); do
+            echo "Evaluating nix-darwin configuration: $name"
+            retry nix eval --accept-flake-config --raw ".#darwinConfigurations.$name.config.system.build.toplevel.drvPath" >/dev/null
+          done
 
       - name: Build configuration
         if: github.event_name == 'push'

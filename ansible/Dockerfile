@@ -14,7 +14,7 @@ ENV ANSIBLE_REMOTE_TMP="/tmp/ansible"
 ENTRYPOINT [ "/docker-entrypoint.sh", "/bin/bash", "/nixos-configs/ansible/entrypoint.sh" ]
 
 # Debian target
-FROM docker.io/heywoodlh/systemd:debian AS debian-test
+FROM docker.io/heywoodlh/systemd:debian-trixie AS debian-test
 
 COPY ansible/server/files/scripts/install-ansible.sh /install-ansible.sh
 RUN /install-ansible.sh \

@@ -8,6 +8,61 @@
 with lib;
 with lib.types; let
   cfg = config.heywoodlh.nixos.sunshine;
+  niri = "${pkgs.niri}/bin/niri";
+  useKde = config.heywoodlh.nixos.kde.enable;
+  wakeMonitors =
+    if useKde
+    then "${pkgs.kdePackages.libkscreen}/bin/kscreen-doctor -d on"
+    else "${niri} msg action power-on-monitors";
+  powerOnMonitors =
+    if useKde
+    then "QT_QPA_PLATFORM=wayland DISPLAY=:0 ${pkgs.kdePackages.libkscreen}/bin/kscreen-doctor --dpms on"
+    else "${niri} msg action power-on-monitors";
+  # Dummy HDMI adapters only advertise a fixed EDID mode list, so inject
+  # client resolutions as custom modes before switching to them.
+  autoAdjustRes =
+    if useKde
+    then
+      pkgs.writeShellScript "res.sh" ''
+        output="HDMI-A-1"
+        width="''${SUNSHINE_CLIENT_WIDTH}"
+        height="''${SUNSHINE_CLIENT_HEIGHT}"
+        fps="''${SUNSHINE_CLIENT_FPS}"
+
+        have_mode="$(${pkgs.kdePackages.libkscreen}/bin/kscreen-doctor -j | ${pkgs.jq}/bin/jq -r --arg o "$output" --argjson w "$width" --argjson h "$height" '.outputs[] | select(.name == $o) | .modes[] | select(.size.width == $w and .size.height == $h) | .id' | head -n1)"
+        if [[ -z "$have_mode" ]]
+        then
+          ${pkgs.kdePackages.libkscreen}/bin/kscreen-doctor "output.$output.addCustomMode.$width.$height.$((''${fps%%.*} * 1000)).reduced"
+        fi
+
+        ${pkgs.kdePackages.libkscreen}/bin/kscreen-doctor "output.$output.mode.''${width}x''${height}@''${fps}" | grep -q 'not found'
+        if [[ "$?" == 0 ]]
+        then
+           msg="$(date) unable to automatically adjust resolution, falling back to 1080 -- requested resolution: ''${width}x''${height}@''${fps}"
+           echo "$msg" | tee -a /tmp/sunshine-res.log
+           ${pkgs.libnotify}/bin/notify-send "Unable to automatically adjust resolution, see /tmp/sunshine-res.log"
+           ${pkgs.kdePackages.libkscreen}/bin/kscreen-doctor "output.$output.mode.1920x1080@60" || true
+        else
+           echo "$(date) successfully adjusted resolution: ''${width}x''${height}@''${fps}" | tee -a /tmp/sunshine-res.log
+        fi
+      ''
+    else
+      pkgs.writeShellScript "res.sh" ''
+        output="HDMI-A-1"
+        width="''${SUNSHINE_CLIENT_WIDTH}"
+        height="''${SUNSHINE_CLIENT_HEIGHT}"
+        fps="''${SUNSHINE_CLIENT_FPS}"
+
+        if ! ${niri} msg output "$output" mode "''${width}x''${height}@''${fps}" 2>/dev/null
+        then
+           msg="$(date) unable to automatically adjust resolution, falling back to 1080 -- requested resolution: ''${width}x''${height}@''${fps}"
+           echo "$msg" | tee -a /tmp/sunshine-res.log
+           ${pkgs.libnotify}/bin/notify-send "Unable to automatically adjust resolution, see /tmp/sunshine-res.log"
+           ${niri} msg output "$output" mode "1920x1080@60" || true
+        else
+           echo "$(date) successfully adjusted resolution: ''${width}x''${height}@''${fps}" | tee -a /tmp/sunshine-res.log
+        fi
+      '';
 in {
   options.heywoodlh.nixos.sunshine = {
     enable = mkOption {
@@ -47,7 +102,7 @@ in {
       "autovt@tty1".enable = false;
     };
 
-    heywoodlh.nixos.kde.enable = true;
+    heywoodlh.nixos.kde.enable = mkDefault true;
 
     # Add input rules comparable to Steam for Sunshine to work with/without Steam
     services.udev.packages = [
@@ -58,19 +113,28 @@ in {
       })
     ];
 
-    # Use KDE autologin
-    services.displayManager = {
-      gdm.enable = lib.mkForce false;
-      defaultSession = lib.mkForce "plasma";
-      sddm = {
-        enable = true;
-        wayland.enable = true;
-      };
-    };
-    services.displayManager.autoLogin = {
-      enable = true;
-      user = cfg.user;
-    };
+    services.displayManager =
+      lib.mkMerge [
+        (lib.mkIf useKde {
+          gdm.enable = lib.mkForce false;
+          defaultSession = lib.mkForce "plasma";
+          sddm = {
+            enable = true;
+            wayland.enable = true;
+          };
+        })
+        (lib.mkIf (!useKde) {
+          gdm.enable = lib.mkForce true;
+          defaultSession = lib.mkForce "niri";
+          sddm.enable = lib.mkForce false;
+        })
+        {
+          autoLogin = {
+            enable = true;
+            user = cfg.user;
+          };
+        }
+      ];
 
     # https://github.com/orgs/LizardByte/discussions/439#discussioncomment-15813284
     security.wrappers.conntrack = lib.mkIf config.services.sunshine.enable {
@@ -90,7 +154,7 @@ in {
           ${config.security.wrapperDir}/conntrack -E -e new -p tcp --dport ${toString (config.services.sunshine.settings.port - 5)} | \
           while read line; do
             echo "New Sunshine connection detected, waking up the monitors"
-            ${pkgs.kdePackages.libkscreen}/bin/kscreen-doctor -d on
+            ${wakeMonitors}
             sleep 5
           done
         '';
@@ -121,34 +185,11 @@ in {
           back_button_timeout = 2000;
           origin_web_ui_allowed = "wan";
         }
+        // lib.optionalAttrs (!useKde) {
+          capture = "wlr";
+        }
         // lib.optionalAttrs cfg.dynamic {
-          global_prep_cmd = let
-            # Dummy HDMI adapters only advertise a fixed EDID mode list, so inject
-            # client resolutions as custom modes before switching to them.
-            autoAdjustRes = pkgs.writeShellScript "res.sh" ''
-              output="HDMI-A-1"
-              width="''${SUNSHINE_CLIENT_WIDTH}"
-              height="''${SUNSHINE_CLIENT_HEIGHT}"
-              fps="''${SUNSHINE_CLIENT_FPS}"
-
-              have_mode="$(${pkgs.kdePackages.libkscreen}/bin/kscreen-doctor -j | ${pkgs.jq}/bin/jq -r --arg o "$output" --argjson w "$width" --argjson h "$height" '.outputs[] | select(.name == $o) | .modes[] | select(.size.width == $w and .size.height == $h) | .id' | head -n1)"
-              if [[ -z "$have_mode" ]]
-              then
-                ${pkgs.kdePackages.libkscreen}/bin/kscreen-doctor "output.$output.addCustomMode.$width.$height.$((''${fps%%.*} * 1000)).reduced"
-              fi
-
-              ${pkgs.kdePackages.libkscreen}/bin/kscreen-doctor "output.$output.mode.''${width}x''${height}@''${fps}" | grep -q 'not found'
-              if [[ "$?" == 0 ]]
-              then
-                 msg="$(date) unable to automatically adjust resolution, falling back to 1080 -- requested resolution: ''${width}x''${height}@''${fps}"
-                 echo "$msg" | tee -a /tmp/sunshine-res.log
-                 ${pkgs.libnotify}/bin/notify-send "Unable to automatically adjust resolution, see /tmp/sunshine-res.log"
-                 ${pkgs.kdePackages.libkscreen}/bin/kscreen-doctor "output.$output.mode.1920x1080@60" || true
-              else
-                 echo "$(date) successfully adjusted resolution: ''${width}x''${height}@''${fps}" | tee -a /tmp/sunshine-res.log
-              fi
-            '';
-          in
+          global_prep_cmd =
             builtins.toJSON [
               {
                 do = "${autoAdjustRes}";
@@ -163,7 +204,7 @@ in {
             {
               name = "Desktop";
               prep-cmd = {
-                do = "QT_QPA_PLATFORM=wayland DISPLAY=:0 ${pkgs.kdePackages.libkscreen}/bin/kscreen-doctor --dpms on";
+                do = powerOnMonitors;
                 undo = [""];
               };
               image-path = "desktop.png";
@@ -175,7 +216,7 @@ in {
               detached = ["${pkgs.util-linux}/bin/setsid ${pkgs.steam}/bin/steam steam://open/bigpicture"];
               output = "/tmp/steam.txt";
               prep-cmd = {
-                do = "QT_QPA_PLATFORM=wayland DISPLAY=:0 ${pkgs.kdePackages.libkscreen}/bin/kscreen-doctor --dpms on";
+                do = powerOnMonitors;
                 undo = ["${pkgs.util-linux}/bin/setsid ${pkgs.steam}/bin/steam steam://close/bigpicture"];
               };
               image-path = "steam.png";
@@ -194,8 +235,8 @@ in {
         imports = [
           (plasma-manager + /modules/default.nix)
         ];
-        programs.noctalia.enable = lib.mkForce false;
-        programs.plasma = {
+        programs.noctalia.enable = lib.mkIf useKde (lib.mkForce false);
+        programs.plasma = lib.mkIf useKde {
           kscreenlocker.autoLock = false;
         };
         home.file.".config/fish/config.fish".text = ''

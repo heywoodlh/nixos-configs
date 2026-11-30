@@ -62,6 +62,8 @@ in {
       ignoreDhcpDns = true;
     };
     tor.enable = mkForce false;
+    # Niri is the console session; KDE remains the default elsewhere
+    kde.enable = mkForce false;
     gaming = {
       enable = true;
       console = true;
@@ -86,6 +88,9 @@ in {
 
   hardware.nvidia.moduleParams.nvidia.NVreg_EnableResizableBar = 1;
 
+  # Wayland session for the TV/gamepad setup
+  heywoodlh.niri.enable = mkForce true;
+
   #boot.loader.systemd-boot.edk2-uefi-shell.enable = true;
   boot.loader.systemd-boot.windows."11".efiDeviceHandle = "HD1i32768a1";
 
@@ -104,17 +109,17 @@ in {
 
   networking = {
     interfaces = {
-      enp4s0 = {
-        wakeOnLan.enable = true;
-      };
+      enp0s31f6.wakeOnLan.enable = true;
+      enp2s0.wakeOnLan.enable = true;
     };
-    firewall = {
-      interfaces.enp2s0.allowedTCPPorts = [47990];
-      allowedUDPPorts = [
-        9
-        5353 # shanocast
-      ];
+    firewall.interfaces = {
+      enp0s31f6.allowedTCPPorts = [47990];
+      enp2s0.allowedTCPPorts = [47990];
     };
+    firewall.allowedUDPPorts = [
+      9
+      5353 # shanocast
+    ];
   };
 
   # Allow mdns for shanocast
@@ -123,6 +128,12 @@ in {
     settings.reflector.enable-reflector = true;
     openFirewall = true;
   };
+
+  # Keep magic-packet wake armed on both NICs after every resume, not just at link creation
+  powerManagement.resumeCommands = ''
+    ${pkgs.ethtool}/bin/ethtool -s enp0s31f6 wol g
+    ${pkgs.ethtool}/bin/ethtool -s enp2s0 wol g
+  '';
 
   home-manager.users.heywoodlh = let
     apple-music = pkgs.writeShellScriptBin "apple-music" ''
@@ -146,6 +157,23 @@ in {
       autostart = [
         apple-music-desktop
       ];
+    };
+
+    # Suspend on idle is allowed; monitors never power off while the session is awake
+    programs.noctalia.settings.idle = {
+      behavior_order = mkForce ["lock" "suspend"];
+      behavior = {
+        screen-off = {
+          enabled = mkForce false;
+          timeout = mkForce 0;
+          locked_timeout = mkForce 0;
+        };
+        suspend = {
+          enabled = mkForce true;
+          timeout = 1800;
+          action = "lock_and_suspend";
+        };
+      };
     };
   };
 

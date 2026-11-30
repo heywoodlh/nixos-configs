@@ -74,7 +74,8 @@
     "nls_iso8859-1"
   ];
   boot.kernelModules = ["kvm-intel"];
-  boot.kernelParams = ["i915.enable_psr=1"];
+  # PSR stalls the panel for seconds on this Tiger Lake host (drm/intel#3496)
+  boot.kernelParams = ["i915.enable_psr=0"];
 
   networking.useDHCP = lib.mkDefault true;
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";

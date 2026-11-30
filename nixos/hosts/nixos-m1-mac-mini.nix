@@ -103,18 +103,6 @@
   };
 
   home-manager.users.heywoodlh = {
-    heywoodlh.home.paseo = {
-      desktop = true;
-      server = {
-        enable = true;
-        address = "100.109.94.126:6767";
-        hostnames = [
-          "nixos-m1-mac-mini"
-          "nixos-m1-mac-mini.barn-banana.ts.net"
-        ];
-      };
-    };
-
     wayland.windowManager.niri.extraConfig = ''
       output "eDP-1" {
         scale 1

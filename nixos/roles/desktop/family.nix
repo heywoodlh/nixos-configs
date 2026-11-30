@@ -192,13 +192,7 @@ in {
     backupCommand = "${pkgs.coreutils}/bin/rm -f";
     users.family = {...}: {
       home.stateVersion = "25.05";
-      heywoodlh.home = {
-        llm = {
-          enable = true;
-          lmstudio.paseo = true;
-        };
-        paseo.desktop = true;
-      };
+      heywoodlh.home.llm.enable = true;
       home.activation.flatpak = ''
         echo "Installing Flatpaks..."
         ${pkgs.gnome-software}/bin/gnome-software --quit || true # kill gnome-software so flatpaks show up in search

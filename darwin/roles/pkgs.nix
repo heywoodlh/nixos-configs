@@ -88,7 +88,6 @@ in {
       "microsoft-powerpoint"
       "moonlight"
       "oversight"
-      "paseo"
       "proton-drive"
       "remoteviewer"
       "rustdesk"

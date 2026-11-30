@@ -65,17 +65,6 @@
   systemd.services.nix-daemon.serviceConfig.MemoryHigh = "3G";
 
   home-manager.users.heywoodlh.heywoodlh.home = {
-    paseo = {
-      desktop = true;
-      server = {
-        enable = true;
-        address = "100.74.91.97:6767";
-        hostnames = [
-          "nixos-nuc"
-          "nixos-nuc.barn-banana.ts.net"
-        ];
-      };
-    };
     t3 = {
       enable = true;
       address = "100.74.91.97";

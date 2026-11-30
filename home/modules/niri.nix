@@ -416,12 +416,20 @@ in {
               window-rule = {
                 match._props.title = "^(Authentication Required|Authenticate|Open File|Save File|File Upload|Save As|Open|Choose.*|Select.*)$";
                 open-floating = true;
+                open-focused = true;
               };
             }
             {
               window-rule = {
                 match._props.title = "^(Quick Access — 1Password)$";
                 open-floating = true;
+                open-focused = true;
+              };
+            }
+            {
+              window-rule = {
+                match._props."app-id" = "(?i)^(1password|com\\.onepassword\\.1Password)$";
+                open-focused = true;
               };
             }
             {

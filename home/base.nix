@@ -356,16 +356,6 @@ with lib; let
       for cross-host SSH/HTTP access.
     '';
   };
-  paseoSetup = pkgs.writeShellScriptBin "paseo-setup" ''
-    mkdir -p $HOME/.paseo
-    ${op-wrapper} read "op://Personal/7bkci4xv2d3irixcw2ulqzsqxi/notesPlain" > $HOME/.paseo/.env
-    chmod 600 $HOME/.paseo/.env
-    if systemctl --user list-units | grep -q paseo.service
-    then
-      echo "Restarting paseo to apply environment variables"
-      systemctl --user restart paseo.service
-    fi
-  '';
   aercCred = pkgs.writeShellScript "cred.sh" ''
     mkdir -p ~/.config/aerc
 
@@ -545,7 +535,6 @@ in {
       lumoSetup
       juabsdSetup
       tangledSyncWrapper
-      paseoSetup
       iambClearcache
     ])
     ++ lib.optional config.heywoodlh.home.spotify-soloist.enable soloistWrapper;

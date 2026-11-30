@@ -103,18 +103,6 @@
       fi
     '';
     heywoodlh.home = {
-      paseo = {
-        desktop = true;
-        server = {
-          enable = true;
-          address = "100.67.47.0:6767";
-          webui = true;
-          hostnames = [
-            "nixos-ops"
-            "nixos-ops.barn-banana.ts.net"
-          ];
-        };
-      };
       hermes = {
         enable = true;
         dashboard = {

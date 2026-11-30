@@ -472,6 +472,9 @@ in {
             dwt = {};
           };
         };
+        gestures = {
+          hot-corners.off = {};
+        };
         layout = {
           gaps = 5;
           struts = {

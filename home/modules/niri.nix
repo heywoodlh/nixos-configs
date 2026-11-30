@@ -20,6 +20,8 @@ with lib; let
   lockCmd = "${noctaliaMsg} session lock";
   onepasswordToggle = pkgs.writeShellScriptBin "1password-toggle.sh" ''
     ps aux | grep -i "1password" | grep -iq silent || ${onepasswordCfg.wrapper}/bin/1password-gui-wrapper --silent --ozone-platform=wayland
+    # Quick Access must map after the chord's key release or 1Password repeats the last key (niri#4826)
+    ${pkgs.coreutils}/bin/sleep 0.15
     ${onepasswordCfg.wrapper}/bin/1password-gui-wrapper --quick-access
   '';
   screenshotScript = pkgs.writeShellScriptBin "screenshot.sh" ''
@@ -566,7 +568,11 @@ in {
             "Super+L" = {spawn-sh = "${lockCmd}";};
           }
           // optionalAttrs onepasswordCfg.enable {
-            "Ctrl+Super+S" = {spawn = ["${onepasswordToggle}/bin/1password-toggle.sh"];};
+            # a toggle must fire once per press, not repeat while the chord is held
+            "Ctrl+Super+S" = {
+              spawn = ["${onepasswordToggle}/bin/1password-toggle.sh"];
+              _props.repeat = false;
+            };
           };
       };
     };

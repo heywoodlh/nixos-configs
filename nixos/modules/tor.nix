@@ -5,7 +5,6 @@ with lib.types;
 
 let
   cfg = config.heywoodlh.nixos.tor;
-  username = config.heywoodlh.defaults.user.name;
 in {
   options.heywoodlh.nixos.tor = {
     enable = mkOption {
@@ -26,17 +25,6 @@ in {
   };
 
   config = mkIf cfg.enable {
-    # Configure LibreWolf to use Tor's built-in SOCKS proxy
-    home-manager.users.${username} = {
-      heywoodlh.home.librewolf = {
-        enable = true;
-        socks = {
-          proxy = mkForce "127.0.0.1";
-          port = mkForce 9050;
-        };
-      };
-    };
-
     environment.systemPackages = lib.optionals (pkgs.stdenv.hostPlatform.isx86_64) [
       pkgs.tor-browser
     ];

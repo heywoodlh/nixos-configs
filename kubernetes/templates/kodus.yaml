@@ -53,6 +53,10 @@ data:
   API_RABBITMQ_ENABLED: "true"
   API_RABBITMQ_WAIT: "true"
   RABBITMQ_USER: "kodus"
+  API_GITHUB_APP_ID: "@github_app_id@"
+  GLOBAL_GITHUB_CLIENT_ID: "@github_client_id@"
+  WEB_GITHUB_INSTALL_URL: "@github_install_url@"
+  WEB_OAUTH_GITHUB_CLIENT_ID: "@github_client_id@"
   API_NOTIFICATION_EMAIL_PROVIDER: "smtp"
   API_SMTP_HOST: "protonmail-bridge.default.svc.cluster.local"
   API_SMTP_PORT: "25"
@@ -474,6 +478,11 @@ spec:
                 secretKeyRef:
                   name: kodus
                   key: code_management_secret
+            - name: WEB_OAUTH_GITHUB_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: github_app_client_secret
           startupProbe:
             httpGet:
               path: /api/health
@@ -654,6 +663,16 @@ spec:
                 secretKeyRef:
                   name: kodus
                   key: github_webhook_url
+            - name: API_GITHUB_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: github_app_client_secret
+            - name: API_GITHUB_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: github_app_private_key
           startupProbe:
             httpGet:
               path: /health/simple
@@ -801,6 +820,16 @@ spec:
                 secretKeyRef:
                   name: kodus
                   key: github_webhook_url
+            - name: API_GITHUB_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: github_app_client_secret
+            - name: API_GITHUB_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: github_app_private_key
           startupProbe:
             httpGet:
               path: /health/live
@@ -959,6 +988,16 @@ spec:
                 secretKeyRef:
                   name: kodus
                   key: github_webhook_url
+            - name: API_GITHUB_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: github_app_client_secret
+            - name: API_GITHUB_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: github_app_private_key
           startupProbe:
             httpGet:
               path: /health

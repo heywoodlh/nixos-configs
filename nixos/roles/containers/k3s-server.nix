@@ -1,12 +1,13 @@
-{ config, pkgs, home-manager, ... }:
-
-let
-  system = pkgs.stdenv.hostPlatform.system;
+{
+  config,
+  pkgs,
+  ...
+}: let
   lib = pkgs.lib;
 in {
-  networking.firewall.allowedTCPPorts = [ 6443 ];
+  networking.firewall.allowedTCPPorts = [6443];
   # https://docs.k3s.io/installation/requirements#networking
-  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 6443 2379 2380 8472 10250 51820 51821 5001 ];
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [6443 2379 2380 8472 10250 51820 51821 5001];
   networking.firewall.trustedInterfaces = [
     "cni+"
     "tailscale0" # for clustering
@@ -16,25 +17,42 @@ in {
       apiVersion: kubelet.config.k8s.io/v1beta1
       kind: KubeletConfiguration
       maxPods: 250
+      systemReserved:
+        memory: 40Gi
+      kubeReserved:
+        memory: 8Gi
+      evictionHard:
+        memory.available: 2Gi
+        nodefs.available: 10%
+        imagefs.available: 10%
+      evictionSoft:
+        memory.available: 6Gi
+      evictionSoftGracePeriod:
+        memory.available: 1m
     '';
+    resolvConf = pkgs.writeText "k3s-resolv.conf" (lib.concatMapStrings (ns: "nameserver ${ns}\n") config.networking.nameservers);
   in {
     package = pkgs.k3s_1_34;
     enable = true;
     role = "server";
     clusterInit = false;
     extraFlags = toString ([
-      "--disable=traefik"
-      "--kubelet-arg=config=${kubeletConf}"
-      "--kube-controller-manager-arg=node-cidr-mask-size=16"
-      "--cluster-cidr 10.42.0.0/16"
-      "--service-cidr=10.43.0.0/16"
-    ] ++ pkgs.lib.optionals (config.networking.hostName == "homelab") [
-      "--tls-san=homelab"
-      "--tls-san=nix-nvidia"
-      "--tls-san=100.108.77.60"
-      "--node-ip=192.168.1.22"
-      #"--cluster-reset" # If you change node hostname, uncomment this, rebuild, re-comment and then rebuild again -- completely resets the cluster (CATASTROPHIC DATA LOSS)
-    ]);
+        "--disable=traefik"
+        "--kubelet-arg=config=${kubeletConf}"
+        "--kube-controller-manager-arg=node-cidr-mask-size=16"
+        "--cluster-cidr 10.42.0.0/16"
+        "--service-cidr=10.43.0.0/16"
+      ]
+      ++ lib.optionals (config.networking.nameservers != []) [
+        "--resolv-conf=${resolvConf}"
+      ]
+      ++ pkgs.lib.optionals (config.networking.hostName == "homelab") [
+        "--tls-san=homelab"
+        "--tls-san=nix-nvidia"
+        "--tls-san=100.108.77.60"
+        "--node-ip=192.168.1.22"
+        #"--cluster-reset" # If you change node hostname, uncomment this, rebuild, re-comment and then rebuild again -- completely resets the cluster (CATASTROPHIC DATA LOSS)
+      ]);
   };
   environment.systemPackages = [
     pkgs.k3s
@@ -42,7 +60,7 @@ in {
   ];
 
   systemd.timers."k3s-cleanup-failed-admission" = {
-    wantedBy = [ "timers.target" ];
+    wantedBy = ["timers.target"];
     timerConfig = {
       OnBootSec = "5m";
       OnUnitActiveSec = "5m";
@@ -91,9 +109,9 @@ in {
       '';
     in {
       enable = true;
-      wantedBy = [ "multi-user.target" ];
-      after = [ "k3s.service" ];
-      partOf = [ "k3s.service" ];
+      wantedBy = ["multi-user.target"];
+      after = ["k3s.service"];
+      partOf = ["k3s.service"];
       description = "Setup k3s config for heywoodlh";
       path = with pkgs; [
         gnugrep
@@ -104,82 +122,6 @@ in {
         Type = "oneshot";
         User = "root";
         ExecStart = "${setupConfig}";
-      };
-    };
-    k3s-remove-failed-admissions = let
-      removeFailedPods = pkgs.writeShellScript "k3s-remove-failed-config" ''
-      '';
-    in {
-      enable = true;
-      wantedBy = [ "multi-user.target" ];
-      after = [ "k3s.service" ];
-      partOf = [ "k3s.service" ];
-    };
-
-    k3s-fix-dns = let
-      corednsConfigmap = pkgs.writeText "" ''
-        ---
-        kind: ConfigMap
-        metadata:
-          name: coredns
-          namespace: kube-system
-        apiVersion: v1
-        data:
-          Corefile: |
-            .:53 {
-                errors
-                health
-                ready
-                kubernetes cluster.local in-addr.arpa ip6.arpa {
-                  pods insecure
-                  fallthrough in-addr.arpa ip6.arpa
-                }
-                hosts /etc/coredns/NodeHosts {
-                  ttl 60
-                  reload 15s
-                  fallthrough
-                }
-                prometheus :9153
-                forward . 1.1.1.1 1.0.0.1
-                cache 30
-                loop
-                reload
-                loadbalance
-            }
-
-          NodeHosts: |
-            192.168.1.22 homelab
-      '';
-      fixDns = pkgs.writeShellScript "k3s-fix-dns" ''
-        until kubectl get nodes/homelab | grep -q Ready
-        do
-            echo "Waiting for node to be Ready"
-            sleep 5
-        done
-        echo "Node is ready, applying CoreDNS configmap"
-        kubectl apply -f ${corednsConfigmap}
-        echo "Restarting CoreDNS"
-        kubectl get -n kube-system pods | grep coredns | awk '{print $1}' | xargs kubectl -n kube-system delete pod
-      '';
-    in {
-      enable = config.networking.hostName == "homelab";
-      wantedBy = [ "multi-user.target" ];
-      after = [ "k3s.service" ];
-      partOf = [ "k3s.service" ];
-      description = "Fix for k3s DNS";
-      path = with pkgs; [
-        kubectl
-        gnugrep
-        gawk
-        findutils
-      ];
-      environment = {
-        KUBECONFIG = "/etc/rancher/k3s/k3s.yaml";
-      };
-      serviceConfig = {
-        Type = "oneshot";
-        User = "root";
-        ExecStart = "${fixDns}";
       };
     };
   };

@@ -34,6 +34,7 @@ applications=(
   "istio"
   "iperf"
   "juabsd-forwarder"
+  "kodus"
   "lancache"
   "lmstudio"
   "media"

@@ -671,6 +671,23 @@
           src = ./templates/kubevirt.yaml;
           version = "v1.4.0";
         };
+        kodus = mkKubeDrv "kodus" {
+          src = ./templates/kodus.yaml;
+          namespace = "kodus";
+          image_tag = "2.2.13";
+          postgres_image = "docker.io/pgvector/pgvector:pg16";
+          mongodb_image = "docker.io/mongo:8.3.13";
+          rabbitmq_image = "ghcr.io/kodustech/kodus-rabbitmq:4.2.2-kodus.1";
+          replicas = 1;
+          storage_size = "8Gi";
+          web_hostname = "kodus";
+          api_hostname = "kodus-api";
+          web_url = "https://kodus.heywoodlh.io";
+          # juabsd-ollama's inkling model, reached through the in-cluster forwarder that sets his required Host header.
+          llm_model = "inkling-2-mini:26b-a5b-nvfp4";
+          llm_base_url = "http://juabsd-forwarder.default.svc.cluster.local:8017/gptoss/v1";
+          config_checksum = builtins.hashFile "sha256" ./templates/kodus.yaml;
+        };
         # For whatever reason, Tailscale's 'tailscale.com/tailnet-ip' doesn't seem to work
         # Manually set the IPs in the Tailscale admin UI
         lancache = mkKubeDrv "lancache" {

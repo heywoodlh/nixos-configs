@@ -7,3 +7,4 @@ result
 
 # rendered by kubernetes/render.sh; published to the gitops branch
 kubernetes/manifests/*.yaml
+__pycache__/

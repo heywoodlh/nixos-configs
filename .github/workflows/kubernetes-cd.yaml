@@ -12,6 +12,10 @@ on:
       - '!kubernetes/**.md'
       - .github/workflows/kubernetes-cd.yaml
 
+concurrency:
+  group: kubernetes-cd-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   render-manifests:
     name: Check and apply all deployments
@@ -71,3 +75,92 @@ jobs:
           for file in ./manifests/*.yaml; do
             kubectl apply -f "$file"
           done
+
+      - name: Upload rendered manifests
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kubernetes-manifests
+          path: kubernetes/manifests
+          retention-days: 2
+
+  publish-manifests:
+    name: Publish manifests site
+    needs: render-manifests
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    env:
+      PAGES_REPO: heywoodlh/heywoodlh.io
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download rendered manifests
+        uses: actions/download-artifact@v5
+        with:
+          name: kubernetes-manifests
+          path: kubernetes/manifests
+
+      - name: Check for the deploy key
+        id: key
+        env:
+          HEYWOODLH_IO_KEY: ${{ secrets.HEYWOODLH_IO_KEY }}
+        run: |
+          if [[ -n "${HEYWOODLH_IO_KEY}" ]]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::HEYWOODLH_IO_KEY is not set; skipping the manifests site"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Load deploy key
+        if: steps.key.outputs.present == 'true'
+        uses: webfactory/ssh-agent@v0.9.1
+        with:
+          ssh-private-key: ${{ secrets.HEYWOODLH_IO_KEY }}
+
+      - name: Trust GitHub host key
+        if: steps.key.outputs.present == 'true'
+        run: ssh-keyscan github.com >> ~/.ssh/known_hosts
+
+      - name: Publish to heywoodlh.io
+        if: steps.key.outputs.present == 'true'
+        run: |
+          rev="$(git rev-parse --short=12 HEAD)"
+          git clone "git@github.com:${PAGES_REPO}.git" site
+          python3 kubernetes/pages/site.py \
+            --manifests kubernetes/manifests \
+            --out site/kubernetes \
+            --rev "${rev}" \
+            --rev-full "$(git rev-parse HEAD)" \
+            --date "$(git log -1 --format=%cI)" \
+            --subject "$(git log -1 --format=%s)" \
+            --keep 20
+
+          cd site
+          git add kubernetes
+          if git diff --cached --quiet; then
+            echo "manifests site already up to date for ${rev}"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "kubernetes: publish manifests for ${rev}"
+
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "push attempt ${attempt} failed; rebasing on the published site"
+            git pull --rebase origin main
+          done
+          echo "::error::could not publish the manifests site"
+          exit 1

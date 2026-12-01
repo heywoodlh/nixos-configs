@@ -33,6 +33,7 @@ def manifest_files(manifests_dir):
                 "name": name,
                 "size": human_size(os.path.getsize(path)),
                 "kinds": sorted(set(re.findall(r"^kind:\s*(\S+)", text, re.M))),
+                "facts": manifest_facts(text),
             }
         )
     return files
@@ -44,6 +45,130 @@ def human_size(size):
             return ("%d %s" % (size, unit)) if unit == "B" else ("%.1f %s" % (size, unit))
         size /= 1024.0
     return "%d B" % size
+
+
+KEY_RE = re.compile(r"^(?P<lead> *)(?P<dash>- +)?(?P<key>[A-Za-z0-9_.\-/]+):(?P<value>.*)$")
+VOLUME_SOURCES = {
+    "hostPath": "hostPath",
+    "emptyDir": "emptyDir",
+    "configMap": "configMap",
+    "secret": "secret",
+    "persistentVolumeClaim": "pvc",
+    "projected": "projected",
+    "downwardAPI": "downwardAPI",
+    "nfs": "nfs",
+    "csi": "csi",
+}
+
+
+def clean(value):
+    return value.strip().strip("\"'")
+
+
+def manifest_facts(text):
+    documents = []
+    service_ports = []
+    for doc in re.split(r"^---\s*$", text, flags=re.M):
+        kind = re.search(r"^kind:\s*(\S+)", doc, re.M)
+        if not kind:
+            continue
+        name = re.search(r"^  name:\s*(.+)$", doc, re.M)
+        documents.append({"kind": kind.group(1), "name": clean(name.group(1)) if name else ""})
+        if kind.group(1) == "Service":
+            service_ports.extend(re.findall(r"^\s+-?\s*port:\s*(\d+)", doc, re.M))
+
+    images, env, env_from, mounts, ports, resources = [], [], [], [], [], []
+    hostnames, volumes = [], []
+    replicas = None
+    namespace = ""
+    stack = []
+    volume = None
+    pending_mount = ""
+    awaiting_mount_name = False
+    env_block = None
+
+    for raw in text.splitlines():
+        line = raw.rstrip()
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        match = KEY_RE.match(line)
+        if not match:
+            continue
+        indent = len(match.group("lead")) + len(match.group("dash") or "")
+        key = match.group("key")
+        value = clean(match.group("value"))
+        while stack and stack[-1][0] >= indent:
+            stack.pop()
+        chain = [entry[1] for entry in stack]
+        stack.append((indent, key))
+
+        if key == "image" and value:
+            images.append(value)
+        elif key == "replicas" and value:
+            replicas = value
+        elif key in ("containerPort", "hostPort") and value:
+            ports.append(("container " if key == "containerPort" else "host ") + value)
+        elif key == "tailscale.com/hostname" and value:
+            hostnames.append(value)
+        elif key == "namespace" and value and not namespace:
+            namespace = value
+        elif key == "mountPath" and value:
+            entry = {"name": pending_mount, "path": value}
+            pending_mount = ""
+            awaiting_mount_name = not entry["name"]
+            mounts.append(entry)
+        elif key == "name" and "volumeMounts" in chain and value:
+            if awaiting_mount_name and mounts:
+                mounts[-1]["name"] = value
+                awaiting_mount_name = False
+            else:
+                pending_mount = value
+        elif "volumes" in chain:
+            in_source = any(entry[1] in VOLUME_SOURCES for entry in stack)
+            if key == "name" and value:
+                if in_source and volume is not None:
+                    volume["source"] = value
+                elif volume is None or indent <= volume["indent"]:
+                    volume = {"name": value, "type": "", "source": "", "indent": indent}
+                    volumes.append(volume)
+            elif key in VOLUME_SOURCES and volume is not None:
+                volume["type"] = VOLUME_SOURCES[key]
+            elif key == "path" and volume is not None and volume["type"] == "hostPath":
+                volume["source"] = value
+            elif key == "claimName" and volume is not None:
+                volume["source"] = value
+        elif "envFrom" in chain and key in ("secretRef", "configMapRef"):
+            env_from.append("secret" if key == "secretRef" else "configMap")
+        elif "env" in chain:
+            if key == "name" and value and chain and chain[-1] == "env":
+                env_block = {"name": value, "from": ""}
+                env.append(env_block)
+            elif key in ("secretKeyRef", "configMapKeyRef") and env_block is not None:
+                env_block["from"] = "secret" if key == "secretKeyRef" else "configMap"
+        elif "resources" in chain and key in ("cpu", "memory") and value:
+            scope = "limits" if "limits" in chain else ("requests" if "requests" in chain else "")
+            if scope:
+                entry = "%s %s: %s" % (scope, key, value)
+                if entry not in resources:
+                    resources.append(entry)
+
+    return {
+        "documents": documents,
+        "images": unique(images),
+        "env": [item["name"] + (" (from " + item["from"] + ")" if item["from"] else "") for item in env],
+        "envFrom": unique(env_from),
+        "volumes": [{"name": v["name"], "type": v["type"] or "volume", "source": v["source"]} for v in volumes],
+        "mounts": mounts,
+        "ports": unique(ports + ["service " + port for port in service_ports]),
+        "resources": resources,
+        "hostnames": unique(hostnames),
+        "replicas": replicas,
+        "namespace": namespace,
+    }
+
+
+def unique(values):
+    return list(dict.fromkeys(value for value in values if value))
 
 
 def load_revs(out_dir):
@@ -105,7 +230,25 @@ code, pre, input, select { font-family: monospace; }
 #search:focus { border-color: #adbdd2; box-shadow: 0 0 0 2px #4c566a; }
 #rev-picker { flex: 0 1 340px; min-width: 0; padding: 10px 12px; font-size: 14px; color: #2e3440; background: #eceff4; border: 1px solid #6c87ac; border-radius: 4px; }
 .hint { color: #adbdd2; font-size: 13px; margin: 6px 0 14px; }
-.files { border-top: 1px solid #4c566a; }
+.layout { display: flex; gap: 22px; align-items: flex-start; }
+.files { flex: 1 1 auto; min-width: 0; border-top: 1px solid #4c566a; }
+.file { cursor: pointer; }
+.file:hover { background: #353c4a; }
+.file.selected { background: #3b4252; }
+.file.selected a.name { color: #8fbcbb; }
+#details { flex: 0 0 380px; position: sticky; top: 12px; background: #343b49; border: 1px solid #4c566a; border-radius: 6px; padding: 14px 16px; max-height: calc(100vh - 24px); overflow: auto; font-size: 13px; line-height: 1.45; }
+#details[hidden] { display: none; }
+#details h3 { font-size: 15px; margin: 0 0 2px; word-break: break-all; }
+#details .sub { color: #adbdd2; font-size: 12px; margin-bottom: 6px; }
+#details h4 { font-family: monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #8fbcbb; margin: 14px 0 4px; }
+#details ul { list-style: none; margin: 0; padding: 0; }
+#details li { margin: 3px 0; word-break: break-word; }
+#details .val { color: #d8dee9; }
+#details .dim { color: #6c87ac; }
+#details .chip { display: inline-block; background: #434c5e; border-radius: 3px; padding: 1px 6px; margin: 2px 4px 2px 0; font-size: 12px; }
+#details .close { float: right; background: none; border: 0; color: #adbdd2; cursor: pointer; font-size: 18px; line-height: 1; padding: 0; }
+#details .close:hover { color: #fff; }
+#details a { color: #8fbcbb; }
 .file { display: flex; align-items: baseline; gap: 12px; padding: 7px 2px; border-bottom: 1px solid #3b4252; }
 .file a.name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .file .kinds { flex: 0 1 auto; min-width: 0; max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; color: #adbdd2; font-size: 12px; }
@@ -130,6 +273,8 @@ footer a:hover { color: #2e3440; }
   h1 { font-size: 24px; }
   .toolbar { flex-direction: column; }
   #search, #rev-picker { flex: 0 0 auto; width: 100%; }
+  .layout { flex-direction: column; }
+  #details { position: static; flex-basis: auto; width: 100%; order: -1; max-height: none; }
   .file { flex-wrap: wrap; }
   .file a.name { flex: 1 1 0; }
   .file .kinds { order: 3; flex: 1 0 100%; max-width: 100%; text-align: left; }
@@ -140,7 +285,6 @@ SCRIPT = r"""
 (function () {
   var data = window.__DATA__ || {};
   var files = data.files || [];
-  var revs = data.revs || [];
   var base = data.base || "";
   var revBase = data.revBase === undefined ? "" : data.revBase;
   var list = document.getElementById("files");
@@ -150,6 +294,8 @@ SCRIPT = r"""
   var loaded = {};
   var loweredCache = {};
   var prefetching = false;
+  var selected = "";
+  var details = document.getElementById("details");
 
   function escapeHtml(value) {
     return String(value).replace(/[&<>"]/g, function (c) {
@@ -250,7 +396,8 @@ SCRIPT = r"""
       list.innerHTML = rows.map(function (row) {
         var kinds = row.file.kinds || [];
         var shownKinds = kinds.slice(0, 3).join(" · ") + (kinds.length > 3 ? " +" + (kinds.length - 3) : "");
-        var head = '<div class="file"><a class="name" href="' + escapeHtml(base + row.file.name) + '">' +
+        var mark = row.file.name === selected ? " selected" : "";
+        var head = '<div class="file' + mark + '" data-name="' + escapeHtml(row.file.name) + '"><a class="name" href="' + escapeHtml(base + row.file.name) + '">' +
           (query ? highlight(row.file.name, query) : escapeHtml(row.file.name)) + "</a>" +
           '<span class="kinds" title="' + escapeHtml(kinds.join(", ")) + '">' + escapeHtml(shownKinds) + "</span>" +
           '<span class="size">' + escapeHtml(row.file.size) + "</span></div>";
@@ -260,8 +407,102 @@ SCRIPT = r"""
       }).join("");
     }
     var scope = prefetching ? "names, loading contents" : "names (fuzzy) and contents";
-    status.innerHTML = files.length + " manifests &middot; " + rows.length + " matching &middot; searching " + scope;
+    status.innerHTML = files.length + " manifests &middot; " + rows.length + " matching &middot; searching " +
+      scope + " &middot; click a file for deployment details";
   }
+
+  function section(title, items) {
+    if (!items.length) return "";
+    return "<h4>" + title + "</h4><ul>" + items.map(function (item) {
+      return "<li>" + item + "</li>";
+    }).join("") + "</ul>";
+  }
+
+  function chips(title, values) {
+    if (!values.length) return "";
+    return "<h4>" + title + '</h4><div>' + values.map(function (value) {
+      return '<span class="chip">' + escapeHtml(value) + "</span>";
+    }).join("") + "</div>";
+  }
+
+  function renderDetails(file) {
+    var facts = file.facts || {};
+    var objects = facts.documents || [];
+    var shownObjects = objects.slice(0, 16).map(function (doc) {
+      return '<span class="dim">' + escapeHtml(doc.kind) + "</span> " + escapeHtml(doc.name || "");
+    });
+    if (objects.length > shownObjects.length) {
+      shownObjects.push('<span class="dim">+' + (objects.length - shownObjects.length) + " more objects</span>");
+    }
+    var volumeItems = (facts.volumes || []).map(function (volume) {
+      var detail = [volume.type, volume.source].filter(Boolean).join(" · ");
+      return '<span class="val">' + escapeHtml(volume.name) + "</span>" + (detail ? ' <span class="dim">' + escapeHtml(detail) + "</span>" : "");
+    });
+    var mountItems = (facts.mounts || []).map(function (mount) {
+      return '<span class="val">' + escapeHtml(mount.path) + "</span>" + (mount.name ? ' <span class="dim">from ' + escapeHtml(mount.name) + "</span>" : "");
+    });
+    var meta = [];
+    if (facts.namespace) meta.push("namespace " + facts.namespace);
+    if (facts.replicas) meta.push("replicas " + facts.replicas);
+    meta.push(file.size);
+    details.innerHTML =
+      '<button class="close" type="button" title="close">×</button>' +
+      "<h3>" + escapeHtml(file.name) + "</h3>" +
+      '<div class="sub">' + escapeHtml(meta.join(" · ")) + "</div>" +
+      '<div class="sub"><a class="raw" href="' + escapeHtml(base + file.name) + '">open raw yaml →</a></div>' +
+      section("objects", shownObjects) +
+      section("images", (facts.images || []).map(function (image) {
+        return '<span class="val">' + escapeHtml(image) + "</span>";
+      })) +
+      chips("ports", facts.ports || []) +
+      chips("environment", facts.env || []) +
+      chips("tailnet", facts.hostnames || []) +
+      section("volumes", volumeItems) +
+      section("mounts", mountItems) +
+      section("resources", (facts.resources || []).map(function (resource) {
+        return '<span class="val">' + escapeHtml(resource) + "</span>";
+      }));
+    details.hidden = false;
+  }
+
+  function select(name) {
+    var file = null;
+    for (var i = 0; i < files.length; i++) {
+      if (files[i].name === name) file = files[i];
+    }
+    if (!file) return;
+    selected = name;
+    var rows = list.querySelectorAll(".file");
+    for (var j = 0; j < rows.length; j++) {
+      rows[j].classList.toggle("selected", rows[j].getAttribute("data-name") === name);
+    }
+    renderDetails(file);
+    var url = new URL(window.location.href);
+    url.searchParams.set("file", name);
+    history.replaceState(null, "", url);
+    if (window.innerWidth <= 900) details.scrollIntoView({ block: "start" });
+  }
+
+  function clearSelection() {
+    selected = "";
+    details.hidden = true;
+    details.innerHTML = "";
+    var rows = list.querySelectorAll(".file");
+    for (var i = 0; i < rows.length; i++) rows[i].classList.remove("selected");
+    var url = new URL(window.location.href);
+    url.searchParams.delete("file");
+    history.replaceState(null, "", url);
+  }
+
+  list.addEventListener("click", function (event) {
+    if (event.target.closest("a")) return;
+    var row = event.target.closest(".file");
+    if (row) select(row.getAttribute("data-name"));
+  });
+
+  details.addEventListener("click", function (event) {
+    if (event.target.classList.contains("close")) clearSelection();
+  });
 
   function prefetch() {
     if (prefetching) return;
@@ -299,6 +540,7 @@ SCRIPT = r"""
     if (event.key === "Escape") {
       search.value = "";
       render();
+      clearSelection();
     }
   });
   if (picker) {
@@ -306,9 +548,11 @@ SCRIPT = r"""
       window.location.href = revBase + picker.value + "/";
     });
   }
-  var initial = new URLSearchParams(window.location.search).get("q");
+  var params = new URLSearchParams(window.location.search);
+  var initial = params.get("q");
   if (initial) search.value = initial;
   render();
+  if (params.get("file")) select(params.get("file"));
   prefetch();
 })();
 """
@@ -342,9 +586,7 @@ def render_page(*, rev_label, rev_entry, files, revs, base, rev_base, is_root):
         html.escape((rev_entry.get("date") or "")[:10]),
         html.escape(rev_entry.get("subject") or ""),
     )
-    payload = json.dumps(
-        {"files": files, "revs": revs, "base": base, "revBase": rev_base}, separators=(",", ":")
-    )
+    payload = json.dumps({"files": files, "base": base, "revBase": rev_base}, separators=(",", ":"))
     payload = payload.replace("</", "<\\/")
     return (
         "<!DOCTYPE html>\n"
@@ -374,7 +616,10 @@ def render_page(*, rev_label, rev_entry, files, revs, base, rev_base, is_root):
         '<select id="rev-picker" aria-label="revision">%s</select>'
         "</div>\n"
         '<p class="hint" id="status"></p>\n'
-        '<div class="files" id="files"></div>\n'
+        '<div class="layout">'
+        '<div class="files" id="files"></div>'
+        '<aside id="details" hidden></aside>'
+        "</div>\n"
         '<section class="revs"><h2>revisions</h2><ul>%s</ul></section>\n'
         "</div>\n"
         '<div class="wrapper-footer"><div class="container"><footer>'

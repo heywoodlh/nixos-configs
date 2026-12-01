@@ -59,6 +59,10 @@
   no-op weekly run pushes nothing.
 - The search page accepts `?q=<terms>` for a shareable, pre-filtered view, e.g.
   `/kubernetes/?q=hostNetwork`.
+- Selecting a file (`?file=<name>`) opens a detail pane built from facts the
+  generator extracts with a small indentation scanner — objects, images, ports,
+  environment, volumes, mounts, resources — so the site needs no YAML parser or
+  network access.
 - Each published manifest starts with a one-line comment naming the source
   revision: GitHub Pages builds the site with Jekyll, which treats a leading
   `---` as page front matter and would silently drop the first document.

@@ -223,6 +223,7 @@ code, pre, input, select { font-family: monospace; }
 .masthead nav { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 18px; }
 .masthead nav a { margin-left: 18px; color: #ebebeb; letter-spacing: 1px; text-decoration: none; font-weight: 300; }
 .masthead nav a:hover { color: #4c566a; }
+.masthead nav a.current { color: #8fbcbb; }
 .meta { color: #adbdd2; font-style: italic; margin: 0 0 18px; }
 .meta code { color: #fff; font-style: normal; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 10px; }
@@ -603,9 +604,7 @@ def render_page(*, rev_label, rev_entry, files, revs, base, rev_base, is_root):
         '<div class="site-info">'
         '<h1 class="site-name"><a href="https://heywoodlh.io/">@heywoodlh</a></h1>'
         '<p class="site-description">kubernetes manifests</p></div>'
-        '<nav><a href="https://heywoodlh.io/">home</a>'
-        '<a href="https://heywoodlh.io/stack">stack</a>'
-        '<a href="https://github.com/heywoodlh/nixos-configs">source</a></nav>'
+        "%s"
         "</header></div></div>\n"
         '<div class="container" role="main">\n'
         "<h1>rendered kubernetes manifests</h1>\n"
@@ -633,6 +632,13 @@ def render_page(*, rev_label, rev_entry, files, revs, base, rev_base, is_root):
     ) % (
         html.escape(rev_label),
         STYLE,
+        (
+            '<nav><a href="https://heywoodlh.io/">home</a>'
+            '<a href="https://heywoodlh.io/stack">stack</a>'
+            '<a class="current" href="%(home)s">k8s</a>'
+            '<a href="https://github.com/heywoodlh/nixos-configs">source</a></nav>'
+        )
+        % {"home": html.escape(rev_base or "./")},
         meta,
         "".join(options),
         "".join(items),

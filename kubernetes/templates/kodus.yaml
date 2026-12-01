@@ -74,7 +74,7 @@ data:
   API_USER_INVITE_BASE_URL: "@web_url@"
   WEB_NODE_ENV: "self-hosted"
   WEB_HOSTNAME_API: "kodus-api"
-  WEB_PORT_API: "3001"
+  WEB_PORT_API: "80"
   WEB_PORT: "3000"
   GLOBAL_API_CONTAINER_NAME: "kodus-api"
 ---

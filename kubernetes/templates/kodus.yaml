@@ -53,7 +53,6 @@ data:
   API_RABBITMQ_ENABLED: "true"
   API_RABBITMQ_WAIT: "true"
   RABBITMQ_USER: "kodus"
-  API_GITHUB_CODE_MANAGEMENT_WEBHOOK: "https://kodus-webhooks.heywoodlh.io/github/webhook"
   API_NOTIFICATION_EMAIL_PROVIDER: "smtp"
   API_SMTP_HOST: "protonmail-bridge.default.svc.cluster.local"
   API_SMTP_PORT: "25"
@@ -650,6 +649,11 @@ spec:
                   key: smtp-from-address
             - name: NODE_TLS_REJECT_UNAUTHORIZED
               value: "0"
+            - name: API_GITHUB_CODE_MANAGEMENT_WEBHOOK
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: github_webhook_url
           startupProbe:
             httpGet:
               path: /health/simple
@@ -792,6 +796,11 @@ spec:
                 secretKeyRef:
                   name: kodus
                   key: code_management_webhook_token
+            - name: API_GITHUB_CODE_MANAGEMENT_WEBHOOK
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: github_webhook_url
           startupProbe:
             httpGet:
               path: /health/live
@@ -945,6 +954,11 @@ spec:
                   key: smtp-from-address
             - name: NODE_TLS_REJECT_UNAUTHORIZED
               value: "0"
+            - name: API_GITHUB_CODE_MANAGEMENT_WEBHOOK
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: github_webhook_url
           startupProbe:
             httpGet:
               path: /health

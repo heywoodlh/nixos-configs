@@ -57,6 +57,8 @@
   the publish step warns and skips; the cluster deploy is unaffected.
 - A revision snapshot is only added when its rendered content differs, so a
   no-op weekly run pushes nothing.
+- The search page accepts `?q=<terms>` for a shareable, pre-filtered view, e.g.
+  `/kubernetes/?q=hostNetwork`.
 - Each published manifest starts with a one-line comment naming the source
   revision: GitHub Pages builds the site with Jekyll, which treats a leading
   `---` as page front matter and would silently drop the first document.

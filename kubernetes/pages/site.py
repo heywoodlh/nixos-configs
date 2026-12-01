@@ -101,15 +101,15 @@ code, pre, input, select { font-family: monospace; }
 .meta { color: #adbdd2; font-style: italic; margin: 0 0 18px; }
 .meta code { color: #fff; font-style: normal; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 10px; }
-#search { flex: 1 1 320px; padding: 10px 12px; font-size: 16px; color: #2e3440; background: #eceff4; border: 1px solid #6c87ac; border-radius: 4px; outline: none; }
+#search { flex: 1 1 420px; min-width: 0; padding: 10px 12px; font-size: 16px; color: #2e3440; background: #eceff4; border: 1px solid #6c87ac; border-radius: 4px; outline: none; }
 #search:focus { border-color: #adbdd2; box-shadow: 0 0 0 2px #4c566a; }
-#rev-picker { padding: 10px 12px; font-size: 14px; color: #2e3440; background: #eceff4; border: 1px solid #6c87ac; border-radius: 4px; max-width: 100%; }
+#rev-picker { flex: 0 1 340px; min-width: 0; padding: 10px 12px; font-size: 14px; color: #2e3440; background: #eceff4; border: 1px solid #6c87ac; border-radius: 4px; }
 .hint { color: #adbdd2; font-size: 13px; margin: 6px 0 14px; }
 .files { border-top: 1px solid #4c566a; }
 .file { display: flex; align-items: baseline; gap: 12px; padding: 7px 2px; border-bottom: 1px solid #3b4252; }
-.file a.name { flex: 1 1 auto; word-break: break-all; }
-.file .kinds { color: #adbdd2; font-size: 12px; }
-.file .size { color: #4c566a; font-size: 12px; white-space: nowrap; }
+.file a.name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file .kinds { flex: 0 1 auto; min-width: 0; max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; color: #adbdd2; font-size: 12px; }
+.file .size { flex: 0 0 auto; text-align: right; color: #4c566a; font-size: 12px; white-space: nowrap; }
 .match { color: #8fbcbb; font-size: 12px; padding: 0 2px 6px 18px; border-bottom: 1px solid #3b4252; word-break: break-all; }
 .match .ln { color: #4c566a; }
 mark { background: #4c566a; color: #eceff4; padding: 0 1px; }
@@ -128,6 +128,11 @@ footer a:hover { color: #2e3440; }
   .masthead nav a { margin: 0 8px; }
   .site-name { font-size: 24px; }
   h1 { font-size: 24px; }
+  .toolbar { flex-direction: column; }
+  #search, #rev-picker { flex: 0 0 auto; width: 100%; }
+  .file { flex-wrap: wrap; }
+  .file a.name { flex: 1 1 0; }
+  .file .kinds { order: 3; flex: 1 0 100%; max-width: 100%; text-align: left; }
 }
 """
 
@@ -244,7 +249,7 @@ SCRIPT = r"""
     } else {
       list.innerHTML = rows.map(function (row) {
         var kinds = row.file.kinds || [];
-        var shownKinds = kinds.slice(0, 4).join(" · ") + (kinds.length > 4 ? " +" + (kinds.length - 4) : "");
+        var shownKinds = kinds.slice(0, 3).join(" · ") + (kinds.length > 3 ? " +" + (kinds.length - 3) : "");
         var head = '<div class="file"><a class="name" href="' + escapeHtml(base + row.file.name) + '">' +
           (query ? highlight(row.file.name, query) : escapeHtml(row.file.name)) + "</a>" +
           '<span class="kinds" title="' + escapeHtml(kinds.join(", ")) + '">' + escapeHtml(shownKinds) + "</span>" +
@@ -301,6 +306,8 @@ SCRIPT = r"""
       window.location.href = revBase + picker.value + "/";
     });
   }
+  var initial = new URLSearchParams(window.location.search).get("q");
+  if (initial) search.value = initial;
   render();
   prefetch();
 })();
@@ -312,25 +319,22 @@ def render_page(*, rev_label, rev_entry, files, revs, base, rev_base, is_root):
     for rev in revs:
         selected = " selected" if rev["rev"] == rev_entry["rev"] and not is_root else ""
         label = "%s · %s" % (rev["rev"], (rev.get("date") or "")[:10])
-        if rev.get("subject"):
-            label += " · " + rev["subject"][:70]
         options.append(
             '<option value="%s"%s>%s</option>'
             % (html.escape(rev["rev"]), selected, html.escape(label))
         )
     items = []
     for rev in revs:
-        label = rev["rev"]
+        when = "%s · %s" % ((rev.get("date") or "")[:10], rev.get("subject") or "")
         if rev["rev"] == rev_entry["rev"] and is_root:
-            label += " (currently published)"
+            when += " · currently published"
         items.append(
-            '<li><a href="%s%s/">%s</a> <span class="when">%s · %s</span></li>'
+            '<li><a href="%s%s/">%s</a> <span class="when">%s</span></li>'
             % (
                 html.escape(rev_base),
                 html.escape(rev["rev"]),
-                html.escape(label),
-                html.escape((rev.get("date") or "")[:10]),
-                html.escape(rev.get("subject") or ""),
+                html.escape(rev["rev"]),
+                html.escape(when),
             )
         )
     meta = '<p class="meta">published revision <code>%s</code> · %s · %s</p>' % (

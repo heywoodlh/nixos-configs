@@ -665,7 +665,7 @@
             };
           };
         };
-        istio = import ./istio.nix {inherit pkgs kubelib nixhelm mkKubeDrv;};
+        istio = import ./istio.nix {inherit pkgs kubelib nixhelm;};
         harbor = import ./harbor.nix {inherit pkgs kubelib harbor-helm;};
         kubevirt = mkKubeDrv "kubevirt" {
           src = ./templates/kubevirt.yaml;

@@ -53,6 +53,10 @@ data:
   API_RABBITMQ_ENABLED: "true"
   API_RABBITMQ_WAIT: "true"
   RABBITMQ_USER: "kodus"
+  API_NOTIFICATION_EMAIL_PROVIDER: "smtp"
+  API_SMTP_HOST: "127.0.0.1"
+  API_SMTP_PORT: "2525"
+  API_SMTP_SECURE: "false"
   API_LLM_PROVIDER: "openai_compatible"
   API_LLM_PROVIDER_MODEL: "@llm_model@"
   API_LLM_BASE_URL: "@llm_base_url@"
@@ -90,7 +94,36 @@ metadata:
   namespace: @namespace@
 data:
   20-kodus.conf: |
-    total_memory_available_override_value = 512MiB
+    total_memory_available_override_value = 512MiB---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kodus-smtp-tls
+  namespace: @namespace@
+data:
+  bridge-ca.pem: |
+    -----BEGIN CERTIFICATE-----
+    MIIDkjCCAnqgAwIBAgIQdA3RZ7vJPaJqX5hJDhKB3jANBgkqhkiG9w0BAQsFADBL
+    MQswCQYDVQQGEwJDSDESMBAGA1UEChMJUHJvdG9uIEFHMRQwEgYDVQQLEwtQcm90
+    b24gTWFpbDESMBAGA1UEAxMJMTI3LjAuMC4xMB4XDTI1MDQyMDA1MzUzM1oXDTQ1
+    MDQxNTA1MzUzM1owSzELMAkGA1UEBhMCQ0gxEjAQBgNVBAoTCVByb3RvbiBBRzEU
+    MBIGA1UECxMLUHJvdG9uIE1haWwxEjAQBgNVBAMTCTEyNy4wLjAuMTCCASIwDQYJ
+    KoZIhvcNAQEBBQADggEPADCCAQoCggEBALG6QJJA+FvtQPoyS/tkl911kjCXmyZC
+    YnTeFrF7G7YoM6uiY3O83q/qU19Y8WzsYmmjX00lT3ug1l2RYzfS6dvoz+GaLBbv
+    WO1J6hcDLnDNQr5eR54Xl9XcDg4gKofhXCSJfTOwOEUnkyWu0+UInwSQM/JQihL5
+    zrHT4J9v60NrOCnolF5mick23sHdhHqiuw8KE2LrhXs8hPvgm4CeIshY/HJk7wqf
+    kTp7WqHUPIorxZJXGjhOmbQxFX60vfRcw/ObDdgGzmCHO7eoc9tg/2mAqsgkaBTx
+    GEHy2k9wmMsszOulJbuxrGGsn06t02vjljGc08gh3WHIY0mA+OquiPECAwEAAaNy
+    MHAwDgYDVR0PAQH/BAQDAgKkMB0GA1UdJQQWMBQGCCsGAQUFBwMBBggrBgEFBQcD
+    AjAPBgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBR3YhcmHReVOG0US3/Vz/A9hI/N
+    9zAPBgNVHREECDAGhwR/AAABMA0GCSqGSIb3DQEBCwUAA4IBAQB8vxi0UKcpFxgJ
+    3IJG8ks3uy26IJhddV0BDYTuvgdu5cZ2Q3SdkjtKWM/uTkFIBjL5oelP9ECUfOVj
+    ymeHv89LHUhSJJsFCo95yOoRi7lXxih53s8BResnr0CJ2ISMY4m4EIpMIwnjJunM
+    UG3p8LJK8F6sATkrjyKUpSTCjQ2Bre1mgMcvGX0Axt/wrxtKOavsPAQigZaoGCIG
+    WlXUMQoGBAI5LFM+mtt7t6S1AyIAmX/7jUhltl5iE3tbg9Ahv11KfdPlcm+QpGJX
+    2EFy7Z9RO+wZMfpfnHvpqBzzKcK9Kcrx0X0uavZAsRH6oi2CoEib1nUC0+plBLKx
+    pejYW8ob
+    -----END CERTIFICATE-----
 ---
 apiVersion: v1
 kind: Service
@@ -386,7 +419,36 @@ spec:
         accessModes: ["ReadWriteOnce"]
         resources:
           requests:
-            storage: @storage_size@
+            storage: @storage_size@---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kodus-smtp-tls
+  namespace: @namespace@
+data:
+  bridge-ca.pem: |
+    -----BEGIN CERTIFICATE-----
+    MIIDkjCCAnqgAwIBAgIQdA3RZ7vJPaJqX5hJDhKB3jANBgkqhkiG9w0BAQsFADBL
+    MQswCQYDVQQGEwJDSDESMBAGA1UEChMJUHJvdG9uIEFHMRQwEgYDVQQLEwtQcm90
+    b24gTWFpbDESMBAGA1UEAxMJMTI3LjAuMC4xMB4XDTI1MDQyMDA1MzUzM1oXDTQ1
+    MDQxNTA1MzUzM1owSzELMAkGA1UEBhMCQ0gxEjAQBgNVBAoTCVByb3RvbiBBRzEU
+    MBIGA1UECxMLUHJvdG9uIE1haWwxEjAQBgNVBAMTCTEyNy4wLjAuMTCCASIwDQYJ
+    KoZIhvcNAQEBBQADggEPADCCAQoCggEBALG6QJJA+FvtQPoyS/tkl911kjCXmyZC
+    YnTeFrF7G7YoM6uiY3O83q/qU19Y8WzsYmmjX00lT3ug1l2RYzfS6dvoz+GaLBbv
+    WO1J6hcDLnDNQr5eR54Xl9XcDg4gKofhXCSJfTOwOEUnkyWu0+UInwSQM/JQihL5
+    zrHT4J9v60NrOCnolF5mick23sHdhHqiuw8KE2LrhXs8hPvgm4CeIshY/HJk7wqf
+    kTp7WqHUPIorxZJXGjhOmbQxFX60vfRcw/ObDdgGzmCHO7eoc9tg/2mAqsgkaBTx
+    GEHy2k9wmMsszOulJbuxrGGsn06t02vjljGc08gh3WHIY0mA+OquiPECAwEAAaNy
+    MHAwDgYDVR0PAQH/BAQDAgKkMB0GA1UdJQQWMBQGCCsGAQUFBwMBBggrBgEFBQcD
+    AjAPBgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBR3YhcmHReVOG0US3/Vz/A9hI/N
+    9zAPBgNVHREECDAGhwR/AAABMA0GCSqGSIb3DQEBCwUAA4IBAQB8vxi0UKcpFxgJ
+    3IJG8ks3uy26IJhddV0BDYTuvgdu5cZ2Q3SdkjtKWM/uTkFIBjL5oelP9ECUfOVj
+    ymeHv89LHUhSJJsFCo95yOoRi7lXxih53s8BResnr0CJ2ISMY4m4EIpMIwnjJunM
+    UG3p8LJK8F6sATkrjyKUpSTCjQ2Bre1mgMcvGX0Axt/wrxtKOavsPAQigZaoGCIG
+    WlXUMQoGBAI5LFM+mtt7t6S1AyIAmX/7jUhltl5iE3tbg9Ahv11KfdPlcm+QpGJX
+    2EFy7Z9RO+wZMfpfnHvpqBzzKcK9Kcrx0X0uavZAsRH6oi2CoEib1nUC0+plBLKx
+    pejYW8ob
+    -----END CERTIFICATE-----
 ---
 apiVersion: v1
 kind: Service
@@ -624,6 +686,23 @@ spec:
                 secretKeyRef:
                   name: kodus
                   key: api_llm_api_key
+            - name: API_SMTP_USER
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: smtp-user
+            - name: API_SMTP_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: smtp-password
+            - name: API_SMTP_FROM
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: smtp-from-address
+            - name: NODE_EXTRA_CA_CERTS
+              value: "/etc/kodus-tls/bridge-ca.pem"
           startupProbe:
             httpGet:
               path: /health/simple
@@ -653,9 +732,25 @@ spec:
               mountPath: /app/logs
             - name: tmp
               mountPath: /tmp
+            - name: tls
+              mountPath: /etc/kodus-tls
+              readOnly: true
+        - name: smtp-relay
+          image: "docker.io/alpine/socat:1.8.0.0"
+          command: ["socat", "TCP-LISTEN:2525,bind=127.0.0.1,reuseaddr,fork", "TCP:protonmail-bridge.default.svc.cluster.local:25"]
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 64Mi
       volumes:
         - name: logs
           emptyDir: {}
+        - name: tls
+          configMap:
+            name: kodus-smtp-tls
         - name: tmp
           emptyDir:
             sizeLimit: 100Mi
@@ -898,6 +993,23 @@ spec:
                 secretKeyRef:
                   name: kodus
                   key: api_llm_api_key
+            - name: API_SMTP_USER
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: smtp-user
+            - name: API_SMTP_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: smtp-password
+            - name: API_SMTP_FROM
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: smtp-from-address
+            - name: NODE_EXTRA_CA_CERTS
+              value: "/etc/kodus-tls/bridge-ca.pem"
           startupProbe:
             httpGet:
               path: /health
@@ -926,9 +1038,25 @@ spec:
               mountPath: /app/logs
             - name: tmp
               mountPath: /tmp
+            - name: tls
+              mountPath: /etc/kodus-tls
+              readOnly: true
+        - name: smtp-relay
+          image: "docker.io/alpine/socat:1.8.0.0"
+          command: ["socat", "TCP-LISTEN:2525,bind=127.0.0.1,reuseaddr,fork", "TCP:protonmail-bridge.default.svc.cluster.local:25"]
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 64Mi
       volumes:
         - name: logs
           emptyDir: {}
+        - name: tls
+          configMap:
+            name: kodus-smtp-tls
         - name: tmp
           emptyDir:
             sizeLimit: 10Gi

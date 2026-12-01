@@ -52,9 +52,9 @@
   `/kubernetes/<rev>/` and its manifests at
   `/kubernetes/<rev>/<app>.yaml`. Revisions accumulate, newest first, and the
   generator prunes everything past the newest 20.
-- Publishing needs the `HEYWOODLH_IO_TOKEN` repository secret: a fine-grained
-  token for `heywoodlh/heywoodlh.io` with `Contents: read and write`. Without
-  it the publish step warns and skips; the cluster deploy is unaffected.
+- Publishing needs the `HEYWOODLH_IO_KEY` repository secret: the SSH private
+  key of a deploy key on `heywoodlh/heywoodlh.io` with write access. Without it
+  the publish step warns and skips; the cluster deploy is unaffected.
 - A revision snapshot is only added when its rendered content differs, so a
   no-op weekly run pushes nothing.
 - Each published manifest starts with a one-line comment naming the source

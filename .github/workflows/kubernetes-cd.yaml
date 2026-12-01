@@ -95,7 +95,6 @@ jobs:
       run:
         shell: bash
     env:
-      PAGES_TOKEN: ${{ secrets.HEYWOODLH_IO_TOKEN }}
       PAGES_REPO: heywoodlh/heywoodlh.io
     steps:
       - name: Checkout repository
@@ -110,15 +109,33 @@ jobs:
           name: kubernetes-manifests
           path: kubernetes/manifests
 
-      - name: Publish to heywoodlh.io
+      - name: Check for the deploy key
+        id: key
+        env:
+          HEYWOODLH_IO_KEY: ${{ secrets.HEYWOODLH_IO_KEY }}
         run: |
-          if [[ -z "${PAGES_TOKEN}" ]]; then
-            echo "::warning::HEYWOODLH_IO_TOKEN is not set; skipping the manifests site"
-            exit 0
+          if [[ -n "${HEYWOODLH_IO_KEY}" ]]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::HEYWOODLH_IO_KEY is not set; skipping the manifests site"
+            echo "present=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Load deploy key
+        if: steps.key.outputs.present == 'true'
+        uses: webfactory/ssh-agent@v0.9.1
+        with:
+          ssh-private-key: ${{ secrets.HEYWOODLH_IO_KEY }}
+
+      - name: Trust GitHub host key
+        if: steps.key.outputs.present == 'true'
+        run: ssh-keyscan github.com >> ~/.ssh/known_hosts
+
+      - name: Publish to heywoodlh.io
+        if: steps.key.outputs.present == 'true'
+        run: |
           rev="$(git rev-parse --short=12 HEAD)"
-          git clone "https://x-access-token:${PAGES_TOKEN}@github.com/${PAGES_REPO}.git" site
+          git clone "git@github.com:${PAGES_REPO}.git" site
           python3 kubernetes/pages/site.py \
             --manifests kubernetes/manifests \
             --out site/kubernetes \

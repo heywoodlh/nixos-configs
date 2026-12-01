@@ -682,7 +682,7 @@
           storage_size = "8Gi";
           web_hostname = "kodus";
           api_hostname = "kodus-api";
-          web_url = "http://kodus.barn-banana.ts.net";
+          web_url = "https://kodus.heywoodlh.io";
           # juabsd-ollama's inkling model, reached through the in-cluster forwarder that sets his required Host header.
           llm_model = "inkling-2-mini:26b-a5b-nvfp4";
           llm_base_url = "http://juabsd-forwarder.default.svc.cluster.local:8017/gptoss/v1";

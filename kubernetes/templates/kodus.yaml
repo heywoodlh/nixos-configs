@@ -1,0 +1,922 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: @namespace@
+---
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  name: "kodus"
+  namespace: "@namespace@"
+spec:
+  itemPath: "vaults/Kubernetes/items/updmf4wrnndzllwvllzdv7phcu"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kodus-config
+  namespace: @namespace@
+data:
+  API_NODE_ENV: "production"
+  API_DATABASE_ENV: "production"
+  API_DATABASE_DISABLE_SSL: "true"
+  API_LOG_LEVEL: "error"
+  API_LOG_PRETTY: "false"
+  API_HOST: "0.0.0.0"
+  API_PORT: "3001"
+  API_WEBHOOKS_PORT: "3332"
+  API_DOCTOR_ENABLED: "true"
+  API_DOCTOR_PORT: "3335"
+  API_RATE_MAX_REQUEST: "100"
+  API_RATE_INTERVAL: "1000"
+  API_JWT_EXPIRES_IN: "365d"
+  API_JWT_REFRESH_EXPIRES_IN: "7d"
+  API_PG_DB_HOST: "kodus-postgres"
+  API_PG_DB_PORT: "5432"
+  API_PG_DB_USERNAME: "kodusdev"
+  API_PG_DB_DATABASE: "kodus_db"
+  API_MG_DB_HOST: "kodus-mongodb"
+  API_MG_DB_PORT: "27017"
+  API_MG_DB_USERNAME: "kodusdev"
+  API_MG_DB_DATABASE: "kodus_db"
+  API_MG_DB_AUTH_SOURCE: "admin"
+  API_RABBITMQ_ENABLED: "true"
+  API_RABBITMQ_WAIT: "true"
+  RABBITMQ_USER: "kodus"
+  API_LLM_PROVIDER: "openai_compatible"
+  API_LLM_PROVIDER_MODEL: "@llm_model@"
+  API_LLM_BASE_URL: "@llm_base_url@"
+  API_MCP_SERVER_ENABLED: "false"
+  API_AGENT_REVIEW_ENABLED: "true"
+  SANDBOX_PROVIDER: "local"
+  WORKER_ROLE: "code-review"
+  RUN_MIGRATIONS: "false"
+  RUN_SEEDS: "false"
+  API_WORKER_DRAIN_TIMEOUT_MS: "60000"
+  WORKFLOW_STALE_JOB_REAPER_CRON: "0 */10 * * * *"
+  WORKFLOW_STALE_JOB_TIMEOUT_MINUTES: "180"
+  NEXTAUTH_URL: "@web_url@"
+  API_FRONTEND_URL: "@web_url@"
+  API_USER_INVITE_BASE_URL: "@web_url@"
+  WEB_NODE_ENV: "self-hosted"
+  WEB_HOSTNAME_API: "kodus-api"
+  WEB_PORT_API: "3001"
+  WEB_PORT: "3000"
+  GLOBAL_API_CONTAINER_NAME: "kodus-api"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kodus-postgres-init
+  namespace: @namespace@
+data:
+  10-vector.sql: |
+    CREATE EXTENSION IF NOT EXISTS vector;
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kodus-rabbitmq-conf
+  namespace: @namespace@
+data:
+  20-kodus.conf: |
+    total_memory_available_override_value = 512MiB
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kodus-postgres
+  namespace: @namespace@
+  labels:
+    app: kodus-postgres
+spec:
+  type: ClusterIP
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+  selector:
+    app: kodus-postgres
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: kodus-postgres
+  namespace: @namespace@
+  labels:
+    app: kodus-postgres
+spec:
+  serviceName: kodus-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kodus-postgres
+  template:
+    metadata:
+      labels:
+        app: kodus-postgres
+    spec:
+      securityContext:
+        fsGroup: 999
+      containers:
+        - name: postgres
+          image: "@postgres_image@"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: "kodusdev"
+            - name: POSTGRES_DB
+              value: "kodus_db"
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_pg_db_password
+          startupProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-U", "kodusdev", "-d", "kodus_db"]
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 30
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-U", "kodusdev", "-d", "kodus_db"]
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            tcpSocket:
+              port: postgres
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 10m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+      volumes:
+        - name: init
+          configMap:
+            name: kodus-postgres-init
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: @storage_size@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kodus-mongodb
+  namespace: @namespace@
+  labels:
+    app: kodus-mongodb
+spec:
+  type: ClusterIP
+  ports:
+    - name: mongo
+      port: 27017
+      targetPort: mongo
+  selector:
+    app: kodus-mongodb
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: kodus-mongodb
+  namespace: @namespace@
+  labels:
+    app: kodus-mongodb
+spec:
+  serviceName: kodus-mongodb
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kodus-mongodb
+  template:
+    metadata:
+      labels:
+        app: kodus-mongodb
+    spec:
+      securityContext:
+        fsGroup: 999
+      containers:
+        - name: mongodb
+          image: "@mongodb_image@"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: mongo
+              containerPort: 27017
+          env:
+            - name: MONGO_INITDB_ROOT_USERNAME
+              value: "kodusdev"
+            - name: MONGO_INITDB_DATABASE
+              value: "kodus_db"
+            - name: MONGO_INITDB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_mg_db_password
+          startupProbe:
+            tcpSocket:
+              port: mongo
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 30
+          readinessProbe:
+            tcpSocket:
+              port: mongo
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            tcpSocket:
+              port: mongo
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 10m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+          volumeMounts:
+            - name: data
+              mountPath: /data/db
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: @storage_size@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kodus-rabbitmq
+  namespace: @namespace@
+  labels:
+    app: kodus-rabbitmq
+spec:
+  type: ClusterIP
+  ports:
+    - name: amqp
+      port: 5672
+      targetPort: amqp
+  selector:
+    app: kodus-rabbitmq
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: kodus-rabbitmq
+  namespace: @namespace@
+  labels:
+    app: kodus-rabbitmq
+spec:
+  serviceName: kodus-rabbitmq
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kodus-rabbitmq
+  template:
+    metadata:
+      labels:
+        app: kodus-rabbitmq
+    spec:
+      securityContext:
+        fsGroup: 999
+      initContainers:
+        - name: fix-cookie-perms
+          image: docker.io/library/busybox:1.37.0
+          command: ["sh", "-c", "c=/var/lib/rabbitmq/.erlang.cookie; if [ -f \"$c\" ]; then chmod 600 \"$c\"; fi"]
+          securityContext:
+            runAsUser: 999
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 64Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/rabbitmq
+      containers:
+        - name: rabbitmq
+          image: "@rabbitmq_image@"
+          imagePullPolicy: IfNotPresent
+          command: ["/usr/local/bin/init-definitions.sh"]
+          ports:
+            - name: amqp
+              containerPort: 5672
+          env:
+            - name: RABBITMQ_DEFAULT_USER
+              value: "kodus"
+            - name: RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS
+              value: "-rabbit heartbeat 60"
+            - name: RABBITMQ_DEFAULT_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: rabbitmq_password
+          startupProbe:
+            tcpSocket:
+              port: amqp
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 40
+          readinessProbe:
+            exec:
+              command: ["rabbitmq-diagnostics", "-q", "check_running"]
+            periodSeconds: 15
+            timeoutSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: amqp
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 10m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/rabbitmq
+            - name: conf
+              mountPath: /etc/rabbitmq/conf.d/20-kodus.conf
+              subPath: 20-kodus.conf
+              readOnly: true
+      volumes:
+        - name: conf
+          configMap:
+            name: kodus-rabbitmq-conf
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: @storage_size@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kodus-web
+  namespace: @namespace@
+  labels:
+    app: kodus-web
+  annotations:
+    tailscale.com/expose: "true"
+    tailscale.com/hostname: "@web_hostname@"
+    tailscale.com/tags: "tag:http"
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+  selector:
+    app: kodus-web
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kodus-web
+  namespace: @namespace@
+  labels:
+    app: kodus-web
+spec:
+  replicas: @replicas@
+  selector:
+    matchLabels:
+      app: kodus-web
+  template:
+    metadata:
+      labels:
+        app: kodus-web
+    spec:
+      containers:
+        - name: web
+          image: "ghcr.io/kodustech/kodus-ai-web:@image_tag@"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: kodus-config
+          env:
+            - name: NODE_ENV
+              value: "production"
+            - name: NEXTAUTH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: nextauth_secret
+            - name: WEB_NEXTAUTH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: nextauth_secret
+            - name: API_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_jwt_secret
+            - name: API_JWT_REFRESH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_jwt_refresh_secret
+            - name: API_CRYPTO_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_crypto_key
+            - name: CODE_MANAGEMENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: code_management_secret
+          startupProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 20m
+              memory: 192Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: cache
+              mountPath: /usr/src/app/apps/web/.next/cache
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: cache
+          emptyDir: {}
+        - name: tmp
+          emptyDir:
+            sizeLimit: 100Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kodus-api
+  namespace: @namespace@
+  labels:
+    app: kodus-api
+  annotations:
+    tailscale.com/expose: "true"
+    tailscale.com/hostname: "@api_hostname@"
+    tailscale.com/tags: "tag:http"
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+  selector:
+    app: kodus-api
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kodus-api
+  namespace: @namespace@
+  labels:
+    app: kodus-api
+spec:
+  replicas: @replicas@
+  selector:
+    matchLabels:
+      app: kodus-api
+  template:
+    metadata:
+      labels:
+        app: kodus-api
+    spec:
+      terminationGracePeriodSeconds: 90
+      containers:
+        - name: api
+          image: "ghcr.io/kodustech/kodus-ai-api:@image_tag@"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3001
+          envFrom:
+            - configMapRef:
+                name: kodus-config
+          env:
+            - name: NODE_ENV
+              value: "production"
+            - name: ENV
+              value: "production"
+            - name: OBSERVABILITY_MONGO_ENABLED
+              value: "false"
+            - name: RUN_MIGRATIONS
+              value: "true"
+            - name: RUN_SEEDS
+              value: "true"
+            - name: RABBITMQ_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: rabbitmq_password
+            - name: API_RABBITMQ_URI
+              value: "amqp://$(RABBITMQ_USER):$(RABBITMQ_PASS)@kodus-rabbitmq:5672/kodus-ai"
+            - name: API_PG_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_pg_db_password
+            - name: API_MG_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_mg_db_password
+            - name: API_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_jwt_secret
+            - name: API_JWT_REFRESH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_jwt_refresh_secret
+            - name: WEB_NEXTAUTH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: nextauth_secret
+            - name: NEXTAUTH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: nextauth_secret
+            - name: API_CRYPTO_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_crypto_key
+            - name: CODE_MANAGEMENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: code_management_secret
+            - name: CODE_MANAGEMENT_WEBHOOK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: code_management_webhook_token
+                  optional: true
+            - name: API_LLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_llm_api_key
+            - name: API_OPEN_AI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_llm_api_key
+          startupProbe:
+            httpGet:
+              path: /health/simple
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health/simple
+              port: http
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1536Mi
+          volumeMounts:
+            - name: logs
+              mountPath: /app/logs
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: logs
+          emptyDir: {}
+        - name: tmp
+          emptyDir:
+            sizeLimit: 100Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kodus-webhooks
+  namespace: @namespace@
+  labels:
+    app: kodus-webhooks
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 3332
+      targetPort: http
+  selector:
+    app: kodus-webhooks
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kodus-webhooks
+  namespace: @namespace@
+  labels:
+    app: kodus-webhooks
+spec:
+  replicas: @replicas@
+  selector:
+    matchLabels:
+      app: kodus-webhooks
+  template:
+    metadata:
+      labels:
+        app: kodus-webhooks
+    spec:
+      containers:
+        - name: webhooks
+          image: "ghcr.io/kodustech/kodus-ai-webhook:@image_tag@"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3332
+          envFrom:
+            - configMapRef:
+                name: kodus-config
+          env:
+            - name: NODE_ENV
+              value: "production"
+            - name: ENV
+              value: "production"
+            - name: OBSERVABILITY_MONGO_ENABLED
+              value: "false"
+            - name: RUN_MIGRATIONS
+              value: "false"
+            - name: RABBITMQ_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: rabbitmq_password
+            - name: API_RABBITMQ_URI
+              value: "amqp://$(RABBITMQ_USER):$(RABBITMQ_PASS)@kodus-rabbitmq:5672/kodus-ai"
+            - name: API_PG_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_pg_db_password
+            - name: API_MG_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_mg_db_password
+            - name: API_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_jwt_secret
+            - name: API_JWT_REFRESH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_jwt_refresh_secret
+            - name: WEB_NEXTAUTH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: nextauth_secret
+            - name: NEXTAUTH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: nextauth_secret
+            - name: API_CRYPTO_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_crypto_key
+            - name: CODE_MANAGEMENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: code_management_secret
+            - name: CODE_MANAGEMENT_WEBHOOK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: code_management_webhook_token
+                  optional: true
+          startupProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 10m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 768Mi
+          volumeMounts:
+            - name: logs
+              mountPath: /app/logs
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: logs
+          emptyDir: {}
+        - name: tmp
+          emptyDir:
+            sizeLimit: 100Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kodus-worker
+  namespace: @namespace@
+  labels:
+    app: kodus-worker
+spec:
+  replicas: @replicas@
+  selector:
+    matchLabels:
+      app: kodus-worker
+  template:
+    metadata:
+      labels:
+        app: kodus-worker
+    spec:
+      terminationGracePeriodSeconds: 90
+      containers:
+        - name: worker
+          image: "ghcr.io/kodustech/kodus-ai-worker:@image_tag@"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: health
+              containerPort: 3334
+          envFrom:
+            - configMapRef:
+                name: kodus-config
+          env:
+            - name: NODE_ENV
+              value: "production"
+            - name: ENV
+              value: "production"
+            - name: OBSERVABILITY_MONGO_ENABLED
+              value: "false"
+            - name: RUN_MIGRATIONS
+              value: "false"
+            - name: RABBITMQ_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: rabbitmq_password
+            - name: API_RABBITMQ_URI
+              value: "amqp://$(RABBITMQ_USER):$(RABBITMQ_PASS)@kodus-rabbitmq:5672/kodus-ai"
+            - name: API_PG_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_pg_db_password
+            - name: API_MG_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_mg_db_password
+            - name: API_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_jwt_secret
+            - name: API_JWT_REFRESH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_jwt_refresh_secret
+            - name: WEB_NEXTAUTH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: nextauth_secret
+            - name: NEXTAUTH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: nextauth_secret
+            - name: API_CRYPTO_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_crypto_key
+            - name: CODE_MANAGEMENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: code_management_secret
+            - name: API_LLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_llm_api_key
+            - name: API_OPEN_AI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: api_llm_api_key
+          startupProbe:
+            httpGet:
+              path: /health
+              port: health
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: health
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: health
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1536Mi
+          volumeMounts:
+            - name: logs
+              mountPath: /app/logs
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: logs
+          emptyDir: {}
+        - name: tmp
+          emptyDir:
+            sizeLimit: 10Gi

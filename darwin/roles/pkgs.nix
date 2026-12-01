@@ -67,10 +67,6 @@ in {
         name = "aaronraimist/tap";
         trusted = true;
       }
-      {
-        name = "akdev1l/apps";
-        trusted = true;
-      } # librewolf
     ];
     casks = [
       "1password"
@@ -83,7 +79,7 @@ in {
       "hiddenbar"
       "iterm2"
       "knockknock"
-      "akdev1l/apps/librewolf"
+      "librewolf"
       "lulu"
       "microsoft-powerpoint"
       "moonlight"

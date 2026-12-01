@@ -53,6 +53,7 @@ data:
   API_RABBITMQ_ENABLED: "true"
   API_RABBITMQ_WAIT: "true"
   RABBITMQ_USER: "kodus"
+  API_GITHUB_CODE_MANAGEMENT_WEBHOOK: "https://kodus-webhooks.heywoodlh.io/github/webhook"
   API_NOTIFICATION_EMAIL_PROVIDER: "smtp"
   API_SMTP_HOST: "protonmail-bridge.default.svc.cluster.local"
   API_SMTP_PORT: "25"

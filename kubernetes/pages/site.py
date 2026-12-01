@@ -636,7 +636,8 @@ def render_page(*, rev_label, rev_entry, files, revs, base, rev_base, is_root):
             '<nav><a href="https://heywoodlh.io/">home</a>'
             '<a href="https://heywoodlh.io/stack">stack</a>'
             '<a class="current" href="%(home)s">k8s</a>'
-            '<a href="https://github.com/heywoodlh/nixos-configs">source</a></nav>'
+            '<a href="https://heywoodlh.io/reading-list">reading</a>'
+            '<a href="https://heywoodlh.io/contact">contact</a></nav>'
         )
         % {"home": html.escape(rev_base or "./")},
         meta,

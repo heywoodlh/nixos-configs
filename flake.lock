@@ -486,15 +486,16 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1795626844,
-        "narHash": "sha256-pbqYmOak9903hyYzA7pszuMJzj0qgrCx/zITf0jTWOc=",
-        "owner": "NousResearch",
+        "lastModified": 1796161683,
+        "narHash": "sha256-nKpGhscxJwkWxKGPD/Th004CV8fnwIGHbQ5mCGqcbgw=",
+        "owner": "heywoodlh-bot",
         "repo": "hermes-agent",
-        "rev": "22facbc26e2be31a4a3c0708c05fa52d00f2a1b9",
+        "rev": "e0b93d73fd86c41c5ad84098067990212a78e714",
         "type": "github"
       },
       "original": {
-        "owner": "NousResearch",
+        "owner": "heywoodlh-bot",
+        "ref": "fix/nix-patchelf-version",
         "repo": "hermes-agent",
         "type": "github"
       }

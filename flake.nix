@@ -183,7 +183,7 @@
       inputs.nixpkgs.follows = "nixpkgs-edge";
     };
     hermes-agent = {
-      url = "github:NousResearch/hermes-agent";
+      url = "github:heywoodlh-bot/hermes-agent/fix/nix-patchelf-version";
       inputs.nixpkgs.follows = "nixpkgs-edge";
       inputs.home-manager.follows = "home-manager";
       inputs.flake-parts.follows = "flake-parts";

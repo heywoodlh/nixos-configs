@@ -683,9 +683,6 @@
           web_hostname = "kodus";
           api_hostname = "kodus-api";
           web_url = "https://kodus.heywoodlh.io";
-          github_app_id = "6001921";
-          github_client_id = "Iv23lie4TNAlD9oXGGmO";
-          github_install_url = "https://github.com/apps/heywoodlh-kodus/installations/new";
           # juabsd-ollama's inkling model, reached through the in-cluster forwarder that sets his required Host header.
           llm_model = "inkling-2-mini:26b-a5b-nvfp4";
           llm_base_url = "http://juabsd-forwarder.default.svc.cluster.local:8017/gptoss/v1";

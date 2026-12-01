@@ -87,6 +87,8 @@ in {
   boot.zfs.package = pkgs.zfs_unstable;
   boot.zfs.forceImportRoot = false;
   boot.supportedFilesystems = ["zfs"];
+  boot.kernelParams = ["zfs.zfs_arc_max=34359738368"];
+  services.nix-serve.enable = lib.mkForce false;
   systemd.services.zfs-mount.enable = true;
   networking.hostId = "fd838b2e"; # Set a unique host ID for ZFS
 

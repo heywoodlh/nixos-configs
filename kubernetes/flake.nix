@@ -686,6 +686,7 @@
           # juabsd-ollama's inkling model, reached through the in-cluster forwarder that sets his required Host header.
           llm_model = "inkling-2-mini:26b-a5b-nvfp4";
           llm_base_url = "http://juabsd-forwarder.default.svc.cluster.local:8017/gptoss/v1";
+          config_checksum = builtins.hashFile "sha256" ./templates/kodus.yaml;
         };
         # For whatever reason, Tailscale's 'tailscale.com/tailnet-ip' doesn't seem to work
         # Manually set the IPs in the Tailscale admin UI

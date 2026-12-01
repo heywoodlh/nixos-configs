@@ -428,6 +428,8 @@ spec:
     metadata:
       labels:
         app: kodus-web
+      annotations:
+        checksum/config: "@config_checksum@"
     spec:
       containers:
         - name: web
@@ -543,6 +545,8 @@ spec:
     metadata:
       labels:
         app: kodus-api
+      annotations:
+        checksum/config: "@config_checksum@"
     spec:
       terminationGracePeriodSeconds: 90
       containers:
@@ -713,6 +717,8 @@ spec:
     metadata:
       labels:
         app: kodus-webhooks
+      annotations:
+        checksum/config: "@config_checksum@"
     spec:
       containers:
         - name: webhooks
@@ -836,6 +842,8 @@ spec:
     metadata:
       labels:
         app: kodus-worker
+      annotations:
+        checksum/config: "@config_checksum@"
     spec:
       terminationGracePeriodSeconds: 90
       containers:

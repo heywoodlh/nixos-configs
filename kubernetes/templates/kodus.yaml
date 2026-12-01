@@ -41,6 +41,15 @@ data:
   API_MG_DB_USERNAME: "kodusdev"
   API_MG_DB_DATABASE: "kodus_db"
   API_MG_DB_AUTH_SOURCE: "admin"
+  API_CLOUD_MODE: "false"
+  API_CRON_SYNC_CODE_REVIEW_REACTIONS: "0 0 * * *"
+  API_CRON_KODY_LEARNING: "0 0 * * 6"
+  API_CRON_CHECK_IF_PR_SHOULD_BE_APPROVED: "*/2 * * * *"
+  API_CRON_ORG_REPORT: "0 9 1 * *"
+  API_CRON_REPO_REPORT: "0 9 1,16 * *"
+  API_CRON_KODY_RULES_AUTO_PAUSE: "0 6 * * *"
+  API_CRON_KODY_RULES_AUTO_PAUSE_DIGEST: "0 9 * * 1"
+  API_CRON_SPEND_LIMIT_ALERT: "0 * * * *"
   API_RABBITMQ_ENABLED: "true"
   API_RABBITMQ_WAIT: "true"
   RABBITMQ_USER: "kodus"
@@ -605,7 +614,6 @@ spec:
                 secretKeyRef:
                   name: kodus
                   key: code_management_webhook_token
-                  optional: true
             - name: API_LLM_API_KEY
               valueFrom:
                 secretKeyRef:
@@ -756,7 +764,6 @@ spec:
                 secretKeyRef:
                   name: kodus
                   key: code_management_webhook_token
-                  optional: true
           startupProbe:
             httpGet:
               path: /health/live
@@ -876,6 +883,11 @@ spec:
                 secretKeyRef:
                   name: kodus
                   key: code_management_secret
+            - name: CODE_MANAGEMENT_WEBHOOK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: kodus
+                  key: code_management_webhook_token
             - name: API_LLM_API_KEY
               valueFrom:
                 secretKeyRef:

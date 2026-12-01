@@ -476,6 +476,7 @@ in {
       attic-setup
       bind
       carbonyl
+      claude-code
       coreutils
       curl
       docker-compose-gen
@@ -484,6 +485,7 @@ in {
       findutils
       fzf
       gcc
+      github-copilot-cli
       gitleaks
       gnupg
       gnumake

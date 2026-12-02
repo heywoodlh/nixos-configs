@@ -710,7 +710,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/defaults\.nix](/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/defaults.nix)
+ - [/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/defaults\.nix](/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/defaults.nix)
 
 
 
@@ -762,6 +762,54 @@ false
 
 
 
+## heywoodlh\.defaults\.dock
+
+
+
+Enable heywoodlh defaults for the dock\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/defaults\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/defaults.nix)
+
+
+
+## heywoodlh\.defaults\.finder
+
+
+
+Enable heywoodlh defaults for Finder\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/defaults\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/defaults.nix)
+
+
+
 ## heywoodlh\.defaults\.hostname
 
 
@@ -783,6 +831,54 @@ string
 
 *Declared by:*
  - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/defaults\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/defaults.nix)
+
+
+
+## heywoodlh\.defaults\.interface
+
+
+
+Enable heywoodlh defaults for UI\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/defaults\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/defaults.nix)
+
+
+
+## heywoodlh\.defaults\.keyboard
+
+
+
+Enable heywoodlh defaults for the keyboard\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/defaults\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/defaults.nix)
 
 
 
@@ -858,6 +954,30 @@ false
 
 
 
+## heywoodlh\.defaults\.security
+
+
+
+Enable heywoodlh defaults for security\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/defaults\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/defaults.nix)
+
+
+
 ## heywoodlh\.defaults\.syncthing
 
 
@@ -930,6 +1050,30 @@ string
 
 
 
+## heywoodlh\.defaults\.trackpad
+
+
+
+Enable heywoodlh defaults for trackpad\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/defaults\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/defaults.nix)
+
+
+
 ## heywoodlh\.defaults\.user
 
 
@@ -942,7 +1086,7 @@ User for heywoodlh configuration\.
 submodule
 
 *Declared by:*
- - [/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/defaults\.nix](/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/defaults.nix)
+ - [/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/defaults\.nix](/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/defaults.nix)
 
 
 
@@ -966,7 +1110,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/defaults\.nix](/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/defaults.nix)
+ - [/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/defaults\.nix](/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/defaults.nix)
 
 
 
@@ -990,7 +1134,7 @@ absolute path
 ```
 
 *Declared by:*
- - [/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/defaults\.nix](/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/defaults.nix)
+ - [/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/defaults\.nix](/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/defaults.nix)
 
 
 
@@ -1014,7 +1158,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/defaults\.nix](/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/defaults.nix)
+ - [/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/defaults\.nix](/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/defaults.nix)
 
 
 
@@ -1038,7 +1182,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/defaults\.nix](/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/defaults.nix)
+ - [/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/defaults\.nix](/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/defaults.nix)
 
 
 
@@ -1062,7 +1206,7 @@ signed integer
 ```
 
 *Declared by:*
- - [/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/defaults\.nix](/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/defaults.nix)
+ - [/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/defaults\.nix](/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/defaults.nix)
 
 
 
@@ -1680,7 +1824,7 @@ string
 *Default:*
 
 ```nix
-"/nix/store/9zwq83fgvz9m6iqxv6r2c5y11774w912-tmux/bin/tmux"
+"/nix/store/s66ia1ib9mwp5yjgk8q4h08j16vbllbg-tmux/bin/tmux"
 ```
 
 *Declared by:*
@@ -1728,7 +1872,7 @@ signed integer
 *Default:*
 
 ```nix
-14
+16
 ```
 
 *Declared by:*
@@ -2295,8 +2439,6 @@ Port for the OpenAI-compatible Hermes Agent API server\.
 
 ## heywoodlh\.home\.hermes\.remote\.credentialsFile
 
-
-
 Runtime environment file containing remote dashboard and API credentials\.
 
 
@@ -2414,6 +2556,8 @@ true
 
 
 ## heywoodlh\.home\.hypr-rdp
+
+
 
 heywoodlh hypr-rdp (RDP server for Hyprland) configuration\. When enabled,
 the hypr-rdp server runs as a systemd user service (` hypr-rdp.service `)
@@ -4688,8 +4832,6 @@ false
 
 ## heywoodlh\.intel-mac
 
-
-
 Enable configuration for Intel-based Macs\.
 
 
@@ -4864,6 +5006,8 @@ false
 
 
 ## heywoodlh\.luks\.keyfile\.path
+
+
 
 Where that same filesystem is mounted in the running system
 (matching ` uuid `)\. Used by the activation script to read/write the
@@ -5067,7 +5211,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/nix-llama\.nix](/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/nix-llama.nix)
+ - [/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/nix-llama\.nix](/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/nix-llama.nix)
 
 
 
@@ -5091,7 +5235,7 @@ one of “auto”, “none”, “cuda”, “rocm”, “vulkan”, “metal”
 ```
 
 *Declared by:*
- - [/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/nix-llama\.nix](/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/nix-llama.nix)
+ - [/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/nix-llama\.nix](/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/nix-llama.nix)
 
 
 
@@ -5115,7 +5259,7 @@ null
 ```
 
 *Declared by:*
- - [/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/nix-llama\.nix](/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/nix-llama.nix)
+ - [/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/nix-llama\.nix](/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/nix-llama.nix)
 
 
 
@@ -5139,7 +5283,7 @@ attribute set
 ```
 
 *Declared by:*
- - [/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/nix-llama\.nix](/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/nix-llama.nix)
+ - [/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/nix-llama\.nix](/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/nix-llama.nix)
 
 
 
@@ -5163,7 +5307,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/nix-llama\.nix](/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/nix-llama.nix)
+ - [/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/nix-llama\.nix](/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/nix-llama.nix)
 
 
 
@@ -5187,7 +5331,7 @@ null
 ```
 
 *Declared by:*
- - [/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/nix-llama\.nix](/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/nix-llama.nix)
+ - [/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/nix-llama\.nix](/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/nix-llama.nix)
 
 
 
@@ -5211,7 +5355,7 @@ true
 ```
 
 *Declared by:*
- - [/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/nix-llama\.nix](/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/nix-llama.nix)
+ - [/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/nix-llama\.nix](/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/nix-llama.nix)
 
 
 
@@ -5235,7 +5379,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/nix-llama\.nix](/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/nix-llama.nix)
+ - [/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/nix-llama\.nix](/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/nix-llama.nix)
 
 
 
@@ -5259,7 +5403,7 @@ positive integer, meaning >0
 ```
 
 *Declared by:*
- - [/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/nix-llama\.nix](/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/nix-llama.nix)
+ - [/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/nix-llama\.nix](/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/nix-llama.nix)
 
 
 
@@ -5283,7 +5427,7 @@ Port nix-llama listens on\.
 ```
 
 *Declared by:*
- - [/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/nix-llama\.nix](/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/nix-llama.nix)
+ - [/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/nix-llama\.nix](/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/nix-llama.nix)
 
 
 
@@ -6929,7 +7073,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/sshd\.nix](/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/sshd.nix)
+ - [/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/sshd\.nix](/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/sshd.nix)
 
 
 
@@ -7025,7 +7169,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/stylix\.nix](/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/stylix.nix)
+ - [/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/stylix\.nix](/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/stylix.nix)
 
 
 
@@ -7049,7 +7193,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/stylix\.nix](/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/stylix.nix)
+ - [/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/stylix\.nix](/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/stylix.nix)
 
 
 
@@ -7073,7 +7217,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/stylix\.nix](/nix/store/bv0y2p9sbljxbvng1a6yr22mgc6zb1vy-source/base/stylix.nix)
+ - [/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/stylix\.nix](/nix/store/q37r0rpp6aj98g5l7a8dddqhdydg9x9z-source/base/stylix.nix)
 
 
 
@@ -7182,8 +7326,6 @@ search-tui.packages.${pkgs.stdenv.hostPlatform.system}.default
 
 
 ## programs\.search-tui\.settings
-
-
 
 Configuration written to ` $XDG_CONFIG_HOME/search-tui/config.toml `\.
 Every key of the TOML config file is supported; run

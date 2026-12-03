@@ -14,7 +14,7 @@ assert.match(cleanup, /concurrencyPolicy: Forbid/);
 
 // terminal phases only: a crash loop must stay visible, never be swept
 assert.match(cleanup, /status\.phase=\$phase/);
-assert.match(cleanup, /for phase in Succeeded Failed/);
+assert.match(cleanup, /for phase in Succeeded Failed Unknown/);
 assert.doesNotMatch(cleanup, /phase!?=Running/);
 assert.doesNotMatch(cleanup, /kubectl -n "\$ns" delete pod/);
 assert.match(cleanup, /--force --grace-period=0/);
@@ -25,14 +25,11 @@ assert.doesNotMatch(cleanup, /resources: \["\*"\]/);
 assert.match(cleanup, /verbs: \["list", "delete"\]/);
 assert.doesNotMatch(cleanup, /verb.*deletecollection/i);
 
-const namespaces = cleanup
-  .match(/value: "([a-z- ]+)"/)[1]
-  .split(" ")
-  .sort();
-const bound = [...cleanup.matchAll(/kind: RoleBinding\s*\nmetadata:\s*\n\s+name: cleanup\s*\n\s+namespace: (\S+)/g)]
-  .map((m) => m[1])
-  .sort();
-assert.deepEqual(bound, namespaces, "RoleBindings must match the NAMESPACES sweep list");
+// every namespace, discovered at runtime: no allow-list to drift
+assert.match(cleanup, /kubectl get namespaces -o jsonpath/);
+assert.doesNotMatch(cleanup, /SKIP_NAMESPACES/);
+assert.doesNotMatch(cleanup, /kind: RoleBinding/);
+assert.match(cleanup, /kind: ClusterRoleBinding/);
 
 assert.match(cleanup, /pod-security\.kubernetes\.io\/enforce: restricted/);
 assert.match(cleanup, /runAsNonRoot: true/);

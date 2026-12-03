@@ -1644,22 +1644,6 @@
         "type": "github"
       }
     },
-    "opencode-ssh": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1778830893,
-        "narHash": "sha256-OOQedab4X5wSv6ShdB+Kp85ps24ct6Wxs+X3sIfO/00=",
-        "owner": "snez",
-        "repo": "opencode-ssh",
-        "rev": "28b70252873e90b6e7f6a29826214e0414558e73",
-        "type": "github"
-      },
-      "original": {
-        "owner": "snez",
-        "repo": "opencode-ssh",
-        "type": "github"
-      }
-    },
     "paseo": {
       "inputs": {
         "nixpkgs": [
@@ -1814,7 +1798,6 @@
         "noctalia": "noctalia",
         "nur": "nur",
         "nvidia-patch": "nvidia-patch",
-        "opencode-ssh": "opencode-ssh",
         "paseo": "paseo",
         "plasma-manager": "plasma-manager",
         "rust-overlay": "rust-overlay",

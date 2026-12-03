@@ -2,7 +2,6 @@
   config,
   pkgs,
   lib,
-  opencode-ssh,
   ...
 }:
 with lib;
@@ -161,13 +160,6 @@ with lib.types; let
         default = true;
         description = ''
           Configure OpenCode.
-        '';
-        type = bool;
-      };
-      ssh = mkOption {
-        default = true;
-        description = ''
-          Enable opencode-ssh.
         '';
         type = bool;
       };
@@ -364,24 +356,6 @@ in {
           };
         }
         // cfg.codex.extraConf;
-    };
-
-    home.file.".config/opencode/plugins/remote.ts" = {
-      enable = cfg.opencode.enable && cfg.opencode.ssh;
-      text = builtins.readFile "${opencode-ssh}/src/index.ts";
-    };
-
-    home.file.".opencode/agent/remote.md" = {
-      enable = cfg.opencode.enable && cfg.opencode.ssh;
-      text = ''
-        ---
-        description: Run commands on a remote server via SSH
-        color: primary
-        mode: primary
-        ---
-        When the user says "ssh <host>", use `ssh_connect` with the host name.
-        When they say "local", use `ssh_disconnect`.
-      '';
     };
 
     launchd.agents.vllm = {

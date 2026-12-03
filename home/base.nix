@@ -1099,6 +1099,7 @@ in {
               "inkling-2-mini" = {
                 name = "inkling-2-mini";
                 id = "inkling-2-mini:26b-a5b-nvfp4";
+                options.reasoningEffort = "none";
                 provider.api = "http://juabsd.barn-banana.ts.net:8017/gptoss/v1";
                 headers.Host = "100.64.0.7";
                 tool_call = true;

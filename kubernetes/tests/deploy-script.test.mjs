@@ -36,6 +36,10 @@ assert.match(script, /stale_rbac=\(admin cert-manager cloudflared default media 
 assert.match(script, /bootstrap=\(priority-classes limit-ranges namespaces\)/);
 assert.ok(script.includes("grep -oP '^\\s+\"\\K[^\"]+' | sort"), "apps come from render.sh, sorted");
 
+// namespaces from every manifest are applied before limit ranges / workloads
+assert.match(script, /grep -l '\^kind: Namespace' "\$root_dir"\/manifests\/\*\.yaml/);
+assert.ok(script.indexOf("==> namespaces") < script.indexOf("==> apply"), "namespaces must be applied before workloads");
+
 // waits for each workload before moving on
 assert.match(script, /kubectl -n "\$ns" rollout status "\$kind\/\$name" --timeout="\$timeout"/);
 assert.match(script, /--timeout/);

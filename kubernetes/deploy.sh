@@ -193,6 +193,21 @@ if ((${#selected[@]} == 0)); then
   exit 1
 fi
 
+# Namespaces first, from every manifest that declares one: LimitRanges and
+# workloads are namespace-scoped, and some namespaces (kubevirt, harbor,
+# kodus, ...) are declared by their own app template rather than
+# namespaces.yaml.
+if ! $dry_run; then
+  echo "==> namespaces"
+  while IFS= read -r path; do
+    kubectl create --dry-run=client -f "$path" -o json 2>/dev/null |
+      jq -c 'select(.kind == "Namespace")' |
+      while IFS= read -r doc; do
+        printf '%s' "$doc" | kubectl apply -f - >/dev/null
+      done || true
+  done < <(grep -l '^kind: Namespace' "$root_dir"/manifests/*.yaml)
+fi
+
 echo "==> apply (${#selected[@]} apps, rollout timeout $timeout)"
 failed=()
 

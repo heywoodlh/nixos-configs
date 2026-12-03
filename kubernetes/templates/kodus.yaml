@@ -130,6 +130,8 @@ spec:
       labels:
         app: kodus-postgres
     spec:
+      nodeSelector:
+        kubernetes.io/hostname: @nodename@
       securityContext:
         fsGroup: 999
       containers:
@@ -182,14 +184,10 @@ spec:
         - name: init
           configMap:
             name: kodus-postgres-init
-  volumeClaimTemplates:
-    - metadata:
-        name: data
-      spec:
-        accessModes: ["ReadWriteOnce"]
-        resources:
-          requests:
-            storage: @storage_size@
+        - name: data
+          hostPath:
+            path: @hostfolder@/postgres
+            type: DirectoryOrCreate
 ---
 apiVersion: v1
 kind: Service
@@ -225,6 +223,8 @@ spec:
       labels:
         app: kodus-mongodb
     spec:
+      nodeSelector:
+        kubernetes.io/hostname: @nodename@
       securityContext:
         fsGroup: 999
       containers:
@@ -270,14 +270,11 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data/db
-  volumeClaimTemplates:
-    - metadata:
-        name: data
-      spec:
-        accessModes: ["ReadWriteOnce"]
-        resources:
-          requests:
-            storage: @storage_size@
+      volumes:
+        - name: data
+          hostPath:
+            path: @hostfolder@/mongodb
+            type: DirectoryOrCreate
 ---
 apiVersion: v1
 kind: Service
@@ -313,6 +310,8 @@ spec:
       labels:
         app: kodus-rabbitmq
     spec:
+      nodeSelector:
+        kubernetes.io/hostname: @nodename@
       securityContext:
         fsGroup: 999
       initContainers:
@@ -383,14 +382,10 @@ spec:
         - name: conf
           configMap:
             name: kodus-rabbitmq-conf
-  volumeClaimTemplates:
-    - metadata:
-        name: data
-      spec:
-        accessModes: ["ReadWriteOnce"]
-        resources:
-          requests:
-            storage: @storage_size@
+        - name: data
+          hostPath:
+            path: @hostfolder@/rabbitmq
+            type: DirectoryOrCreate
 ---
 apiVersion: v1
 kind: Service

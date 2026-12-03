@@ -679,7 +679,8 @@
           mongodb_image = "docker.io/mongo:8.3.13";
           rabbitmq_image = "ghcr.io/kodustech/kodus-rabbitmq:4.2.2-kodus.1";
           replicas = 1;
-          storage_size = "8Gi";
+          hostfolder = "/media/data-ssd/kodus";
+          nodename = "homelab";
           web_hostname = "kodus";
           api_hostname = "kodus-api";
           web_url = "https://kodus.heywoodlh.io";

@@ -57,6 +57,7 @@ spec:
   schedule: "0 0 * * *"
   jobTemplate:
     spec:
+      ttlSecondsAfterFinished: 86400
       template:
         spec:
           restartPolicy: Never

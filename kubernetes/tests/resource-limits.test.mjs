@@ -132,11 +132,12 @@ assert.equal((readFileSync(resolve(tplDir, "media.yaml"), "utf8").match(/^\s*req
 // limits-only manifests rely on a LimitRange defaultRequest for scheduling
 const ranges = readFileSync(resolve(tplDir, "limit-ranges.yaml"), "utf8");
 assert.doesNotMatch(ranges, /^\s+default:\s*$/m, "limit ranges must not default a limit");
+assert.doesNotMatch(ranges, /namespace: kubevirt/, "kubevirt namespaces are not deployed");
 assert.match(ranges, /defaultRequest:\s*\n\s+cpu: 20m\n\s+memory: 64Mi/);
 for (const ns of ["default", "media", "monitoring", "machine-learning", "gaming", "security", "syncthing"]) {
   assert.match(ranges, new RegExp(`namespace: ${ns}\n`), `namespace ${ns} needs a LimitRange`);
 }
-assert.equal((ranges.match(/kind: LimitRange/g) ?? []).length, 25);
+assert.equal((ranges.match(/kind: LimitRange/g) ?? []).length, 23);
 
 const flakeSrc = readFileSync(resolve(kubeDir, "flake.nix"), "utf8");
 assert.match(flakeSrc, /limit-ranges = mkKubeDrv "limit-ranges"/);

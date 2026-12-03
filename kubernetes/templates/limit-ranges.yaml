@@ -147,30 +147,6 @@ apiVersion: v1
 kind: LimitRange
 metadata:
   name: defaults
-  namespace: kubevirt
-spec:
-  limits:
-    - type: Container
-      defaultRequest:
-        cpu: 20m
-        memory: 64Mi
----
-apiVersion: v1
-kind: LimitRange
-metadata:
-  name: defaults
-  namespace: kubevirt-manager
-spec:
-  limits:
-    - type: Container
-      defaultRequest:
-        cpu: 20m
-        memory: 64Mi
----
-apiVersion: v1
-kind: LimitRange
-metadata:
-  name: defaults
   namespace: machine-learning
 spec:
   limits:

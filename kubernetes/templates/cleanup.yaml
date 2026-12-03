@@ -1,0 +1,185 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cleanup
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cleanup
+  namespace: cleanup
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cleanup
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["list", "delete"]
+---
+# Keep this list in sync with NAMESPACES in the CronJob below.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: cleanup
+  namespace: admin
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cleanup
+subjects:
+  - kind: ServiceAccount
+    name: cleanup
+    namespace: cleanup
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: cleanup
+  namespace: cert-manager
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cleanup
+subjects:
+  - kind: ServiceAccount
+    name: cleanup
+    namespace: cleanup
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: cleanup
+  namespace: cloudflared
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cleanup
+subjects:
+  - kind: ServiceAccount
+    name: cleanup
+    namespace: cleanup
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: cleanup
+  namespace: default
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cleanup
+subjects:
+  - kind: ServiceAccount
+    name: cleanup
+    namespace: cleanup
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: cleanup
+  namespace: media
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cleanup
+subjects:
+  - kind: ServiceAccount
+    name: cleanup
+    namespace: cleanup
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: cleanup
+  namespace: monitoring
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cleanup
+subjects:
+  - kind: ServiceAccount
+    name: cleanup
+    namespace: cleanup
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cleanup
+  namespace: @namespace@
+spec:
+  schedule: "30 4 * * *"
+  timeZone: America/Denver
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      ttlSecondsAfterFinished: 3600
+      backoffLimit: 0
+      activeDeadlineSeconds: 300
+      template:
+        metadata:
+          labels:
+            app: cleanup
+        spec:
+          restartPolicy: Never
+          serviceAccountName: cleanup
+          containers:
+            - name: cleanup
+              image: "@image@"
+              command:
+                - "/bin/sh"
+                - "-c"
+              args:
+                - |
+                  set -u
+                  # Terminal phases only: Running/CrashLoopBackOff pods are never
+                  # touched, so a crash loop keeps being visible (and alertable).
+                  for ns in $NAMESPACES; do
+                    for phase in Succeeded Failed; do
+                      for pod in $(kubectl -n "$ns" get pods \
+                        --field-selector "status.phase=$phase" \
+                        -l 'cleanup.heywoodlh.com/skip!=true' \
+                        -o name 2>/dev/null); do
+                        echo "deleting $ns/$pod (phase $phase)"
+                        kubectl -n "$ns" delete "$pod" --ignore-not-found \
+                          --wait=false --force --grace-period=0 || true
+                      done
+                    done
+                  done
+              env:
+                - name: NAMESPACES
+                  value: "admin cert-manager cloudflared default media monitoring"
+                - name: HOME
+                  value: "/tmp"
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  cpu: 200m
+                  memory: 128Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+                runAsNonRoot: true
+                runAsUser: 65534
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
+          volumes:
+            - name: tmp
+              emptyDir: {}

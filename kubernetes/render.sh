@@ -9,6 +9,7 @@ applications=(
   "hermes-agent"
   "cloudflared"
   "cert-manager"
+  "cleanup"
   "crowdsec"
   "coredns"
   "coredns-kube-system"

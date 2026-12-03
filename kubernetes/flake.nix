@@ -389,6 +389,11 @@
           replicas = 1;
           image = "docker.io/heywoodlh/dev:2026_09_snapshot";
         };
+        cleanup = mkKubeDrv "cleanup" {
+          src = ./templates/cleanup.yaml;
+          namespace = "cleanup";
+          image = "docker.io/alpine/k8s:1.34.1@sha256:ec714df3813b5405292860f8a1c55c5727bf8c33c88992f1e981efad8065547f";
+        };
         cloudflared = mkKubeDrv "cloudflared" {
           src = ./templates/cloudflared.yaml;
           namespace = "cloudflared";

@@ -1021,6 +1021,72 @@ data:
     )
     WHERE "configKey" = 'auto_license_assignment'
       AND NOT COALESCE("configValue"->'ignoredUsers', '[]'::jsonb) @> '["29139614"]'::jsonb;
+
+    WITH config AS (
+      SELECT jsonb_build_object(
+        'version', 2,
+        'credentials', jsonb_build_array(jsonb_build_object(
+          'id', 'juabsd-forwarder',
+          'provider', 'openai_compatible',
+          'apiKey', :'cipher',
+          'settings', jsonb_build_object(
+            'baseURL', 'http://juabsd-forwarder.default.svc.cluster.local:8017/gptoss/v1'
+          )
+        )),
+        'models', jsonb_build_array(jsonb_build_object(
+          'id', 'inkling-2-mini',
+          'credentialId', 'juabsd-forwarder',
+          'model', 'inkling-2-mini:26b-a5b-nvfp4',
+          'reasoningEffort', 'none',
+          'maxInputTokens', 24576,
+          'maxOutputTokens', 4096
+        )),
+        'routing', jsonb_build_object(
+          'mode', 'manual',
+          'defaultModelId', 'inkling-2-mini'
+        )
+      ) AS value
+    )
+    UPDATE organization_parameters op
+    SET "configValue" = config.value, "updatedAt" = now()
+    FROM config, organizations o
+    WHERE op."configKey" = 'byok_config'
+      AND op.organization_id = o.uuid
+      AND o.name = 'heywoodlh';
+
+    WITH config AS (
+      SELECT jsonb_build_object(
+        'version', 2,
+        'credentials', jsonb_build_array(jsonb_build_object(
+          'id', 'juabsd-forwarder',
+          'provider', 'openai_compatible',
+          'apiKey', :'cipher',
+          'settings', jsonb_build_object(
+            'baseURL', 'http://juabsd-forwarder.default.svc.cluster.local:8017/gptoss/v1'
+          )
+        )),
+        'models', jsonb_build_array(jsonb_build_object(
+          'id', 'inkling-2-mini',
+          'credentialId', 'juabsd-forwarder',
+          'model', 'inkling-2-mini:26b-a5b-nvfp4',
+          'reasoningEffort', 'none',
+          'maxInputTokens', 24576,
+          'maxOutputTokens', 4096
+        )),
+        'routing', jsonb_build_object(
+          'mode', 'manual',
+          'defaultModelId', 'inkling-2-mini'
+        )
+      ) AS value
+    )
+    INSERT INTO organization_parameters ("configKey", "configValue", organization_id, "createdAt", "updatedAt")
+    SELECT 'byok_config', config.value, o.uuid, now(), now()
+    FROM config, organizations o
+    WHERE o.name = 'heywoodlh'
+      AND NOT EXISTS (
+        SELECT 1 FROM organization_parameters op
+        WHERE op."configKey" = 'byok_config' AND op.organization_id = o.uuid
+      );
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -1048,7 +1114,10 @@ spec:
               args:
                 - |
                   until psql -h "$PGHOST" -U "$PGUSER" -d "$PGDATABASE" -tAc "select to_regclass('public.auth_integrations') is not null and to_regclass('public.organization_parameters') is not null" 2>/dev/null | grep -qx t; do sleep 5; done
-                  psql -h "$PGHOST" -U "$PGUSER" -d "$PGDATABASE" -v ON_ERROR_STOP=1 -f /sql/reconcile.sql
+                  [ -n "$API_LLM_API_KEY" ] || { echo "API_LLM_API_KEY is empty"; exit 1; }
+                  iv=$(openssl rand -hex 16)
+                  ct=$(printf %s "$API_LLM_API_KEY" | openssl enc -aes-256-cbc -K "$API_CRYPTO_KEY" -iv "$iv" -nosalt | od -An -v -tx1 | tr -d ' \n')
+                  psql -h "$PGHOST" -U "$PGUSER" -d "$PGDATABASE" -v ON_ERROR_STOP=1 -v cipher="$iv:$ct" -f /sql/reconcile.sql
               env:
                 - name: PGHOST
                   value: "kodus-postgres"
@@ -1065,6 +1134,16 @@ spec:
                       key: api_pg_db_password
                 - name: PGSSLMODE
                   value: "disable"
+                - name: API_LLM_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: kodus
+                      key: api_llm_api_key
+                - name: API_CRYPTO_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: kodus
+                      key: api_crypto_key
               resources:
                 requests:
                   cpu: 10m

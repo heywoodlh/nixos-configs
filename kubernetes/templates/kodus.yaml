@@ -988,3 +988,94 @@ spec:
         - name: tmp
           emptyDir:
             sizeLimit: 10Gi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kodus-db-reconcile
+  namespace: @namespace@
+data:
+  reconcile.sql: |
+    UPDATE auth_integrations ai
+    SET "authDetails" = jsonb_set(jsonb_set(ai."authDetails", '{accountType}', '"user"'), '{org}', '"heywoodlh"')
+    FROM integrations i
+    WHERE i.auth_integration_id = ai.uuid
+      AND i.platform = 'GITHUB'
+      AND i."integrationCategory" = 'CODE_MANAGEMENT'
+      AND ai."authDetails"->>'authMode' = 'token'
+      AND ai."authDetails"->>'org' IN ('NixOS', 'heywoodlh')
+      AND (ai."authDetails"->>'accountType' IS DISTINCT FROM 'user'
+           OR ai."authDetails"->>'org' IS DISTINCT FROM 'heywoodlh');
+
+    UPDATE organization_parameters
+    SET "configValue" = jsonb_set(
+      "configValue",
+      '{ignoredUsers}',
+      (
+        SELECT jsonb_agg(DISTINCT v)
+        FROM jsonb_array_elements_text(
+          COALESCE("configValue"->'ignoredUsers', '[]'::jsonb) || '"29139614"'::jsonb
+        ) AS v
+      )
+    )
+    WHERE "configKey" = 'auto_license_assignment'
+      AND NOT COALESCE("configValue"->'ignoredUsers', '[]'::jsonb) @> '["29139614"]'::jsonb;
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: kodus-db-reconcile
+  namespace: @namespace@
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 120
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 300
+      ttlSecondsAfterFinished: 600
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: reconcile
+              image: "@postgres_image@"
+              command: ["sh", "-c"]
+              args:
+                - |
+                  until psql -h "$PGHOST" -U "$PGUSER" -d "$PGDATABASE" -tAc "select to_regclass('public.auth_integrations') is not null and to_regclass('public.organization_parameters') is not null" 2>/dev/null | grep -qx t; do sleep 5; done
+                  psql -h "$PGHOST" -U "$PGUSER" -d "$PGDATABASE" -v ON_ERROR_STOP=1 -f /sql/reconcile.sql
+              env:
+                - name: PGHOST
+                  value: "kodus-postgres"
+                - name: PGPORT
+                  value: "5432"
+                - name: PGDATABASE
+                  value: "kodus_db"
+                - name: PGUSER
+                  value: "kodusdev"
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: kodus
+                      key: api_pg_db_password
+                - name: PGSSLMODE
+                  value: "disable"
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  cpu: 100m
+                  memory: 128Mi
+              volumeMounts:
+                - name: sql
+                  mountPath: /sql
+                  readOnly: true
+          volumes:
+            - name: sql
+              configMap:
+                name: kodus-db-reconcile

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const kubeDir = resolve(import.meta.dirname, "..");
@@ -21,5 +21,5 @@ for (const host of hosts) {
 assert.doesNotMatch(dashboard, /handle \/nixos-gaming\*/);
 assert.doesNotMatch(dashboard, /nixos-slc/);
 assert.doesNotMatch(dashboard, /nixos-culug/);
-assert.match(dashboard, /requests:\n\s+cpu: 10m\n\s+memory: 32Mi/);
+assert.doesNotMatch(dashboard, /^\s+requests:$/m, "requests come from the LimitRange");
 assert.match(dashboard, /limits:\n\s+cpu: 100m\n\s+memory: 128Mi/);

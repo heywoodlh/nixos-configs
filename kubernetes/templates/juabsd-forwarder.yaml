@@ -131,9 +131,6 @@ spec:
         securityContext:
           privileged: true
         resources:
-          requests:
-            cpu: 50m
-            memory: 64Mi
           limits:
             cpu: 200m
             memory: 256Mi
@@ -160,9 +157,6 @@ spec:
           capabilities:
             drop: ["ALL"]
         resources:
-          requests:
-            cpu: 10m
-            memory: 16Mi
           limits:
             cpu: 100m
             memory: 64Mi

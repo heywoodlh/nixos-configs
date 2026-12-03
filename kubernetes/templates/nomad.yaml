@@ -72,9 +72,6 @@ spec:
             port: http
           periodSeconds: 10
         resources:
-          requests:
-            cpu: 1m
-            memory: 32Mi
           limits:
             cpu: 500m
             memory: 256Mi
@@ -93,9 +90,6 @@ spec:
         securityContext:
           runAsUser: 0
         resources:
-          requests:
-            cpu: 1m
-            memory: 256Mi
           limits:
             cpu: 2000m
             memory: 2Gi
@@ -124,9 +118,6 @@ spec:
             port: 8082
           periodSeconds: 10
         resources:
-          requests:
-            cpu: 1m
-            memory: 128Mi
           limits:
             cpu: 2000m
             memory: 1Gi
@@ -144,9 +135,6 @@ spec:
         - name: SB_PORT
           value: "8083"
         resources:
-          requests:
-            cpu: 1m
-            memory: 256Mi
           limits:
             cpu: 2000m
             memory: 1Gi
@@ -164,9 +152,6 @@ spec:
             port: 8080
           periodSeconds: 10
         resources:
-          requests:
-            cpu: 1m
-            memory: 64Mi
           limits:
             cpu: 500m
             memory: 256Mi
@@ -180,9 +165,6 @@ spec:
         image: @caddy_image@
         command: ["caddy", "run", "--config", "/etc/nomad/files.Caddyfile", "--adapter", "caddyfile"]
         resources:
-          requests:
-            cpu: 1m
-            memory: 32Mi
           limits:
             cpu: 500m
             memory: 256Mi
@@ -224,9 +206,6 @@ spec:
             port: registry
           periodSeconds: 10
         resources:
-          requests:
-            cpu: 1m
-            memory: 64Mi
           limits:
             cpu: 1000m
             memory: 512Mi
@@ -248,9 +227,6 @@ spec:
         securityContext:
           runAsUser: 0
         resources:
-          requests:
-            cpu: 1m
-            memory: 64Mi
           limits:
             cpu: 500m
             memory: 256Mi
@@ -269,9 +245,6 @@ spec:
         securityContext:
           runAsUser: 0
         resources:
-          requests:
-            cpu: 1m
-            memory: 128Mi
           limits:
             cpu: 2000m
             memory: 1Gi
@@ -288,9 +261,6 @@ spec:
         securityContext:
           runAsUser: 0
         resources:
-          requests:
-            cpu: 1m
-            memory: 64Mi
           limits:
             cpu: 1000m
             memory: 512Mi
@@ -311,9 +281,6 @@ spec:
         securityContext:
           runAsUser: 0
         resources:
-          requests:
-            cpu: 1m
-            memory: 64Mi
           limits:
             cpu: 1000m
             memory: 512Mi
@@ -399,9 +366,6 @@ spec:
             securityContext:
               runAsUser: 0
             resources:
-              requests:
-                cpu: 100m
-                memory: 128Mi
               limits:
                 cpu: 2000m
                 memory: 1Gi
@@ -448,9 +412,6 @@ spec:
             securityContext:
               runAsUser: 0
             resources:
-              requests:
-                cpu: 100m
-                memory: 256Mi
               limits:
                 cpu: 2000m
                 memory: 2Gi
@@ -504,9 +465,6 @@ spec:
             securityContext:
               runAsUser: 0
             resources:
-              requests:
-                cpu: 100m
-                memory: 128Mi
               limits:
                 cpu: 2000m
                 memory: 1Gi
@@ -560,9 +518,6 @@ spec:
             securityContext:
               runAsUser: 0
             resources:
-              requests:
-                cpu: 100m
-                memory: 256Mi
               limits:
                 cpu: 2000m
                 memory: 2Gi

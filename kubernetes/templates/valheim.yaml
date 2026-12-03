@@ -132,9 +132,6 @@ spec:
           limits:
             cpu: 500m
             memory: 3Gi
-          requests:
-            cpu: 500m
-            memory: 512Mi
         ports:
         - name: valheim
           containerPort: 2456

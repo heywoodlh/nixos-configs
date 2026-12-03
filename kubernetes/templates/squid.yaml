@@ -21,9 +21,6 @@ spec:
       containers:
       - image: @image@
         resources:
-          requests:
-            cpu: "25m"
-            memory: "64Mi"
           limits:
             cpu: "500m"
             memory: "512Mi"
@@ -41,9 +38,6 @@ spec:
       - name: tailer
         image: docker.io/busybox:1.35.0
         resources:
-          requests:
-            cpu: "25m"
-            memory: "64Mi"
           limits:
             cpu: "500m"
             memory: "512Mi"

@@ -98,9 +98,6 @@ spec:
               containerPort: 8765
               protocol: TCP
           resources:
-            requests:
-              cpu: 0.5
-              memory: 512Mi
             limits:
               cpu: 1
               memory: 1Gi
@@ -113,9 +110,6 @@ spec:
               path: /
               port: 8765
           resources:
-            requests:
-              cpu: "50m"
-              memory: "64Mi"
             limits:
               cpu: "500m"
               memory: "256Mi"

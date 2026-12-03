@@ -69,8 +69,6 @@ spec:
             - name: comfyui-nodes
               mountPath: /opt/comfyui/custom_nodes
           resources:
-            requests:
-              gpu.intel.com/i915: "1"
             limits:
               gpu.intel.com/i915: "1"
               cpu: "25m"

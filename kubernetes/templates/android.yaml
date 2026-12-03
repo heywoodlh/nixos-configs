@@ -86,9 +86,6 @@ spec:
       - name: android
         image: "@image@"
         resources:
-          requests:
-            cpu: "25m"
-            memory: "64Mi"
           limits:
             cpu: "500m"
             memory: "512Mi"

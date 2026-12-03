@@ -42,9 +42,6 @@ spec:
             - name: flan-cleanup
               image: docker.io/ubuntu:24.04
               resources:
-                requests:
-                  cpu: "25m"
-                  memory: "64Mi"
                 limits:
                   cpu: "500m"
                   memory: "512Mi"
@@ -78,9 +75,6 @@ spec:
             - name: flan-scan
               image: "@image@"
               resources:
-                requests:
-                  cpu: "25m"
-                  memory: "64Mi"
                 limits:
                   cpu: "500m"
                   memory: "512Mi"
@@ -126,9 +120,6 @@ spec:
         - name: flan-scan
           image: @http_image@
           resources:
-            requests:
-              cpu: "25m"
-              memory: "64Mi"
             limits:
               cpu: "500m"
               memory: "512Mi"

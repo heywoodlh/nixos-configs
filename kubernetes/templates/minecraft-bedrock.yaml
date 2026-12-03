@@ -123,9 +123,6 @@ spec:
           limits:
             cpu: "500m"
             memory: "512Mi"
-          requests:
-            cpu: 500m
-            memory: 512Mi
         ports:
         - name: minecraft
           containerPort: 19132

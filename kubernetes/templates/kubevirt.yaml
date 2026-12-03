@@ -7898,9 +7898,6 @@ spec:
           limits:
             cpu: "500m"
             memory: "512Mi"
-          requests:
-            cpu: 10m
-            memory: 450Mi
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
@@ -8315,9 +8312,6 @@ spec:
         - name: kubevirtmgr
           image: kubevirtmanager/kubevirt-manager:1.5.0
           resources:
-            requests:
-              cpu: "25m"
-              memory: "64Mi"
             limits:
               cpu: "500m"
               memory: "512Mi"

@@ -49,9 +49,6 @@ spec:
                   key: db-username
           image: @mysql_image@
           resources:
-            requests:
-              cpu: "25m"
-              memory: "64Mi"
             limits:
               cpu: "500m"
               memory: "512Mi"
@@ -136,9 +133,6 @@ spec:
                   key: db-username
           image: @backend_image@
           resources:
-            requests:
-              cpu: "25m"
-              memory: "64Mi"
             limits:
               cpu: "500m"
               memory: "512Mi"
@@ -197,9 +191,6 @@ spec:
               value: http://hashtopolis-backend.@namespace@.svc.cluster.local:8080
           image: @frontend_image@
           resources:
-            requests:
-              cpu: "25m"
-              memory: "64Mi"
             limits:
               cpu: "500m"
               memory: "512Mi"
@@ -254,8 +245,6 @@ spec:
           command: [ "/bin/bash", "-c", "--" ]
           args: [ "while true; do sleep 30; done;" ]
           resources:
-            requests:
-              gpu.intel.com/i915: "1"
             limits:
               gpu.intel.com/i915: "1"
               cpu: "25m"

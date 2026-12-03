@@ -1019,9 +1019,6 @@ items:
             limits:
               cpu: 20m
               memory: 1Gi
-            requests:
-              cpu: 10m
-              memory: 128Mi
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -1101,9 +1098,6 @@ items:
             limits:
               cpu: 300m
               memory: 4Gi
-            requests:
-              cpu: 100m
-              memory: 128Mi
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -1190,9 +1184,6 @@ items:
             limits:
               cpu: 200m
               memory: 512Mi
-            requests:
-              cpu: 5m
-              memory: 64Mi
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

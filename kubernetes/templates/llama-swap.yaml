@@ -144,8 +144,6 @@ spec:
               mountPath: /app/config.yaml
               subPath: config.yaml
           resources:
-            requests:
-              gpu.intel.com/i915: "1"
             limits:
               gpu.intel.com/i915: "1"
               cpu: "100m"
@@ -224,9 +222,6 @@ spec:
         - name: litellm
           image: "@litellm_image@"
           resources:
-            requests:
-              cpu: "50m"
-              memory: "256Mi"
             limits:
               cpu: "1"
               memory: "1Gi"
@@ -282,9 +277,6 @@ spec:
         - name: postgres
           image: "@litellm_db_image@"
           resources:
-            requests:
-              cpu: "25m"
-              memory: "64Mi"
             limits:
               cpu: "500m"
               memory: "512Mi"

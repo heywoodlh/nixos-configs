@@ -91,9 +91,6 @@ spec:
                 - name: HOME
                   value: "/tmp"
               resources:
-                requests:
-                  cpu: 10m
-                  memory: 32Mi
                 limits:
                   cpu: 200m
                   memory: 128Mi

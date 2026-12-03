@@ -104,9 +104,6 @@ spec:
               containerPort: 8080
               protocol: TCP
           resources:
-            requests:
-              cpu: 250m
-              memory: 512Mi
             limits:
               cpu: "4"
               memory: 6784Mi
@@ -246,9 +243,6 @@ spec:
                     extra-substituters = http://attic.@namespace@.svc.cluster.local/nixos
                     extra-trusted-public-keys = nixos:4q9iokR56gpJfsHh0UKn9Hj1cPplvM879XVgnRstpNU=
               resources:
-                requests:
-                  cpu: 250m
-                  memory: 2Gi
                 limits:
                   cpu: "6"
                   memory: 24Gi

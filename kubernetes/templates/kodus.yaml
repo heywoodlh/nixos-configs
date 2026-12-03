@@ -169,9 +169,6 @@ spec:
             periodSeconds: 20
             timeoutSeconds: 5
           resources:
-            requests:
-              cpu: 10m
-              memory: 128Mi
             limits:
               cpu: 500m
               memory: 512Mi
@@ -262,9 +259,6 @@ spec:
             periodSeconds: 20
             timeoutSeconds: 5
           resources:
-            requests:
-              cpu: 10m
-              memory: 256Mi
             limits:
               cpu: 500m
               memory: 1Gi
@@ -322,9 +316,6 @@ spec:
           securityContext:
             runAsUser: 999
           resources:
-            requests:
-              cpu: 10m
-              memory: 16Mi
             limits:
               cpu: 50m
               memory: 64Mi
@@ -366,9 +357,6 @@ spec:
             periodSeconds: 20
             timeoutSeconds: 5
           resources:
-            requests:
-              cpu: 10m
-              memory: 256Mi
             limits:
               cpu: 500m
               memory: 512Mi
@@ -487,9 +475,6 @@ spec:
               port: http
             periodSeconds: 20
           resources:
-            requests:
-              cpu: 20m
-              memory: 192Mi
             limits:
               cpu: 500m
               memory: 512Mi
@@ -668,9 +653,6 @@ spec:
               port: http
             periodSeconds: 20
           resources:
-            requests:
-              cpu: 50m
-              memory: 512Mi
             limits:
               cpu: "1"
               memory: 1536Mi
@@ -814,9 +796,6 @@ spec:
               port: http
             periodSeconds: 20
           resources:
-            requests:
-              cpu: 10m
-              memory: 256Mi
             limits:
               cpu: 500m
               memory: 768Mi
@@ -972,9 +951,6 @@ spec:
               port: health
             periodSeconds: 20
           resources:
-            requests:
-              cpu: 50m
-              memory: 512Mi
             limits:
               cpu: "1"
               memory: 1536Mi
@@ -1145,9 +1121,6 @@ spec:
                       name: kodus
                       key: api_crypto_key
               resources:
-                requests:
-                  cpu: 10m
-                  memory: 32Mi
                 limits:
                   cpu: 100m
                   memory: 128Mi

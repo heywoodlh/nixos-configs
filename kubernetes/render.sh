@@ -36,6 +36,7 @@ applications=(
   "juabsd-forwarder"
   "kodus"
   "lancache"
+  "limit-ranges"
   "lmstudio"
   "media"
   "metasploit"

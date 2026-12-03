@@ -77,9 +77,6 @@ spec:
             - mountPath: /media
               name: media
           resources:
-            requests:
-              cpu: "100m"
-              memory: "256Mi"
             limits:
               cpu: "4"
               memory: "4Gi"

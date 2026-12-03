@@ -722,6 +722,9 @@
           replicas = 1;
           nodename = "homelab";
         };
+        limit-ranges = mkKubeDrv "limit-ranges" {
+          src = ./templates/limit-ranges.yaml;
+        };
         lmstudio = mkKubeDrv "lmstudio" {
           src = ./templates/lmstudio.yaml;
           namespace = "machine-learning";

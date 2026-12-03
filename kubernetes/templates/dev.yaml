@@ -458,9 +458,6 @@ spec:
         - name: dind
           image: docker.io/docker:dind
           resources:
-            requests:
-              cpu: "25m"
-              memory: "64Mi"
             limits:
               cpu: "500m"
               memory: "512Mi"
@@ -491,9 +488,6 @@ spec:
               containerPort: 22
               protocol: TCP
           resources:
-            requests:
-              cpu: "25m"
-              memory: "64Mi"
             limits:
               cpu: "500m"
               memory: "512Mi"

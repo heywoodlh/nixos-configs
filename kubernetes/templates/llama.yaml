@@ -141,8 +141,6 @@ spec:
               mountPath: /app/config.yaml
               subPath: config.yaml
           resources:
-            requests:
-              gpu.intel.com/i915: "1"
             limits:
               gpu.intel.com/i915: "1"
               cpu: "100m"

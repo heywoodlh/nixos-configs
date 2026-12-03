@@ -59,6 +59,10 @@ function subHas(item, section, key) {
 }
 
 const skip = new Set(["namespaces.yaml", "priority-classes.yaml", "cleanup.yaml"]);
+// Only these workloads pin requests; everywhere else Kubernetes copies the
+// limit into the request, which is the intended behaviour.
+const REQUESTS_FILES = new Set(["media.yaml", "syncthing.yaml", "duplicati.yaml"]);
+const REQUESTS_CONTAINERS = new Set(["media.yaml/plex", "syncthing.yaml/syncthing", "duplicati.yaml/duplicati"]);
 const failures = [];
 for (const file of readdirSync(tplDir).filter((f) => f.endsWith(".yaml") && !skip.has(f))) {
   const text = readFileSync(resolve(tplDir, file), "utf8");
@@ -68,10 +72,14 @@ for (const file of readdirSync(tplDir).filter((f) => f.endsWith(".yaml") && !ski
       failures.push(`${file}: ${label} missing resources`);
       continue;
     }
-    for (const section of ["requests", "limits"]) {
-      if (!subHas(item, section, "cpu") || !subHas(item, section, "memory")) {
-        failures.push(`${file}: ${label} missing ${section} cpu/memory`);
-      }
+    if (!subHas(item, "limits", "cpu") || !subHas(item, "limits", "memory")) {
+      failures.push(`${file}: ${label} missing limits cpu/memory`);
+    }
+    const nameMatch = new RegExp(`^\\s*(?:-\\s+)?name:\\s*(\\S+)\\s*$`, "m").exec(item.lines.join("\n"));
+    const container = nameMatch ? nameMatch[1] : "?";
+    const wantsRequests = REQUESTS_CONTAINERS.has(`${file}/${container}`);
+    if (wantsRequests && (!subHas(item, "requests", "cpu") || !subHas(item, "requests", "memory"))) {
+      failures.push(`${file}: ${label} missing requests cpu/memory`);
     }
   }
 }
@@ -112,3 +120,25 @@ for (const [name, value] of [
   assert.match(classes, new RegExp(`name: ${name}\\nvalue: ${value}\\n`), `priority class ${name} must have value ${value}`);
 }
 assert.doesNotMatch(classes, /globalDefault: true/, "no priority class may be the global default");
+
+// only media/plex, syncthing and duplicati may pin cpu/memory requests
+for (const file of readdirSync(tplDir).filter((f) => f.endsWith(".yaml") && !skip.has(f) && !REQUESTS_FILES.has(f))) {
+  const text = readFileSync(resolve(tplDir, file), "utf8");
+  const pinned = /^\s*requests:\s*\n\s+(cpu|memory):/m.test(text);
+  assert.equal(pinned, false, `${file} must not pin cpu/memory requests`);
+}
+assert.equal((readFileSync(resolve(tplDir, "media.yaml"), "utf8").match(/^\s*requests:\s*\n\s+cpu:/gm) ?? []).length, 1, "only plex pins requests in media");
+
+// limits-only manifests rely on a LimitRange defaultRequest for scheduling
+const ranges = readFileSync(resolve(tplDir, "limit-ranges.yaml"), "utf8");
+assert.doesNotMatch(ranges, /^\s+default:\s*$/m, "limit ranges must not default a limit");
+assert.match(ranges, /defaultRequest:\s*\n\s+cpu: 20m\n\s+memory: 64Mi/);
+for (const ns of ["default", "media", "monitoring", "machine-learning", "gaming", "security", "syncthing"]) {
+  assert.match(ranges, new RegExp(`namespace: ${ns}\n`), `namespace ${ns} needs a LimitRange`);
+}
+assert.equal((ranges.match(/kind: LimitRange/g) ?? []).length, 25);
+
+const flakeSrc = readFileSync(resolve(kubeDir, "flake.nix"), "utf8");
+assert.match(flakeSrc, /limit-ranges = mkKubeDrv "limit-ranges"/);
+const renderSrc = readFileSync(resolve(kubeDir, "render.sh"), "utf8");
+assert.match(renderSrc, /^\s+"limit-ranges"$/m);

@@ -153,9 +153,6 @@ spec:
           limits:
             cpu: 100m
             memory: 128Mi
-          requests:
-            cpu: 100m
-            memory: 128Mi
         ports:
         - {"containerPort":53,"name":"udp-53","protocol":"UDP"}
         - {"containerPort":53,"name":"tcp-53","protocol":"TCP"}

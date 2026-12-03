@@ -86,9 +86,6 @@ spec:
       - name: syslog
         image: @image@
         resources:
-          requests:
-            cpu: "25m"
-            memory: "64Mi"
           limits:
             cpu: "500m"
             memory: "512Mi"
@@ -156,9 +153,6 @@ spec:
             - name: logs-cleanup
               image: docker.io/ubuntu:24.04
               resources:
-                requests:
-                  cpu: "25m"
-                  memory: "64Mi"
                 limits:
                   cpu: "500m"
                   memory: "512Mi"
@@ -210,9 +204,6 @@ spec:
       - name: logbash
         image: @logbash_image@
         resources:
-          requests:
-            cpu: "25m"
-            memory: "64Mi"
           limits:
             cpu: "500m"
             memory: "512Mi"
@@ -265,9 +256,6 @@ spec:
       - name: lnav
         image: @lnav_image@
         resources:
-          requests:
-            cpu: "25m"
-            memory: "64Mi"
           limits:
             cpu: "500m"
             memory: "512Mi"

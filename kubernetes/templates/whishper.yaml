@@ -102,9 +102,6 @@ spec:
                   name: whishper-env
           image: docker.io/mongo:8.0.3
           resources:
-            requests:
-              cpu: "25m"
-              memory: "64Mi"
             limits:
               cpu: "500m"
               memory: "512Mi"
@@ -229,9 +226,6 @@ spec:
                   name: whishper-env
           image: libretranslate/libretranslate:v1.6.2
           resources:
-            requests:
-              cpu: "25m"
-              memory: "64Mi"
             limits:
               cpu: "500m"
               memory: "512Mi"
@@ -386,9 +380,6 @@ spec:
               value: /app/models
           image: @image@
           resources:
-            requests:
-              cpu: "25m"
-              memory: "64Mi"
             limits:
               cpu: "500m"
               memory: "512Mi"

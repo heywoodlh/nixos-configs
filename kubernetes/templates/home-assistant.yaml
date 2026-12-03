@@ -92,9 +92,6 @@ spec:
             port: 8123
           timeoutSeconds: 1
         resources:
-          requests:
-            cpu: "25m"
-            memory: "64Mi"
           limits:
             cpu: 250m
             memory: 2Gi
@@ -163,9 +160,6 @@ spec:
               protocol: TCP
           name: matter-server
           resources:
-            requests:
-              cpu: "25m"
-              memory: "64Mi"
             limits:
               cpu: 300m
               memory: 512Mi
@@ -266,8 +260,6 @@ spec:
           securityContext:
             privileged: true
           resources:
-            requests:
-              gpu.intel.com/i915: "1"
             limits:
               cpu: 250m
               memory: 2Gi
@@ -355,9 +347,6 @@ spec:
               value: "@timezone@"
           image: @eufy_image@
           resources:
-            requests:
-              cpu: "25m"
-              memory: "64Mi"
             limits:
               cpu: "500m"
               memory: "512Mi"

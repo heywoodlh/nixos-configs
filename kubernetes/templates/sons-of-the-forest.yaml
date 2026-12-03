@@ -127,9 +127,6 @@ spec:
             limits:
               cpu: 1000m
               memory: 1Gi
-            requests:
-              cpu: 500m
-              memory: 500Mi
           volumeMounts:
             - mountPath: /sonsoftheforest
               name: theforest-claim0

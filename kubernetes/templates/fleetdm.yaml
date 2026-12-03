@@ -68,9 +68,6 @@ spec:
         - name: NTFY_TOPIC
           value: "security-notifications"
         resources:
-          requests:
-            cpu: 25m
-            memory: 32Mi
           limits:
             cpu: 250m
             memory: 128Mi
@@ -122,9 +119,6 @@ spec:
       - name: fleet
         image: @image@
         resources:
-          requests:
-            cpu: "25m"
-            memory: "64Mi"
           limits:
             cpu: "500m"
             memory: "512Mi"
@@ -212,9 +206,6 @@ spec:
       - name: fleet-mysql
         image: @mysql_image@
         resources:
-          requests:
-            cpu: "100m"
-            memory: "256Mi"
           limits:
             cpu: "2"
             memory: "4Gi"
@@ -262,9 +253,6 @@ spec:
       - name: fleet-redis
         image: @redis_image@
         resources:
-          requests:
-            cpu: "25m"
-            memory: "64Mi"
           limits:
             cpu: "500m"
             memory: "512Mi"

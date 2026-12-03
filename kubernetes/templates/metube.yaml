@@ -89,9 +89,6 @@ spec:
               subPath: "disk2/videos"
               name: videos
           resources:
-            requests:
-              cpu: "50m"
-              memory: "128Mi"
             limits:
               cpu: "1"
               memory: "1Gi"

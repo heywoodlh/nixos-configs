@@ -64,9 +64,6 @@ spec:
               path: /
               port: http
           resources:
-            requests:
-              cpu: "25m"
-              memory: "64Mi"
             limits:
               cpu: "500m"
               memory: "512Mi"
@@ -145,9 +142,6 @@ spec:
               path: /
               port: http
           resources:
-            requests:
-              cpu: "25m"
-              memory: "64Mi"
             limits:
               cpu: "500m"
               memory: "512Mi"

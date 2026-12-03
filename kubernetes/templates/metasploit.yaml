@@ -126,9 +126,6 @@ spec:
             - name: DB_PORT
               value: "5432"
           resources:
-            requests:
-              cpu: "25m"
-              memory: "64Mi"
             limits:
               cpu: "500m"
               memory: "512Mi"
@@ -205,9 +202,6 @@ spec:
                   key: database-password
                   optional: false
           resources:
-            requests:
-              cpu: "25m"
-              memory: "64Mi"
             limits:
               cpu: "500m"
               memory: "512Mi"

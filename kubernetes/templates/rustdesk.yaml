@@ -21,9 +21,6 @@ spec:
       containers:
       - image: @image@
         resources:
-          requests:
-            cpu: "25m"
-            memory: "64Mi"
           limits:
             cpu: "500m"
             memory: "512Mi"
@@ -43,9 +40,6 @@ spec:
           mountPath: /root/
       - image: @image@
         resources:
-          requests:
-            cpu: "25m"
-            memory: "64Mi"
           limits:
             cpu: "500m"
             memory: "512Mi"

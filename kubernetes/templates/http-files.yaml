@@ -40,9 +40,6 @@ spec:
         ports:
         - containerPort: 80
         resources:
-          requests:
-            cpu: 10m
-            memory: 32Mi
           limits:
             cpu: 500m
             memory: 256Mi
@@ -116,9 +113,6 @@ spec:
             securityContext:
               runAsUser: 0
             resources:
-              requests:
-                cpu: 50m
-                memory: 64Mi
               limits:
                 cpu: 500m
                 memory: 512Mi
@@ -198,9 +192,6 @@ spec:
             securityContext:
               runAsUser: 0
             resources:
-              requests:
-                cpu: 50m
-                memory: 64Mi
               limits:
                 cpu: 500m
                 memory: 512Mi

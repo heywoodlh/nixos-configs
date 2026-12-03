@@ -18,9 +18,6 @@ spec:
       containers:
       - image: soolaugust/fuse-device-plugin:v1.0
         resources:
-          requests:
-            cpu: "25m"
-            memory: "64Mi"
           limits:
             cpu: "500m"
             memory: "512Mi"

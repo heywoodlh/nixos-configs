@@ -204,9 +204,6 @@ spec:
         - name: grafana
           image: "@image@"
           resources:
-            requests:
-              cpu: "50m"
-              memory: "128Mi"
             limits:
               cpu: "500m"
               memory: "512Mi"
@@ -319,9 +316,6 @@ spec:
     - name: grafana-test
       image: "docker.io/bats/bats:v1.4.1"
       resources:
-        requests:
-          cpu: "25m"
-          memory: "64Mi"
         limits:
           cpu: "500m"
           memory: "512Mi"

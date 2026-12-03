@@ -77,8 +77,6 @@ spec:
             - mountPath: /config
               name: config
           resources:
-            requests:
-              gpu.intel.com/i915: "1"
             limits:
               gpu.intel.com/i915: "1"
               cpu: "25m"

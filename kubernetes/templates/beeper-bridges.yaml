@@ -183,9 +183,6 @@ spec:
             - /usr/local/bin/run-bridge.sh sh-signal-000
           imagePullPolicy: IfNotPresent
           resources:
-            requests:
-              cpu: "50m"
-              memory: "128Mi"
             limits:
               cpu: "1"
               memory: "1Gi"
@@ -211,9 +208,6 @@ spec:
             - /opt/beeper-discord/run-bridge-discord.sh sh-discord-000
           imagePullPolicy: IfNotPresent
           resources:
-            requests:
-              cpu: "50m"
-              memory: "128Mi"
             limits:
               cpu: "1"
               memory: "1Gi"
@@ -392,9 +386,6 @@ spec:
             - /usr/local/bin/run-bridge-imessage.sh sh-imessage-000
           imagePullPolicy: IfNotPresent
           resources:
-            requests:
-              cpu: 50m
-              memory: 256Mi
             limits:
               cpu: "1"
               memory: 1Gi

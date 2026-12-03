@@ -59,8 +59,6 @@ spec:
             - name: ollama
               mountPath: /root/.ollama
           resources:
-            requests:
-              gpu.intel.com/i915: "1"
             limits:
               gpu.intel.com/i915: "1"
               cpu: "25m"
@@ -109,9 +107,6 @@ spec:
             - name: ollama-pull
               image: "@image@"
               resources:
-                requests:
-                  cpu: "25m"
-                  memory: "64Mi"
                 limits:
                   cpu: "500m"
                   memory: "512Mi"

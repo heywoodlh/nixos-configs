@@ -36,9 +36,6 @@ spec:
             limits:
               cpu: 2000m
               memory: 2Gi
-            requests:
-              cpu: 500m
-              memory: 500Mi
           volumeMounts:
             - mountPath: /homebridge
               name: homebridge-data

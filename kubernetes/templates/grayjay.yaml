@@ -98,9 +98,6 @@ spec:
         securityContext:
           runAsUser: 0
         resources:
-          requests:
-            cpu: 10m
-            memory: 16Mi
           limits:
             cpu: 50m
             memory: 64Mi
@@ -112,9 +109,6 @@ spec:
         image: "@image@"
         imagePullPolicy: Always
         resources:
-          requests:
-            cpu: 250m
-            memory: 1Gi
           limits:
             cpu: 2
             memory: 4Gi

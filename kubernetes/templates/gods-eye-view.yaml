@@ -44,9 +44,6 @@ spec:
               npm ci --cache /tmp/npm-cache
               chown -R 1000:1000 /workspace
           resources:
-            requests:
-              cpu: 100m
-              memory: 256Mi
             limits:
               cpu: "1"
               memory: 1Gi
@@ -86,9 +83,6 @@ spec:
               port: http
             periodSeconds: 5
           resources:
-            requests:
-              cpu: 250m
-              memory: 1Gi
             limits:
               cpu: "2"
               memory: 2Gi

@@ -69,9 +69,6 @@ spec:
                   name: rustdesk-web
                   key: password
           resources:
-            requests:
-              cpu: "25m"
-              memory: "64Mi"
             limits:
               cpu: 250m
               memory: 2Gi

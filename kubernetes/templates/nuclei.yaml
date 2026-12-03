@@ -119,9 +119,6 @@ spec:
         - name: nuclei-interactsh
           image: "@interactsh_image@"
           resources:
-            requests:
-              cpu: "25m"
-              memory: "64Mi"
             limits:
               cpu: "500m"
               memory: "512Mi"
@@ -181,9 +178,6 @@ spec:
             - name: nuclei
               image: "@image@"
               resources:
-                requests:
-                  cpu: "25m"
-                  memory: "64Mi"
                 limits:
                   cpu: "500m"
                   memory: "512Mi"

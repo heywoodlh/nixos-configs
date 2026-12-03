@@ -92,9 +92,6 @@ spec:
       containers:
         - image: ghcr.io/acemod/arma-reforger:latest
           resources:
-            requests:
-              cpu: "25m"
-              memory: "64Mi"
             limits:
               cpu: "500m"
               memory: "512Mi"

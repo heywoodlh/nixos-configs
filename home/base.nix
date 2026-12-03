@@ -933,7 +933,7 @@ in {
         devices = [
           "k8s"
         ];
-        id = "Pictures";
+        id = "pictures";
         path = "${homeDir}/Pictures";
       };
       "notes-personal" = {

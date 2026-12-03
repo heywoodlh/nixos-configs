@@ -228,6 +228,8 @@
           chart = (nixhelm.charts {inherit pkgs;})."1password".connect;
           namespace = "kube-system";
           values = {
+            # ClusterIP only: the operator reaches it in-cluster, so no node port is published.
+            service.type = "ClusterIP";
             # op connect server create k3s-cluster --vaults Kubernetes && mv 1password-credentials.json /tmp/
             connect.credentials = builtins.readFile /tmp/1password-credentials.json;
             operator = {
@@ -736,6 +738,8 @@
           media_uid = "995";
           plex_image = "docker.io/linuxserver/plex:1.43.5.11079-b3b13e506-ls333";
           plex_hostfolder = "/media/config/services/plex";
+          git_image = "docker.io/alpine/git:v2.54.1@sha256:27279f417b0d0f6267fe22468fb12ecc2dd84783e6b44a6642d1c31f61e174b7";
+          certbot_image = "docker.io/certbot/dns-cloudflare:v5.10.0@sha256:6d5e1e84f687ce81786c97cbeccb9dda94d86bbb29a81dbb85527bd68008d77d";
           radarr_image = "docker.io/linuxserver/radarr:6.3.0.10514-ls315";
           radarr_hostfolder = "/media/config/services/radarr";
           sonarr_image = "docker.io/linuxserver/sonarr:4.0.19.2979-ls323";

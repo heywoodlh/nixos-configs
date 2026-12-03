@@ -55,7 +55,7 @@ in {
     # Only start tmux if logging in as primary user -- don't make assumptions for other users
     home-manager.users.${username} = let
       tmuxInit = ''
-        [ -z "''$TMUX" ] && { session_name=main; [ -n "''$TMUX_SESSION" ] && session_name="''$TMUX_SESSION"; ${myTmux}/bin/tmux new-session -A -s "''$session_name" && { [ -n "''$TMUX_STATUS" ] && ${myTmux}/bin/tmux set status on; exit; };}
+        [ -z "''$TMUX" ] && { session_name=main; [ -n "''$SSH_CONNECTION" ] && session_name=ssh; [ -n "''$TMUX_SESSION" ] && session_name="''$TMUX_SESSION"; ${myTmux}/bin/tmux new-session -A -s "''$session_name" && { [ -n "''$TMUX_STATUS" ] && ${myTmux}/bin/tmux set status on; exit; };}
       '';
     in {
       home.file.".zshenv".text = lib.optionalString (stdenv.hostPlatform.isDarwin) ''

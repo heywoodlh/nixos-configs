@@ -217,6 +217,7 @@
     setw -g window-status-format         "#[fg=colour243]#I #W"
     setw -g window-status-separator      "#[fg=colour242] · "
   '';
+  sessionStatus = ''if -F "#{==:#{session_name},ssh}" { set status off } ; if '[ -n "$FORCE_TMUX_STATUS" ]' { set status on }'';
   tmuxConf = pkgs.writeText "tmux.conf" ''
     set -g default-shell ${fishExe}/bin/fish
 
@@ -264,9 +265,9 @@
 
     ${clipConf}
 
-    if-shell "[ -n \"$SSH_TTY\" ]" "set -g status off"
-    if-shell "[ -n \"$SSH_CONNECTION\" ]" "set -g status off"
-    if-shell "[ -n \"$FORCE_TMUX_STATUS\" ]" "set -g status on"
+    set -ga update-environment FORCE_TMUX_STATUS
+    set-hook -g session-created { ${sessionStatus} }
+    set-hook -g client-attached { ${sessionStatus} }
   '';
   zellijEditor = pkgs.writeShellScript "editor" ''
     if ${pkgs.which}/bin/which hx &>/dev/null

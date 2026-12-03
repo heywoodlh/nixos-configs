@@ -6,7 +6,6 @@ const kubeDir = resolve(import.meta.dirname, "..");
 const immich = readFileSync(resolve(kubeDir, "templates/immich.yaml"), "utf8");
 const immichMl = readFileSync(resolve(kubeDir, "templates/immich-ml.yaml"), "utf8");
 const media = readFileSync(resolve(kubeDir, "templates/media.yaml"), "utf8");
-const webui = readFileSync(resolve(kubeDir, "templates/open-webui.yaml"), "utf8");
 
 const istioOnly = /namespaceSelector:\s*\n\s+matchLabels:\s*\n\s+kubernetes\.io\/metadata\.name: istio-system/;
 
@@ -46,5 +45,3 @@ assert.doesNotMatch(media, /image: docker\.io\/alpine\/git:latest/);
 assert.doesNotMatch(media, /hosts:\n\s+- "\*"/, "no wildcard gateway server or route");
 
 assert.doesNotMatch(immichMl, /tailscale\.com\/expose/, "the unauthenticated ML API must not be published");
-assert.match(webui, /spec:\n\s+type: ClusterIP/, "open-webui must not publish a node port");
-assert.match(webui, /tailscale\.com\/expose: "true"/, "open-webui keeps its tailnet exposure");

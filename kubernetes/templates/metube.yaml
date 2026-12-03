@@ -88,7 +88,13 @@ spec:
             - mountPath: /downloads
               subPath: "disk2/videos"
               name: videos
-          resources: {}
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "1"
+              memory: "1Gi"
       volumes:
       - name: videos
         nfs:

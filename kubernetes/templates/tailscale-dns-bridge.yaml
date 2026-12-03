@@ -88,6 +88,7 @@ spec:
       labels:
         app: tailscale-dns-bridge
     spec:
+      priorityClassName: tailscale
       serviceAccountName: tailscale-dns-bridge
       hostname: tailscale-dns-bridge
       containers:

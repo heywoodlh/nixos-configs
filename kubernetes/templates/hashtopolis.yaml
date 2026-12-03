@@ -48,6 +48,13 @@ spec:
                   name: hashtopolis
                   key: db-username
           image: @mysql_image@
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           name: hashtopolis-db
           volumeMounts:
             - mountPath: /var/lib/mysql
@@ -128,6 +135,13 @@ spec:
                   name: hashtopolis
                   key: db-username
           image: @backend_image@
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           name: hashtopolis-backend
           ports:
             - name: http
@@ -182,6 +196,13 @@ spec:
             - name: HASHTOPOLIS_BACKEND_URL
               value: http://hashtopolis-backend.@namespace@.svc.cluster.local:8080
           image: @frontend_image@
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           name: hashtopolis-frontend
           ports:
             - name: http
@@ -237,4 +258,6 @@ spec:
               gpu.intel.com/i915: "1"
             limits:
               gpu.intel.com/i915: "1"
+              cpu: "25m"
+              memory: "64Mi"
       restartPolicy: Always

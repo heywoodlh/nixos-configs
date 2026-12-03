@@ -25,6 +25,13 @@ spec:
       containers:
       - name: redm-mysql
         image: @mysql_image@
+        resources:
+          requests:
+            cpu: "25m"
+            memory: "64Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
         ports:
         - containerPort: 3306
         volumeMounts:
@@ -90,6 +97,13 @@ spec:
         - name: redm
           command: [ "/opt/cfx-server/run.sh" ]
           image: @image@
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           imagePullPolicy: Always
           ports:
             - containerPort: 30120

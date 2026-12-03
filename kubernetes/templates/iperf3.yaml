@@ -60,4 +60,9 @@ spec:
               containerPort: 5201
               protocol: TCP
           resources:
-            {}
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"

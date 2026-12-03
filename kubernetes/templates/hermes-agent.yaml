@@ -187,6 +187,9 @@ spec:
               add:
                 - SYS_ADMIN # for rootless podman
           resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
             limits:
               cpu: 250m
               memory: 2Gi

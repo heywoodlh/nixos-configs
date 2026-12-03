@@ -88,6 +88,13 @@ spec:
           containers:
             - name: samplicator-conf-updater
               image: @kubectl_image@
+              resources:
+                requests:
+                  cpu: "25m"
+                  memory: "64Mi"
+                limits:
+                  cpu: "500m"
+                  memory: "512Mi"
               imagePullPolicy: IfNotPresent
               command: [ "/bin/ash", "-c" ]
               args: [
@@ -166,7 +173,12 @@ spec:
               containerPort: 9995
               protocol: TCP
           resources:
-            {}
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           volumeMounts:
             - name: samplicator-conf
               mountPath: /etc/samplicator.conf

@@ -73,6 +73,8 @@ spec:
               gpu.intel.com/i915: "1"
             limits:
               gpu.intel.com/i915: "1"
+              cpu: "25m"
+              memory: "64Mi"
       volumes:
       - name: comfyui-models
         hostPath:

@@ -167,7 +167,10 @@
               tls.enabled = false;
               lapi = {
                 resources = {
-                  limits = null;
+                  limits = {
+                    cpu = "200m";
+                    memory = "256Mi";
+                  };
                   requests = {
                     cpu = "10m";
                     memory = "64Mi";
@@ -203,7 +206,10 @@
               nameOverride = "crowdsec-bouncer";
               image.tag = "v0.8.1";
               resources = {
-                limits = null;
+                limits = {
+                  cpu = "200m";
+                  memory = "256Mi";
+                };
                 requests = {
                   cpu = "10m";
                   memory = "64Mi";
@@ -981,6 +987,9 @@
           hostmediafolder = "/media/home-media/disk3/youtube";
           nodename = "homelab";
         };
+        priority-classes = mkKubeDrv "priority-classes" {
+          src = ./templates/priority-classes.yaml;
+        };
         # Ensure to deploy prometheus-blackbox-exporter first
         prometheus = kubelib.buildHelmChart {
           name = "prometheus";
@@ -1188,7 +1197,19 @@
           name = "tailscale-operator";
           chart = (nixhelm.charts {inherit pkgs;})."tailscale".tailscale-operator;
           namespace = "tailscale";
-          values = {};
+          values = {
+            operator.priorityClassName = "tailscale";
+            operator.resources = {
+              requests = {
+                cpu = "50m";
+                memory = "128Mi";
+              };
+              limits = {
+                cpu = "500m";
+                memory = "512Mi";
+              };
+            };
+          };
         };
         tailscale-mullvad-socks-router = mkKubeDrv "tailscale-mullvad-socks-router" {
           src = ./templates/mullvad-socks-router.yaml;

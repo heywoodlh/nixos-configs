@@ -39,8 +39,16 @@ spec:
       labels:
         app: ntfy
     spec:
+      priorityClassName: ntfy
       containers:
       - image: @image@
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "64Mi"
+          limits:
+            cpu: "500m"
+            memory: "256Mi"
         name: ntfy
         command: ["ntfy"]
         args: ["serve", "--cache-file", "/var/cache/ntfy/cache.db"]

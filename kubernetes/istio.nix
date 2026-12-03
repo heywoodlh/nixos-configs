@@ -19,7 +19,10 @@
           cpu = "100m";
           memory = "512Mi";
         };
-        limits = {};
+        limits = {
+          cpu = "1";
+          memory = "1Gi";
+        };
       };
       meshConfig.extensionProviders = [
         {
@@ -40,7 +43,10 @@
       replicaCount = 1;
       autoscaling.enabled = false;
       resources = {
-        limits = null;
+        limits = {
+          cpu = "500m";
+          memory = "256Mi";
+        };
         requests = {
           cpu = "10m";
           memory = "64Mi";
@@ -82,7 +88,10 @@
       replicaCount = 1;
       autoscaling.enabled = false;
       resources = {
-        limits = null;
+        limits = {
+          cpu = "500m";
+          memory = "256Mi";
+        };
         requests = {
           cpu = "10m";
           memory = "64Mi";
@@ -118,7 +127,10 @@
       replicaCount = 1;
       autoscaling.enabled = false;
       resources = {
-        limits = null;
+        limits = {
+          cpu = "500m";
+          memory = "256Mi";
+        };
         requests = {
           cpu = "10m";
           memory = "64Mi";

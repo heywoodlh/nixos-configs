@@ -26,6 +26,7 @@ spec:
       labels:
         app: immich-database
     spec:
+      priorityClassName: immich
       automountServiceAccountToken: false
       containers:
         - env:
@@ -47,6 +48,13 @@ spec:
                   name: immich
                   key: db-username
           image: @postgres_image@
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "2"
+              memory: "4Gi"
           name: immich-postgres
           securityContext:
             allowPrivilegeEscalation: false
@@ -100,6 +108,7 @@ spec:
       labels:
         app: immich-server
     spec:
+      priorityClassName: immich
       automountServiceAccountToken: false
       containers:
         - env:
@@ -191,6 +200,7 @@ spec:
       labels:
         app: immich-redis
     spec:
+      priorityClassName: immich
       automountServiceAccountToken: false
       containers:
         - image: @valkey_image@

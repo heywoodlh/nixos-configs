@@ -118,6 +118,13 @@ spec:
       containers:
         - name: nuclei-interactsh
           image: "@interactsh_image@"
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           imagePullPolicy: IfNotPresent
           command: ["interactsh-server", "-skip-acme", "-d", "nuclei-interactsh"]
           ports:
@@ -173,6 +180,13 @@ spec:
           containers:
             - name: nuclei
               image: "@image@"
+              resources:
+                requests:
+                  cpu: "25m"
+                  memory: "64Mi"
+                limits:
+                  cpu: "500m"
+                  memory: "512Mi"
               imagePullPolicy: IfNotPresent
               command: ["/bin/ash", "-c"]
               args: [

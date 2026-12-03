@@ -28,6 +28,13 @@ spec:
         kubernetes.io/hostname: @nodename@
       containers:
       - image: @postgres_image@
+        resources:
+          requests:
+            cpu: "25m"
+            memory: "64Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
         name: miniflux-db
         ports:
         - name: postgres
@@ -103,6 +110,13 @@ spec:
         kubernetes.io/hostname: @nodename@
       containers:
       - image: @image@
+        resources:
+          requests:
+            cpu: "25m"
+            memory: "64Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
         name: miniflux
         ports:
         - name: miniflux

@@ -24,10 +24,18 @@ spec:
       labels:
         app: syncthing
     spec:
+      priorityClassName: syncthing
       nodeSelector:
         kubernetes.io/hostname: @nodename@
       containers:
       - image: @image@
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "256Mi"
+          limits:
+            cpu: "2"
+            memory: "4Gi"
         name: syncthing
         ports:
         - name: web-ui

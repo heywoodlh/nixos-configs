@@ -206,7 +206,9 @@ spec:
                   exec pg_isready -U "coder" -d "dbname=coder" -h 127.0.0.1 -p 5432
                   [ -f /opt/bitnami/postgresql/tmp/.initialized ] || [ -f /bitnami/postgresql/.initialized ]
           resources:
-            limits: {}
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
             requests:
               cpu: 250m
               memory: 256Mi
@@ -404,7 +406,13 @@ spec:
             path: /healthz
             port: http
             scheme: HTTP
-        resources: {}
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "256Mi"
+          limits:
+            cpu: "2"
+            memory: "4Gi"
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: null

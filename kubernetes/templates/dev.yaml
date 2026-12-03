@@ -457,6 +457,13 @@ spec:
       containers:
         - name: dind
           image: docker.io/docker:dind
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           ports:
             - name: dind-con-port
               containerPort: 2376
@@ -484,7 +491,12 @@ spec:
               containerPort: 22
               protocol: TCP
           resources:
-            {}
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           volumeMounts:
             - name: dev-nix
               mountPath: /nix

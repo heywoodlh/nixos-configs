@@ -85,6 +85,13 @@ spec:
       containers:
       - name: syslog
         image: @image@
+        resources:
+          requests:
+            cpu: "25m"
+            memory: "64Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
         env:
           - name: PUID
             value: "1000"
@@ -148,6 +155,13 @@ spec:
           containers:
             - name: logs-cleanup
               image: docker.io/ubuntu:24.04
+              resources:
+                requests:
+                  cpu: "25m"
+                  memory: "64Mi"
+                limits:
+                  cpu: "500m"
+                  memory: "512Mi"
               imagePullPolicy: IfNotPresent
               command: ["/bin/sh", "-c"]
               args:
@@ -195,6 +209,13 @@ spec:
       containers:
       - name: logbash
         image: @logbash_image@
+        resources:
+          requests:
+            cpu: "25m"
+            memory: "64Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
         command: [ "bash", "-c" ]
         args: [ "cp /config.sh /app/config.sh; sleep infinity" ]
         env:
@@ -243,6 +264,13 @@ spec:
       containers:
       - name: lnav
         image: @lnav_image@
+        resources:
+          requests:
+            cpu: "25m"
+            memory: "64Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
         command: [ "bash", "-c" ]
         args: [ "sleep infinity" ]
         env:

@@ -30,10 +30,18 @@ spec:
         app.kubernetes.io/name: cloudflare-tunnel
         app.kubernetes.io/instance: cloudflared
     spec:
+      priorityClassName: cloudflared
       restartPolicy: Always
       containers:
         - name: cloudflare-tunnel
           image: "@image@"
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
           imagePullPolicy: IfNotPresent
           env:
             - name: CLOUDFLARED_TOKEN

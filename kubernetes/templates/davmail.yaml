@@ -69,12 +69,20 @@ spec:
       labels:
         app: davmail
     spec:
+      priorityClassName: mail
       serviceAccountName: davmail
       securityContext:
         fsGroup: 1000
       containers:
       - name: davmail
         image: "@image@"
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
         ports:
         - name: kasmvnc
           containerPort: 3000

@@ -56,6 +56,13 @@ spec:
         spec:
           containers:
           - image: @image@
+            resources:
+              requests:
+                cpu: "25m"
+                memory: "64Mi"
+              limits:
+                cpu: "500m"
+                memory: "512Mi"
             name: uptime
             command:
             - "/bin/bash"

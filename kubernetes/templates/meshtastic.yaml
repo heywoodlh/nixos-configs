@@ -77,6 +77,13 @@ spec:
       serviceAccountName: contact
       containers:
         - image: @image@
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           command: [ "/bin/bash", "-c", "--" ]
           args: [ "while true; do sleep 30; done;" ]
           workingDir: /data

@@ -101,6 +101,13 @@ spec:
                   key: WHISPER_MODELS
                   name: whishper-env
           image: docker.io/mongo:8.0.3
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           name: mongo
           ports:
             - containerPort: 27017
@@ -221,6 +228,13 @@ spec:
                   key: WHISPER_MODELS
                   name: whishper-env
           image: libretranslate/libretranslate:v1.6.2
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           livenessProbe:
             exec:
               command:
@@ -371,6 +385,13 @@ spec:
             - name: WHISPER_MODELS_DIR
               value: /app/models
           image: @image@
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           name: whishper
           ports:
             - containerPort: 80

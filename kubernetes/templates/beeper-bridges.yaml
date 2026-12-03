@@ -165,6 +165,7 @@ spec:
         app.kubernetes.io/name: beeper-bridges
         app.kubernetes.io/instance: beeper-bridges
     spec:
+      priorityClassName: beeper
       securityContext:
         {}
       containers:
@@ -182,7 +183,12 @@ spec:
             - /usr/local/bin/run-bridge.sh sh-signal-000
           imagePullPolicy: IfNotPresent
           resources:
-            {}
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "1"
+              memory: "1Gi"
           env:
             - name: MATRIX_ACCESS_TOKEN
               valueFrom:
@@ -205,7 +211,12 @@ spec:
             - /opt/beeper-discord/run-bridge-discord.sh sh-discord-000
           imagePullPolicy: IfNotPresent
           resources:
-            {}
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "1"
+              memory: "1Gi"
           env:
             - name: MATRIX_ACCESS_TOKEN
               valueFrom:
@@ -357,6 +368,7 @@ spec:
         app.kubernetes.io/name: beeper-imessage
         app.kubernetes.io/instance: beeper-imessage
     spec:
+      priorityClassName: beeper
       hostNetwork: true
       dnsPolicy: Default
       securityContext:

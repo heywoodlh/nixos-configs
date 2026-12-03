@@ -64,6 +64,7 @@ spec:
       labels:
         app: duplicati
     spec:
+      priorityClassName: duplicati
       nodeSelector:
         kubernetes.io/hostname: @nodename@
       serviceAccountName: duplicati

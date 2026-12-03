@@ -145,6 +145,8 @@ spec:
               gpu.intel.com/i915: "1"
             limits:
               gpu.intel.com/i915: "1"
+              cpu: "100m"
+              memory: "2Gi"
           env:
             - name: ZES_ENABLE_SYSMAN
               value: "1"

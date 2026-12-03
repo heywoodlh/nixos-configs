@@ -41,6 +41,13 @@ spec:
           containers:
             - name: flan-cleanup
               image: docker.io/ubuntu:24.04
+              resources:
+                requests:
+                  cpu: "25m"
+                  memory: "64Mi"
+                limits:
+                  cpu: "500m"
+                  memory: "512Mi"
               imagePullPolicy: IfNotPresent
               command: ["/bin/sh", "-c"]
               args:
@@ -70,6 +77,13 @@ spec:
           containers:
             - name: flan-scan
               image: "@image@"
+              resources:
+                requests:
+                  cpu: "25m"
+                  memory: "64Mi"
+                limits:
+                  cpu: "500m"
+                  memory: "512Mi"
               imagePullPolicy: IfNotPresent
               env:
                 - name: format
@@ -111,6 +125,13 @@ spec:
       containers:
         - name: flan-scan
           image: @http_image@
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           ports:
             - containerPort: 80
           volumeMounts:

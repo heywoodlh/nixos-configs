@@ -75,6 +75,7 @@ spec:
         app.kubernetes.io/name: attic
         app.kubernetes.io/instance: attic
     spec:
+      priorityClassName: attic
       securityContext:
         {}
       initContainers:

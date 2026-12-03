@@ -18,6 +18,7 @@ spec:
       labels:
         app: immich-machine-learning
     spec:
+      priorityClassName: immich
       automountServiceAccountToken: false
       containers:
         - env:

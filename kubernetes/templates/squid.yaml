@@ -20,6 +20,13 @@ spec:
         kubernetes.io/hostname: @nodename@
       containers:
       - image: @image@
+        resources:
+          requests:
+            cpu: "25m"
+            memory: "64Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
         name: squid
         ports:
         - name: squid
@@ -33,6 +40,13 @@ spec:
           mountPath: /var/log/squid
       - name: tailer
         image: docker.io/busybox:1.35.0
+        resources:
+          requests:
+            cpu: "25m"
+            memory: "64Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
         command:
         - "/bin/sh"
         - "-c"

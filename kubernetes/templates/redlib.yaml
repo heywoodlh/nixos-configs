@@ -66,4 +66,10 @@ spec:
             httpGet:
               path: /
               port: http
-          resources: {}
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "256Mi"

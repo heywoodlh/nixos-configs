@@ -88,6 +88,9 @@ spec:
           containerPort: 3000
           protocol: TCP
         resources:
+          requests:
+            cpu: "25m"
+            memory: "64Mi"
           limits:
             cpu: 250m
             memory: 2Gi
@@ -182,6 +185,9 @@ spec:
         - name: dbdir
           mountPath: /data/db
         resources:
+          requests:
+            cpu: "25m"
+            memory: "64Mi"
           limits:
             cpu: 250m
             memory: 2Gi

@@ -121,6 +121,13 @@ spec:
       containers:
       - name: fleet
         image: @image@
+        resources:
+          requests:
+            cpu: "25m"
+            memory: "64Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
         # Uncomment below to perform db migrations
         #command: [ "/bin/ash", "-c", "--" ]
         #args: [ "while true; do sleep 30; done;" ]
@@ -204,6 +211,13 @@ spec:
       containers:
       - name: fleet-mysql
         image: @mysql_image@
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "256Mi"
+          limits:
+            cpu: "2"
+            memory: "4Gi"
         ports:
         - containerPort: 3306
         volumeMounts:
@@ -247,6 +261,13 @@ spec:
       containers:
       - name: fleet-redis
         image: @redis_image@
+        resources:
+          requests:
+            cpu: "25m"
+            memory: "64Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
         ports:
         - containerPort: 6379
         volumeMounts:

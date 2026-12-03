@@ -126,7 +126,12 @@ spec:
             - name: DB_PORT
               value: "5432"
           resources:
-            {}
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           volumeMounts:
             - name: nix-store
               mountPath: /nix
@@ -200,7 +205,12 @@ spec:
                   key: database-password
                   optional: false
           resources:
-            {}
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           volumeMounts:
             - name: db-data
               mountPath: /var/lib/postgresql/data

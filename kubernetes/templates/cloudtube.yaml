@@ -64,7 +64,12 @@ spec:
               path: /
               port: http
           resources:
-            {}
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -140,7 +145,12 @@ spec:
               path: /
               port: http
           resources:
-            {}
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           env:
             - name: INSTANCE_URI
               value: "http://second"

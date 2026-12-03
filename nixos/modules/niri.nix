@@ -32,7 +32,6 @@ in {
 
     home-manager.users.${username} = {
       heywoodlh.home.niri.enable = true;
-      heywoodlh.home.keyring.autoUnlock = mkDefault true;
       programs.noctalia.settings.lockscreen.fingerprint = config.services.fprintd.enable;
       programs.noctalia.settings.widget.battery.enabled = config.heywoodlh.laptop;
       programs.noctalia.settings.lockscreen_widgets.widget.name = {

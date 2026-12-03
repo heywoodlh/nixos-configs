@@ -26,6 +26,20 @@
 - Every Deployment needs explicit CPU/memory requests and limits, with limits
   no lower than requests.
 
+## Storage
+
+- New deployments store persistent data on a hostPath under
+  `/media/data-ssd/<app>`; do not use PersistentVolumeClaims for new state.
+- Every workload with a hostPath pins the node that owns the path with
+  `nodeSelector: kubernetes.io/hostname: @nodename@`. Never leave a hostPath
+  pod schedulable on hosts without the data.
+- Declare `hostfolder = "/media/data-ssd/<app>"` and `nodename = "homelab"` in
+  `flake.nix`, and mount one subdirectory per data store (e.g.
+  `@hostfolder@/postgres`).
+- hostPath volumes ignore `fsGroup`: PRs that add one must instruct the user to
+  create the host directories with the container UID's ownership before
+  deployment. Do not encode host path creation in the NixOS config.
+
 ## Deployment
 
 - ArgoCD has been retired. `kubernetes-cd.yaml` is the only deployer: on pushes

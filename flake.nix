@@ -158,10 +158,6 @@
       url = "git+https://codeberg.org/kylesferrazza/nix-configs?ref=main&rev=289467371d81111509567e9d5199ab0c74f72317";
       flake = false;
     };
-    opencode-ssh = {
-      url = "github:snez/opencode-ssh";
-      flake = false;
-    };
     youtube-htpc = {
       url = "github:heywoodlh/HTPC-YT/nix-support";
       inputs.nixpkgs.follows = "nixpkgs";

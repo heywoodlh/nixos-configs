@@ -62,7 +62,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: letsencrypt
-              image: docker.io/certbot/dns-cloudflare:latest
+              image: "@certbot_image@"
               imagePullPolicy: Always
               command:
                 - "/bin/ash"
@@ -121,78 +121,66 @@ spec:
   selector:
     matchLabels:
       app: plex
+  strategy:
+    type: Recreate
   template:
     metadata:
       labels:
         app: plex
     spec:
+      automountServiceAccountToken: false
       nodeSelector:
         kubernetes.io/hostname: @nodename@
       initContainers:
+        # Plugin revisions are pinned; bump the SHAs deliberately.
         - name: bundle-downloader
-          image: docker.io/alpine/git:latest
+          image: "docker.io/alpine/git:v2.54.1@sha256:27279f417b0d0f6267fe22468fb12ecc2dd84783e6b44a6642d1c31f61e174b7"
           command:
             - "/bin/ash"
             - "-c"
           args:
             - |
-              test -e "/config/Library/Application Support/Plex Media Server/Plug-ins/YouTube-Agent.bundle" || git clone https://github.com/ZeroQI/YouTube-Agent.bundle "/config/Library/Application Support/Plex Media Server/Plug-ins/YouTube-Agent.bundle"
-              test -e "/config/Library/Application Support/Plex Media Server/Plug-ins/AudNexus.bundle" || git clone https://github.com/djdembeck/AudNexus.bundle "/config/Library/Application Support/Plex Media Server/Plug-ins/AudNexus.bundle"
+              dir="/config/Library/Application Support/Plex Media Server/Plug-ins/YouTube-Agent.bundle"
+              test -e "$dir" || git clone https://github.com/ZeroQI/YouTube-Agent.bundle "$dir"
+              git -C "$dir" fetch -q origin 5955d4399e0243c13c842869da1f67820d33529b || true
+              git -C "$dir" -c advice.detachedHead=false checkout -q --force 5955d4399e0243c13c842869da1f67820d33529b || true
+              dir="/config/Library/Application Support/Plex Media Server/Plug-ins/AudNexus.bundle"
+              test -e "$dir" || git clone https://github.com/djdembeck/AudNexus.bundle "$dir"
+              git -C "$dir" fetch -q origin 4d204bf387e1a6ae844ebd2cc73b61db7540c11e || true
+              git -C "$dir" -c advice.detachedHead=false checkout -q --force 4d204bf387e1a6ae844ebd2cc73b61db7540c11e || true
               chown -R @media_uid@ "/config/Library/Application Support/Plex Media Server/Plug-ins"
               exit 0
           volumeMounts:
             - name: plex-config
               mountPath: /config
-        - name: letsencrypt
-          image: docker.io/certbot/dns-cloudflare:latest
-          imagePullPolicy: Always
-          command:
-            - "/bin/ash"
-            - "-c"
-          args:
-            - |
-              /run.sh
-              exit 0
-          env:
-            - name: CLOUDFLARE_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: plex-cloudflare-token
-                  key: password
-            - name: ACME_EMAIL
-              valueFrom:
-                secretKeyRef:
-                  name: plex-cloudflare-token
-                  key: username
-            - name: CLOUDFLARE_DOMAIN
-              valueFrom:
-                secretKeyRef:
-                  name: plex-cloudflare-token
-                  key: domain
-            - name: OPENSSL_PASSPHRASE
-              valueFrom:
-                secretKeyRef:
-                  name: plex-cloudflare-token
-                  key: openssl-passphrase
-          volumeMounts:
-            - name: plex-letsencrypt
-              mountPath: /letsencrypt
-            - name: plex-letsencrypt-renew
-              mountPath: /run.sh
-              subPath: run.sh
       containers:
       - image: @plex_image@
         name: plex
         ports:
         - name: plex
           containerPort: 32400
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+            add:
+              - CHOWN
+              - DAC_OVERRIDE
+              - FOWNER
+              - SETGID
+              - SETUID
+          seccompProfile:
+            type: RuntimeDefault
         volumeMounts:
         - name: plex-config
           mountPath: /config
         - name: media
           mountPath: /media/home-media
+          readOnly: true
         - name: plex-letsencrypt
           mountPath: /letsencrypt
+          readOnly: true
         env:
           - name: PUID
             value: "@media_uid@"
@@ -217,10 +205,6 @@ spec:
         hostPath:
           path: @plex_hostfolder@/letsencrypt
           type: DirectoryOrCreate
-      - name: plex-letsencrypt-renew
-        configMap:
-          name: plex-letsencrypt-renew
-          defaultMode: 0777
 ---
 apiVersion: v1
 kind: Service
@@ -1154,17 +1138,6 @@ spec:
         mode: PASSTHROUGH
       hosts:
         - "*.plex.direct"
-    # Preserve direct IP access. An IP is not in the certificate SAN list, so
-    # it continues to require a browser warning override.
-    - port:
-        number: 32400
-        name: https-plex-fallback
-        protocol: HTTPS
-      tls:
-        mode: SIMPLE
-        credentialName: plex-selfsigned-tls
-      hosts:
-        - "*"
 ---
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
@@ -1209,7 +1182,8 @@ metadata:
   namespace: istio-system
 spec:
   hosts:
-    - "*"
+    - plex.heywoodlh.io
+    - plex.barn-banana.ts.net
   gateways:
     - plex
   http:
@@ -1239,3 +1213,62 @@ spec:
             host: plex-direct.media.svc.cluster.local
             port:
               number: 32400
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: plex
+  namespace: @namespace@
+spec:
+  podSelector:
+    matchLabels:
+      app: plex
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Only the Istio ingress gateways and Tautulli may reach Plex.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: istio-system
+      ports:
+        - protocol: TCP
+          port: 32400
+    # Tautulli polls stats; Seerr (Overseerr) syncs libraries and validates
+    # Plex logins. Everything else in the namespace is denied.
+    - from:
+        - podSelector:
+            matchLabels:
+              app: tautulli
+      ports:
+        - protocol: TCP
+          port: 32400
+    - from:
+        - podSelector:
+            matchLabels:
+              app: seerr
+      ports:
+        - protocol: TCP
+          port: 32400
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Internet only: no cluster, LAN, tailnet, or link-local destinations.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 100.64.0.0/10
+              - 169.254.0.0/16
+              - 172.16.0.0/12
+              - 192.168.0.0/16

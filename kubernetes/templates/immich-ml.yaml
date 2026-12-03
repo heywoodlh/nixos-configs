@@ -18,12 +18,17 @@ spec:
       labels:
         app: immich-machine-learning
     spec:
+      automountServiceAccountToken: false
       containers:
         - env:
             - name: IMMICH_VERSION
               value: "@version@"
           image: @image@
           name: immich-machine-learning
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile:
+              type: RuntimeDefault
           volumeMounts:
             - mountPath: /cache
               name: model-cache
@@ -53,10 +58,6 @@ metadata:
     app: immich-machine-learning
   name: immich-machine-learning
   namespace: @namespace@
-  annotations:
-    tailscale.com/expose: "true"
-    tailscale.com/hostname: "immich-ml"
-    tailscale.com/tags: "tag:immich"
 spec:
   ports:
     - name: "immich-ml"

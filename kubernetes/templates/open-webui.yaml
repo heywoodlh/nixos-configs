@@ -14,7 +14,7 @@ metadata:
     tailscale.com/hostname: "open-webui"
     tailscale.com/tags: "tag:http"
 spec:
-  type: NodePort
+  type: ClusterIP
   selector:
     app: open-webui
   ports:

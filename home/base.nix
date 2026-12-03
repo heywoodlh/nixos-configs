@@ -1099,7 +1099,10 @@ in {
               "inkling-2-mini" = {
                 name = "inkling-2-mini";
                 id = "inkling-2-mini:26b-a5b-nvfp4";
-                options.reasoningEffort = "none";
+                options = {
+                  reasoningEffort = "none";
+                  think = false;
+                };
                 provider.api = "http://juabsd.barn-banana.ts.net:8017/gptoss/v1";
                 headers.Host = "100.64.0.7";
                 tool_call = true;
@@ -1111,6 +1114,7 @@ in {
               "gpt-oss-120b" = {
                 name = "gpt-oss-120b";
                 id = "hermes-gpt-oss-120b-64k:latest";
+                options.think = false;
                 provider.api = "http://juabsd.barn-banana.ts.net:8017/gptoss/v1";
                 headers.Host = "100.64.0.7";
                 tool_call = true;
@@ -1122,6 +1126,7 @@ in {
               "qwen3.5" = {
                 name = "qwen3.5";
                 id = "qwen3.5:9b";
+                options.think = false;
                 provider.api = "http://juabsd.barn-banana.ts.net:8017/qwen35/v1";
                 headers.Host = "100.64.0.7";
                 tool_call = true;
@@ -1133,6 +1138,7 @@ in {
               "qwen3-6-vision" = {
                 name = "qwen3-6-vision";
                 id = "Qwen/Qwen3.6-35B-A3B";
+                options.think = false;
                 provider.api = "http://juabsd.barn-banana.ts.net:8017/vision/v1";
                 headers.Host = "100.64.0.7";
                 attachment = true;
@@ -1158,6 +1164,7 @@ in {
             models."qwen-3.6-text-only" = {
               name = "qwen-3.6-text-only";
               id = "Qwen/Qwen3.6-35B-A3B";
+              options.think = false;
               headers.Host = "100.64.0.1";
               tool_call = true;
               limit = {

@@ -42,7 +42,10 @@ in {
     ls = "ls --color";
   };
 
-  heywoodlh.home.spotify-soloist.enable = true;
+  heywoodlh.home = {
+    spotify-soloist.enable = true;
+    darwin.protondrive = true;
+  };
 
   home.file."Pictures/wallpaper.png" = {
     enable = true;

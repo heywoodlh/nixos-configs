@@ -445,6 +445,7 @@ in {
                   "${cfg.lmstudio.model.alias}" = {
                     max_tokens = cfg.lmstudio.model.max_tokens;
                     context_length = cfg.lmstudio.model.context_length;
+                    options.think = false;
                   };
                 };
               };

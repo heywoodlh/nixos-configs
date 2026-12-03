@@ -463,8 +463,9 @@ with lib; let
     }
   '';
   iambClearcache = pkgs.writeShellScriptBin "iamb-clearcache" ''
-    rm -rf "$HOME/.cache/iamb/profiles/heywoodlh/sqlite"
     pkill -9 iamb &>/dev/null || true
+    rm -rf "$HOME/.cache/iamb/profiles/heywoodlh/sqlite"
+    rm -f "$HOME/.local/share/iamb/profiles/heywoodlh/sqlite/matrix-sdk-state.sqlite3"*
   '';
 in {
   # Packages I need installed on every system

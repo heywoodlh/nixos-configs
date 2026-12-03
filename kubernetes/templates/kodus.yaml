@@ -60,6 +60,7 @@ data:
   API_LLM_PROVIDER: "openai_compatible"
   API_LLM_PROVIDER_MODEL: "@llm_model@"
   API_LLM_BASE_URL: "@llm_base_url@"
+  API_ALLOWED_PRIVATE_HOSTS: "juabsd-forwarder.default.svc.cluster.local:8017"
   API_MCP_SERVER_ENABLED: "false"
   API_AGENT_REVIEW_ENABLED: "true"
   SANDBOX_PROVIDER: "local"

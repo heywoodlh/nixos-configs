@@ -7,7 +7,7 @@
 with lib;
 with lib.types; let
   cfg = config.heywoodlh.home.skills-mcp;
-  xdg = config.xdg;
+  skillsRoot = "${config.home.homeDirectory}/opt/skills";
   python = pkgs.python3.withPackages (ps: [
     ps.mcp
     ps.pyyaml
@@ -30,24 +30,25 @@ in {
       type = bool;
     };
     skillsDir = mkOption {
-      default = "${config.home.homeDirectory}/.local/share/skills";
-      defaultText = literalExpression ''"''${config.home.homeDirectory}/.local/share/skills"'';
+      default = "${skillsRoot}/library";
+      defaultText = literalExpression ''"''${config.home.homeDirectory}/opt/skills/library"'';
       description = ''
-        Directory with one `<name>/SKILL.md` directory per skill.
+        Directory with one `<name>/SKILL.md` directory per skill. Lives under
+        `~/opt`, which Syncthing shares across hosts.
       '';
       type = str;
     };
     allowlistFile = mkOption {
-      default = "${xdg.configHome}/skills-mcp/shared-skills.txt";
-      defaultText = literalExpression ''"''${config.xdg.configHome}/skills-mcp/shared-skills.txt"'';
+      default = "${skillsRoot}/shared-skills.txt";
+      defaultText = literalExpression ''"''${config.home.homeDirectory}/opt/skills/shared-skills.txt"'';
       description = ''
         File naming the skills to serve, one per line, with `#` comments.
       '';
       type = str;
     };
     draftsDir = mkOption {
-      default = "${xdg.stateHome}/skills-mcp/drafts";
-      defaultText = literalExpression ''"''${config.xdg.stateHome}/skills-mcp/drafts"'';
+      default = "${skillsRoot}/drafts";
+      defaultText = literalExpression ''"''${config.home.homeDirectory}/opt/skills/drafts"'';
       description = ''
         Directory where `propose_skill` stores proposed skills for review.
       '';

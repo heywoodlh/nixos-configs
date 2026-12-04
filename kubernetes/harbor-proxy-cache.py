@@ -57,6 +57,9 @@ def ensure(upstream):
     name = upstream["name"]
     user, secret = (os.environ[k] for k in upstream["credentials"]) if "credentials" in upstream else (None, None)
     existing = find_registry(name)
+    if existing and existing.get("type") != upstream["type"]:
+        require(call("DELETE", "/registries/%d" % existing["id"])[0], "deleting registry " + name)
+        existing = None
     if existing:
         update = {"name": name, "url": upstream["url"], "insecure": False}
         if user:

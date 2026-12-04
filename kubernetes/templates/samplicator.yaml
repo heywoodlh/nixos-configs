@@ -88,10 +88,6 @@ spec:
           containers:
             - name: samplicator-conf-updater
               image: @kubectl_image@
-              resources:
-                limits:
-                  cpu: "500m"
-                  memory: "512Mi"
               imagePullPolicy: IfNotPresent
               command: [ "/bin/ash", "-c" ]
               args: [
@@ -169,10 +165,6 @@ spec:
             - name: netflow
               containerPort: 9995
               protocol: TCP
-          resources:
-            limits:
-              cpu: "500m"
-              memory: "512Mi"
           volumeMounts:
             - name: samplicator-conf
               mountPath: /etc/samplicator.conf

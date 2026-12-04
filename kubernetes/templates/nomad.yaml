@@ -71,10 +71,6 @@ spec:
             path: /healthz
             port: http
           periodSeconds: 10
-        resources:
-          limits:
-            cpu: 500m
-            memory: 256Mi
         volumeMounts:
         - name: dashboard
           mountPath: /data
@@ -89,10 +85,6 @@ spec:
         command: ["/bin/sh", "/etc/nomad/kiwix-serve.sh"]
         securityContext:
           runAsUser: 0
-        resources:
-          limits:
-            cpu: 2000m
-            memory: 2Gi
         volumeMounts:
         - name: kiwix-serve
           mountPath: /data
@@ -117,10 +109,6 @@ spec:
             path: /api/regions
             port: 8082
           periodSeconds: 10
-        resources:
-          limits:
-            cpu: 2000m
-            memory: 1Gi
         volumeMounts:
         - name: maps
           mountPath: /data
@@ -134,10 +122,6 @@ spec:
           value: /notes
         - name: SB_PORT
           value: "8083"
-        resources:
-          limits:
-            cpu: 2000m
-            memory: 1Gi
         volumeMounts:
         - name: notes
           mountPath: /data
@@ -151,10 +135,6 @@ spec:
             path: /
             port: 8080
           periodSeconds: 10
-        resources:
-          limits:
-            cpu: 500m
-            memory: 256Mi
         volumeMounts:
         - name: meshtastic-web
           mountPath: /data
@@ -164,10 +144,6 @@ spec:
       - name: files
         image: @caddy_image@
         command: ["caddy", "run", "--config", "/etc/nomad/files.Caddyfile", "--adapter", "caddyfile"]
-        resources:
-          limits:
-            cpu: 500m
-            memory: 256Mi
         volumeMounts:
         - name: files
           mountPath: /srv
@@ -205,10 +181,6 @@ spec:
             path: /v2/
             port: registry
           periodSeconds: 10
-        resources:
-          limits:
-            cpu: 1000m
-            memory: 512Mi
         volumeMounts:
         - name: docker
           mountPath: /var/lib/registry
@@ -226,10 +198,6 @@ spec:
           value: "@basemaps_version@"
         securityContext:
           runAsUser: 0
-        resources:
-          limits:
-            cpu: 500m
-            memory: 256Mi
         volumeMounts:
         - name: maps
           mountPath: /data
@@ -244,10 +212,6 @@ spec:
           value: 127.0.0.1:5000
         securityContext:
           runAsUser: 0
-        resources:
-          limits:
-            cpu: 2000m
-            memory: 1Gi
         volumeMounts:
         - name: scripts
           mountPath: /etc/nomad
@@ -260,10 +224,6 @@ spec:
           value: /srv/comaps
         securityContext:
           runAsUser: 0
-        resources:
-          limits:
-            cpu: 1000m
-            memory: 512Mi
         volumeMounts:
         - name: files
           mountPath: /srv
@@ -280,10 +240,6 @@ spec:
           value: "@nixos_channel@"
         securityContext:
           runAsUser: 0
-        resources:
-          limits:
-            cpu: 1000m
-            memory: 512Mi
         volumeMounts:
         - name: files
           mountPath: /srv
@@ -365,10 +321,6 @@ spec:
               value: nomad.@namespace@.svc.cluster.local:80
             securityContext:
               runAsUser: 0
-            resources:
-              limits:
-                cpu: 2000m
-                memory: 1Gi
             volumeMounts:
             - name: scripts
               mountPath: /etc/nomad
@@ -411,10 +363,6 @@ spec:
               value: /mirror
             securityContext:
               runAsUser: 0
-            resources:
-              limits:
-                cpu: 2000m
-                memory: 2Gi
             volumeMounts:
             - name: files
               mountPath: /mirror
@@ -464,10 +412,6 @@ spec:
               value: /mirror
             securityContext:
               runAsUser: 0
-            resources:
-              limits:
-                cpu: 2000m
-                memory: 1Gi
             volumeMounts:
             - name: files
               mountPath: /mirror
@@ -517,10 +461,6 @@ spec:
               value: /mirror
             securityContext:
               runAsUser: 0
-            resources:
-              limits:
-                cpu: 2000m
-                memory: 2Gi
             volumeMounts:
             - name: files
               mountPath: /mirror

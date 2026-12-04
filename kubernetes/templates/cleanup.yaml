@@ -90,10 +90,6 @@ spec:
               env:
                 - name: HOME
                   value: "/tmp"
-              resources:
-                limits:
-                  cpu: 200m
-                  memory: 128Mi
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true

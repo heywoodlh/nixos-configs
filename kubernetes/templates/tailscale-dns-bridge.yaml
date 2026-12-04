@@ -107,7 +107,7 @@ spec:
           - name: TS_USERSPACE
             value: "false"
           - name: TS_EXTRA_ARGS
-            value: "--accept-routes=true"
+            value: "--accept-routes=false"
           - name: POD_IP
             valueFrom:
               fieldRef:
@@ -126,8 +126,10 @@ spec:
           initialDelaySeconds: 10
           periodSeconds: 10
         resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
           limits:
-            cpu: 500m
             memory: 256Mi
         volumeMounts:
           - name: dev-net-tun
@@ -138,6 +140,11 @@ spec:
             readOnly: true
         securityContext:
           privileged: true
+        # cluster ranges must bypass routes accepted from the tailnet (coredns-router advertises 10.43.0.0/16)
+        lifecycle:
+          postStart:
+            exec:
+              command: ["sh", "-c", "ip rule add to 10.43.0.0/16 lookup main pref 5000 || true; ip rule add to 10.42.0.0/16 lookup main pref 5001 || true"]
       volumes:
         - name: tailscale-dns-bridge-data
           hostPath:

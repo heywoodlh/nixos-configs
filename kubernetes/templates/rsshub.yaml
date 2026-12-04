@@ -20,10 +20,6 @@ spec:
         kubernetes.io/hostname: @nodename@
       containers:
       - image: @browserless_image@
-        resources:
-          limits:
-            cpu: "500m"
-            memory: "512Mi"
         name: rsshub-browserless
         ports:
         - name: browserless
@@ -64,14 +60,11 @@ spec:
       labels:
         app: rsshub-redis
     spec:
+      terminationGracePeriodSeconds: 120
       nodeSelector:
         kubernetes.io/hostname: @nodename@
       containers:
       - image: @redis_image@
-        resources:
-          limits:
-            cpu: "500m"
-            memory: "512Mi"
         name: rsshub-redis
         ports:
         - name: redis
@@ -131,10 +124,6 @@ spec:
         kubernetes.io/hostname: @nodename@
       containers:
       - image: @image@
-        resources:
-          limits:
-            cpu: "500m"
-            memory: "512Mi"
         name: rsshub
         ports:
         - name: rsshub

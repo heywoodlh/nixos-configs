@@ -6,6 +6,8 @@ metadata:
     app: immich-machine-learning
   name: immich-machine-learning
   namespace: @namespace@
+  annotations:
+    heywoodlh.io/cascade: always
 spec:
   replicas: 1
   selector:
@@ -37,9 +39,12 @@ spec:
             - containerPort: 3003
               protocol: TCP
           resources:
+            requests:
+              gpu.intel.com/i915: "1"
+              cpu: 500m
+              memory: 1024Mi
             limits:
               gpu.intel.com/i915: "1"
-              cpu: "2"
               memory: 2048Mi
       restartPolicy: Always
       volumes:

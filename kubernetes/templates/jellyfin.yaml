@@ -76,10 +76,6 @@ spec:
               name: config
             - mountPath: /media
               name: media
-          resources:
-            limits:
-              cpu: "4"
-              memory: "4Gi"
       volumes:
       - name: config
         persistentVolumeClaim:

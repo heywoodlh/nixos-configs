@@ -20,10 +20,6 @@ spec:
         kubernetes.io/hostname: @nodename@
       containers:
       - image: @image@
-        resources:
-          limits:
-            cpu: "500m"
-            memory: "512Mi"
         name: rustdesk-hbbs
         command: ["hbbs"]
         args: ["-r", "rustdesk-hbbr:21117"]
@@ -39,10 +35,6 @@ spec:
         - name: rustdesk-data
           mountPath: /root/
       - image: @image@
-        resources:
-          limits:
-            cpu: "500m"
-            memory: "512Mi"
         name: rustdesk-hbbr
         command: ["hbbr"]
         ports:

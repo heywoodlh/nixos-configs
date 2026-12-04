@@ -86,7 +86,7 @@ in {
           window-theme = "ghostty";
           quick-terminal-position = "top";
           quick-terminal-size = "97%";
-          quick-terminal-autohide = false;
+          quick-terminal-autohide = true;
         }
         // cfg.extraSettings;
     };

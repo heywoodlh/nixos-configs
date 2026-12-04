@@ -3,14 +3,86 @@
   kubelib,
   harbor-helm,
 }: let
+  yaml = pkgs.formats.yaml {};
+  proxyCacheScript = builtins.readFile ./harbor-proxy-cache.py;
+  proxyCacheName = "harbor-proxy-cache-${builtins.substring 0 8 (builtins.hashString "sha256" proxyCacheScript)}";
+  secretEnv = name: secret: key: {
+    inherit name;
+    valueFrom.secretKeyRef = {
+      name = secret;
+      inherit key;
+    };
+  };
+  proxyCache = yaml.generate "harbor-proxy-cache.yaml" {
+    apiVersion = "v1";
+    kind = "List";
+    items = [
+      {
+        apiVersion = "v1";
+        kind = "ConfigMap";
+        metadata = {
+          name = proxyCacheName;
+          namespace = "harbor";
+        };
+        data."setup.py" = proxyCacheScript;
+      }
+      {
+        apiVersion = "batch/v1";
+        kind = "Job";
+        metadata = {
+          name = proxyCacheName;
+          namespace = "harbor";
+        };
+        spec = {
+          backoffLimit = 3;
+          ttlSecondsAfterFinished = 600;
+          template.spec = {
+            restartPolicy = "Never";
+            containers = [
+              {
+                name = "setup";
+                image = "docker.io/library/python:3.13.2-alpine3.21";
+                command = ["python3" "/scripts/setup.py"];
+                env = [
+                  (secretEnv "HARBOR_ADMIN_PASSWORD" "harbor-chart-core" "HARBOR_ADMIN_PASSWORD")
+                  (secretEnv "DOCKERHUB_USERNAME" "harbor-dockerhub" "username")
+                  (secretEnv "DOCKERHUB_TOKEN" "harbor-dockerhub" "password")
+                ];
+                volumeMounts = [
+                  {
+                    name = "scripts";
+                    mountPath = "/scripts";
+                  }
+                ];
+              }
+            ];
+            volumes = [
+              {
+                name = "scripts";
+                configMap.name = proxyCacheName;
+              }
+            ];
+          };
+        };
+      }
+    ];
+  };
   chart = kubelib.buildHelmChart {
     name = "harbor-chart";
     chart = "${harbor-helm}";
     namespace = "harbor";
     values = {
       expose = {
-        type = "clusterIP";
+        type = "nodePort";
         tls.enabled = false;
+        nodePort = {
+          ports.http.nodePort = 30002;
+          annotations = {
+            "tailscale.com/expose" = "true";
+            "tailscale.com/hostname" = "harbor";
+            "tailscale.com/tags" = "tag:http";
+          };
+        };
       };
       externalURL = "http://harbor.barn-banana.ts.net";
       existingSecretAdminPassword = "harbor-chart-core";
@@ -158,6 +230,14 @@
     apiVersion: onepassword.com/v1
     kind: OnePasswordItem
     metadata:
+      name: harbor-dockerhub
+      namespace: harbor
+    spec:
+      itemPath: "vaults/kubernetes/items/twc5avo2ffdmefxmozm2qdvm6y"
+    ---
+    apiVersion: onepassword.com/v1
+    kind: OnePasswordItem
+    metadata:
       name: harbor-chart-jobservice
       namespace: harbor
     spec:
@@ -267,29 +347,12 @@
           storage: 10Gi
       storageClassName: ""
       volumeName: harbor-redis
-    ---
-    apiVersion: v1
-    kind: Service
-    metadata:
-      name: harbor
-      namespace: harbor
-      annotations:
-        tailscale.com/expose: "true"
-        tailscale.com/hostname: harbor
-        tailscale.com/tags: tag:http
-    spec:
-      type: ClusterIP
-      selector:
-        component: nginx
-        release: harbor
-      ports:
-        - name: http
-          port: 80
-          targetPort: http
   '';
 in
   pkgs.runCommand "harbor" {nativeBuildInputs = [pkgs.yq-go];} ''
     yq eval 'select(.kind != "Secret")' ${chart} > "$out"
     printf '\n---\n' >> "$out"
     cat ${extras} >> "$out"
+    printf '\n---\n' >> "$out"
+    cat ${proxyCache} >> "$out"
   ''

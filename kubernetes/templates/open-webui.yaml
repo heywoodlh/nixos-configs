@@ -42,10 +42,6 @@ spec:
         image: @webui_image@
         ports:
         - containerPort: 8080
-        resources:
-          limits:
-            cpu: 1000m
-            memory: 2Gi
         volumeMounts:
         - name: open-webui-data
           mountPath: /app/backend/data

@@ -128,10 +128,10 @@ spec:
         - name: DRI_NODE
           value: "/dev/dri/renderD128"
         resources:
+          requests:
+            gpu.intel.com/i915: "1"
           limits:
             gpu.intel.com/i915: "1"
-            memory: "8192Mi"
-            cpu: "2000m"
         securityContext:
           capabilities:
             add: ["SYS_ADMIN"] # To allow electron apps to leverage sandboxing/namespaces

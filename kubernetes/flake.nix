@@ -236,12 +236,15 @@
           values = {
             # ClusterIP only: the operator reaches it in-cluster, so no node port is published.
             service.type = "ClusterIP";
-            # op connect server create k3s-cluster --vaults Kubernetes && mv 1password-credentials.json /tmp/
-            connect.credentials = builtins.readFile /tmp/1password-credentials.json;
+            # Secrets op-credentials and onepassword-token live only in the cluster, never in this render.
+            # Recover credentials: kubectl -n kube-system get secret op-credentials -o jsonpath='{.data.1password-credentials\.json}' | base64 -d | base64 -d > 1password-credentials.json
+            # Recover token: kubectl -n kube-system get secret onepassword-token -o jsonpath='{.data.token}' | base64 -d > token.txt
+            # New cluster: kubectl -n kube-system create secret generic op-credentials --from-literal=1password-credentials.json="$(base64 -w0 1password-credentials.json)"
+            # New cluster: kubectl -n kube-system create secret generic onepassword-token --from-file=token=token.txt
+            connect.priorityClassName = "system-cluster-critical";
             operator = {
               create = true;
-              # op connect token create --server k3s-cluster --vault Kubernetes k3s-cluster > /tmp/token.txt
-              token.value = builtins.readFile /tmp/token.txt;
+              priorityClassName = "system-cluster-critical";
               # Automatically restart the operator if secrets are updated
               autoRestart = true;
             };

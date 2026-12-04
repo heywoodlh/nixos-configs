@@ -18,10 +18,6 @@ spec:
       containers:
       - name: nfcapd
         image: @image@
-        resources:
-          limits:
-            cpu: "500m"
-            memory: "512Mi"
         imagePullPolicy: Always
         command: ["nfcapd"]
         args:

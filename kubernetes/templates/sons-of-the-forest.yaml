@@ -123,10 +123,6 @@ spec:
               protocol: UDP
             - containerPort: 9700
               protocol: UDP
-          resources:
-            limits:
-              cpu: 1000m
-              memory: 1Gi
           volumeMounts:
             - mountPath: /sonsoftheforest
               name: theforest-claim0

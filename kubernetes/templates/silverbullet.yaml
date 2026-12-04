@@ -62,10 +62,6 @@ spec:
             - name: http
               containerPort: 3000
               protocol: TCP
-          resources:
-            limits:
-              cpu: "500m"
-              memory: "512Mi"
           volumeMounts:
             - name: config
               mountPath: /space

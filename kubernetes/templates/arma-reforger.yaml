@@ -91,10 +91,6 @@ spec:
         kubernetes.io/hostname: @nodename@
       containers:
         - image: ghcr.io/acemod/arma-reforger:latest
-          resources:
-            limits:
-              cpu: "500m"
-              memory: "512Mi"
           workingDir: /reforger
           name: arma-reforger
           command: ["/bin/bash", "-c"]

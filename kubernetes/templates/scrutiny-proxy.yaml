@@ -151,10 +151,6 @@ spec:
         - name: scrutiny-proxy
           image: "@image@"
           imagePullPolicy: IfNotPresent
-          resources:
-            limits:
-              cpu: 100m
-              memory: 128Mi
           ports:
             - name: scrutiny-proxy
               containerPort: 80

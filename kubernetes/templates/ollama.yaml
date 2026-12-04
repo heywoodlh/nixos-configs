@@ -59,10 +59,10 @@ spec:
             - name: ollama
               mountPath: /root/.ollama
           resources:
+            requests:
+              gpu.intel.com/i915: "1"
             limits:
               gpu.intel.com/i915: "1"
-              cpu: "25m"
-              memory: "64Mi"
           env:
             - name: OLLAMA_HOST
               value: "0.0.0.0"
@@ -106,10 +106,6 @@ spec:
           containers:
             - name: ollama-pull
               image: "@image@"
-              resources:
-                limits:
-                  cpu: "500m"
-                  memory: "512Mi"
               imagePullPolicy: IfNotPresent
               command: ["/bin/bash", "-c"]
               args: [

@@ -23,8 +23,24 @@
 - Images must be pinned to explicit immutable tags (never `latest`). Verify
   the tag exists in the registry manifest (and its architecture matches the
   node) before referencing it.
-- Every Deployment needs explicit CPU/memory requests and limits, with limits
-  no lower than requests.
+
+## Resources and priority
+
+- Only prioritized workloads reserve resources. A workload is prioritized when
+  its pod sets `priorityClassName` (classes live in
+  `templates/priority-classes.yaml`) or it is cluster plumbing (CoreDNS,
+  device plugins, metrics-server). Its containers set CPU and memory
+  `requests` plus a memory `limit`.
+- Everything else sets no CPU/memory requests or limits; the per-namespace
+  `LimitRange` gives it a tiny default request, so it schedules cheaply and is
+  evicted first under pressure. Extended resources (`gpu.intel.com/i915`,
+  `github.com/fuse`) are still declared wherever they are used.
+- Never set a CPU limit: it throttles pods even when the node is idle.
+- Never set a limit without the matching request: Kubernetes copies the limit
+  into the request, which reserves the full limit and can leave every pod
+  Pending.
+- To make a workload important, give it a PriorityClass first, then requests
+  sized to its steady-state usage.
 
 ## Storage
 
@@ -44,14 +60,48 @@
 
 - ArgoCD has been retired. `kubernetes-cd.yaml` is the only deployer: on pushes
   touching `kubernetes/**` and on a weekly schedule it renders every app and
-  runs `kubectl apply -f` over `manifests/*.yaml`.
+  runs `deploy.sh -y --no-render --no-delete --continue-on-error` (cascade
+  order, rollout gating, never `--cold`, no pruning); the job fails when a
+  rollout does not become ready.
 - A merged PR is the deployment mechanism: do not `kubectl apply` or patch
   production workloads imperatively; the rendered manifest is authoritative.
 - New apps must be added to the `applications` array in `render.sh` and
   rendered with a bare `./render.sh` (no argument).
-- Single-app updates render with `./render.sh <app-name>`.
+- `./render.sh <app-name>` prints that app's manifest to stdout and writes
+  nothing (e.g. `./render.sh harbor | kubectl apply -f -`, or
+  `./render.sh harbor > manifests/harbor.yaml` before `deploy.sh --no-render`).
 - `kubectl apply` does not prune: resources removed from a template, or apps
   removed from `render.sh`, must be deleted from the cluster explicitly.
+- `deploy.sh` is the user's local cascaded redeploy: bootstrap, infra,
+  prioritized apps by PriorityClass value, then everything else. Up to
+  `--max-inflight` (4) rollouts run at once, each start gated on node
+  CPU/memory, and a rollout whose pods stay broken fails after `--fail-fast`
+  (120s). It talks to the API through one `kubectl proxy` because the
+  kubeconfig's 1Password exec plugin costs ~1.3s per kubectl call; keep
+  per-workload kubectl calls to a minimum. `--cold` scales workloads to 0
+  first to recover from a restart storm. Agents must not run it without being
+  asked, and must not edit it while the user has a run in progress.
+- `render.sh` builds every app in one `nix build --json` call.
+- `cascade.sh` is shared by `deploy.sh` and the `heywoodlh.nixos.k3s.cascade`
+  options of `nixos/modules/k3s.nix` (set in `nixos/hosts/homelab.nix`):
+  when the host shuts down or reboots (not on a plain k3s restart, which
+  leaves containers running), `k3s-cascade.service` parks unprioritized
+  workloads at 0 replicas (saved in the `heywoodlh.io/cascade-replicas`
+  annotation); when k3s starts it waits for the dependencies (`cascade.sh
+  deps`: 1Password Connect and operator, Tailscale operator, intel GPU plugin
+  plus an advertised `gpu.intel.com/i915`, istiod and the Istio gateways) and
+  restores them highest PriorityClass first. Never remove that annotation by
+  hand unless the workload is already scaled back up.
+- Prioritized workloads that need those dependencies (Plex, tdarr, Immich
+  server and ML) carry the Deployment annotation `heywoodlh.io/cascade:
+  always` so they are parked and restored after the dependencies too. Add it
+  to any new workload that needs the GPU, Istio, or a fresh 1Password Secret.
+- Parking waits for the parked pods to exit (`cascade.sh drain`), so
+  stateful workloads (databases, caches, queues) set
+  `terminationGracePeriodSeconds: 120` to flush before they are killed.
+- Keep the dependency list in `cascade.sh` and
+  `heywoodlh.nixos.k3s.cascade.dependencies` in `nixos/hosts/homelab.nix` in
+  sync.
 - After rendering, inspect local output. Generated manifests are not committed
   to `main`; never add `kubernetes/manifests/` to a commit.
 
@@ -85,6 +135,17 @@
   and then serve `/tmp/site`.
 - Never add the generated site (or `manifests/`) to this repository; the
   generator writes only into the clone it is given.
+
+## Image pulls
+
+- Harbor is a pull-through cache: `harbor-proxy-cache.py` (run by a Job in
+  `harbor.nix`) keeps public proxy projects `dockerhub`, `ghcr` and `quay`.
+  homelab's containerd mirrors docker.io, ghcr.io and quay.io through
+  `http://127.0.0.1:30002` (the Harbor NodePort) via
+  `heywoodlh.nixos.k3s.registries`, falling back to upstream when Harbor is
+  down. Other tailnet hosts can use `http://harbor.barn-banana.ts.net`.
+- Keep image references unchanged (e.g. `docker.io/...`); the mirror rewrite
+  adds the project prefix.
 
 ## Secrets
 

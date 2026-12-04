@@ -25,10 +25,6 @@ spec:
         fsGroup: 995
       containers:
         - image: @image@
-          resources:
-            limits:
-              cpu: "500m"
-              memory: "512Mi"
           imagePullPolicy: "Always"
           name: pinchflat
           ports:

@@ -18,10 +18,39 @@ with lib; let
   noctaliaMsg = "${noctaliaBin} msg";
   dmenu = "${noctaliaBin} dmenu";
   lockCmd = "${noctaliaMsg} session lock";
+  waitForChordRelease = pkgs.writers.writePython3 "wait-for-chord-release" {} ''
+    import fcntl
+    import glob
+    import time
+
+    # Ctrl, Super, CapsLock (caps:super) and S
+    CHORD = (29, 97, 125, 126, 58, 31)
+    EVIOCGKEY = (2 << 30) | (96 << 16) | (ord("E") << 8) | 0x18
+
+
+    def held():
+        for path in glob.glob("/dev/input/event*"):
+            state = bytearray(96)
+            try:
+                with open(path, "rb") as device:
+                    fcntl.ioctl(device, EVIOCGKEY, state)
+            except OSError:
+                continue
+            if any(state[key // 8] >> (key % 8) & 1 for key in CHORD):
+                return True
+        return False
+
+
+    deadline = time.monotonic() + 2
+    while held() and time.monotonic() < deadline:
+        time.sleep(0.02)
+  '';
   onepasswordToggle = pkgs.writeShellScriptBin "1password-toggle.sh" ''
-    ps aux | grep -i "1password" | grep -iq silent || ${onepasswordCfg.wrapper}/bin/1password-gui-wrapper --silent --ozone-platform=wayland
-    # Quick Access must map after the chord's key release or 1Password repeats the last key (niri#4826)
-    ${pkgs.coreutils}/bin/sleep 0.15
+    if ! ps aux | grep -i "1password" | grep -iq silent; then
+      ${onepasswordCfg.wrapper}/bin/1password-gui-wrapper --silent --ozone-platform=wayland &
+    fi
+    # Quick Access must map after the chord is released or 1Password repeats a key it never saw released (niri#4826)
+    ${waitForChordRelease}
     ${onepasswordCfg.wrapper}/bin/1password-gui-wrapper --quick-access
   '';
   screenshotScript = pkgs.writeShellScriptBin "screenshot.sh" ''
@@ -429,6 +458,7 @@ in {
             {
               window-rule = {
                 match._props."app-id" = "(?i)^(1password|com\\.onepassword\\.1Password)$";
+                open-floating = true;
                 open-focused = true;
               };
             }

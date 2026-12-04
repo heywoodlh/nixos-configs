@@ -55,10 +55,6 @@ spec:
           env:
             - name: ACTUAL_PORT
               value: "5006"
-          resources:
-            limits:
-              cpu: "500m"
-              memory: "512Mi"
           volumeMounts:
             - name: datadir
               mountPath: /data

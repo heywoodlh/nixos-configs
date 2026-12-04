@@ -85,10 +85,6 @@ spec:
       containers:
       - name: android
         image: "@image@"
-        resources:
-          limits:
-            cpu: "500m"
-            memory: "512Mi"
         securityContext:
           privileged: true # for virtualizing android
         ports:

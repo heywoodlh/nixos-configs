@@ -80,10 +80,6 @@ spec:
             - name: torrc
               mountPath: /etc/tor/torrc
               subPath: torrc
-          resources:
-            limits:
-              cpu: "500m"
-              memory: "512Mi"
       volumes:
         - name: torrc
           configMap:

@@ -13,10 +13,6 @@ spec:
       spec:
         containers:
         - name: elasticsearch
-          resources:
-            limits:
-              memory: 2Gi
-              cpu: "500m"
         volumes:
           - name: elasticsearch-data
             hostPath:
@@ -137,10 +133,6 @@ spec:
         hostNetwork: true # Allows to provide richer host metadata
         containers:
         - name: filebeat
-          resources:
-            limits:
-              cpu: "500m"
-              memory: "512Mi"
           securityContext:
             runAsUser: 0
             # If using Red Hat OpenShift uncomment this:
@@ -201,10 +193,6 @@ spec:
         hostNetwork: false # Allows to provide richer host metadata
         containers:
         - name: filebeat
-          resources:
-            limits:
-              cpu: "500m"
-              memory: "512Mi"
           securityContext:
             runAsUser: 0
 ---

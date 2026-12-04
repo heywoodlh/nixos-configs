@@ -48,10 +48,6 @@ spec:
               path: /session
               port: http
             periodSeconds: 5
-          resources:
-            limits:
-              cpu: 250m
-              memory: 256Mi
           volumeMounts:
             - name: data
               mountPath: /data

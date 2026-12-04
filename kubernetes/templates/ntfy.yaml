@@ -43,8 +43,10 @@ spec:
       containers:
       - image: @image@
         resources:
+          requests:
+            cpu: "50m"
+            memory: "64Mi"
           limits:
-            cpu: "500m"
             memory: "256Mi"
         name: ntfy
         command: ["ntfy"]

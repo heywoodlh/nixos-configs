@@ -141,10 +141,10 @@ spec:
               mountPath: /app/config.yaml
               subPath: config.yaml
           resources:
+            requests:
+              gpu.intel.com/i915: "1"
             limits:
               gpu.intel.com/i915: "1"
-              cpu: "100m"
-              memory: "2Gi"
           env:
             - name: ZES_ENABLE_SYSMAN
               value: "1"

@@ -26,6 +26,7 @@ spec:
       labels:
         app: immich-database
     spec:
+      terminationGracePeriodSeconds: 120
       priorityClassName: immich
       automountServiceAccountToken: false
       containers:
@@ -49,8 +50,10 @@ spec:
                   key: db-username
           image: @postgres_image@
           resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
             limits:
-              cpu: "2"
               memory: "4Gi"
           name: immich-postgres
           securityContext:
@@ -93,6 +96,8 @@ metadata:
     app: immich-server
   name: immich-server
   namespace: @namespace@
+  annotations:
+    heywoodlh.io/cascade: always
 spec:
   replicas: @replicas@
   selector:
@@ -140,9 +145,12 @@ spec:
             - containerPort: 2283
               protocol: TCP
           resources:
+            requests:
+              gpu.intel.com/i915: "1"
+              cpu: 500m
+              memory: 1024Mi
             limits:
               gpu.intel.com/i915: "1"
-              cpu: "1"
               memory: 8Gi
           volumeMounts:
             - mountPath: /data
@@ -193,6 +201,7 @@ spec:
       labels:
         app: immich-redis
     spec:
+      terminationGracePeriodSeconds: 120
       priorityClassName: immich
       automountServiceAccountToken: false
       containers:
@@ -211,8 +220,10 @@ spec:
             - containerPort: 6379
               protocol: TCP
           resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
             limits:
-              cpu: 250m
               memory: 256Mi
           securityContext:
             allowPrivilegeEscalation: false

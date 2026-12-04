@@ -207,10 +207,6 @@ spec:
       containers:
         - name: homepage
           image: "@image@"
-          resources:
-            limits:
-              cpu: "500m"
-              memory: "512Mi"
           imagePullPolicy: Always
           env:
             - name: HOMEPAGE_ALLOWED_HOSTS

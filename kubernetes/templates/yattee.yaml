@@ -49,10 +49,6 @@ spec:
             tcpSocket:
               port: http
             periodSeconds: 5
-          resources:
-            limits:
-              cpu: "2"
-              memory: 2Gi
           volumeMounts:
             - name: data
               mountPath: /app/data

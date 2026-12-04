@@ -128,10 +128,6 @@ spec:
           #  value: "true"
           - name: SERVER_PASS
             value: "malia"
-        resources:
-          limits:
-            cpu: 500m
-            memory: 3Gi
         ports:
         - name: valheim
           containerPort: 2456

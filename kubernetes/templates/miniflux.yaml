@@ -24,14 +24,11 @@ spec:
       labels:
         app: miniflux-db
     spec:
+      terminationGracePeriodSeconds: 120
       nodeSelector:
         kubernetes.io/hostname: @nodename@
       containers:
       - image: @postgres_image@
-        resources:
-          limits:
-            cpu: "500m"
-            memory: "512Mi"
         name: miniflux-db
         ports:
         - name: postgres
@@ -107,10 +104,6 @@ spec:
         kubernetes.io/hostname: @nodename@
       containers:
       - image: @image@
-        resources:
-          limits:
-            cpu: "500m"
-            memory: "512Mi"
         name: miniflux
         ports:
         - name: miniflux

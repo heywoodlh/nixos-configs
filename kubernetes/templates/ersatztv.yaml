@@ -40,9 +40,9 @@ spec:
             - mountPath: /transcode
               name: transcode
           resources:
+            requests:
+              gpu.intel.com/i915: "1"
             limits:
-              cpu: 250m
-              memory: 3Gi
               gpu.intel.com/i915: "1"
       restartPolicy: Always
       volumes:

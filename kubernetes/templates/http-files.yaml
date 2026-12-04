@@ -39,10 +39,6 @@ spec:
         image: @image@
         ports:
         - containerPort: 80
-        resources:
-          limits:
-            cpu: 500m
-            memory: 256Mi
         volumeMounts:
         - name: http-files
           mountPath: /web
@@ -112,10 +108,6 @@ spec:
               value: /kiwix
             securityContext:
               runAsUser: 0
-            resources:
-              limits:
-                cpu: 500m
-                memory: 512Mi
             volumeMounts:
             - name: urls
               mountPath: /config
@@ -191,10 +183,6 @@ spec:
               value: /kiwix/android
             securityContext:
               runAsUser: 0
-            resources:
-              limits:
-                cpu: 500m
-                memory: 512Mi
             volumeMounts:
             - name: sources
               mountPath: /config

@@ -51,7 +51,7 @@ function subHas(item, section, key) {
       continue;
     }
     if (inSection) {
-      if (!line.startsWith(`${pad}  `)) break;
+      if (!line.startsWith(`${pad}    `)) break;
       if (line.startsWith(`${pad}    ${key}:`)) return true;
     }
   }
@@ -59,31 +59,40 @@ function subHas(item, section, key) {
 }
 
 const skip = new Set(["namespaces.yaml", "priority-classes.yaml", "cleanup.yaml"]);
-// Only these workloads pin requests; everywhere else Kubernetes copies the
-// limit into the request, which is the intended behaviour.
-const REQUESTS_FILES = new Set(["media.yaml", "syncthing.yaml", "duplicati.yaml"]);
-const REQUESTS_CONTAINERS = new Set(["media.yaml/plex", "syncthing.yaml/syncthing", "duplicati.yaml/duplicati"]);
+const infra = new Set([
+  "coredns.yaml",
+  "fuse-device-plugin.yaml",
+  "intel-device-plugin.yaml",
+  "intel-gpu-plugin.yaml",
+  "kubevirt.yaml",
+  "longhorn.yaml",
+  "metrics-server.yaml",
+]);
 const failures = [];
 for (const file of readdirSync(tplDir).filter((f) => f.endsWith(".yaml") && !skip.has(f))) {
   const text = readFileSync(resolve(tplDir, file), "utf8");
-  for (const item of containerItems(text)) {
-    const label = item.lines[0].trim();
-    if (!prop(item, "resources")) {
-      failures.push(`${file}: ${label} missing resources`);
-      continue;
-    }
-    if (!subHas(item, "limits", "cpu") || !subHas(item, "limits", "memory")) {
-      failures.push(`${file}: ${label} missing limits cpu/memory`);
-    }
-    const nameMatch = new RegExp(`^\\s*(?:-\\s+)?name:\\s*(\\S+)\\s*$`, "m").exec(item.lines.join("\n"));
-    const container = nameMatch ? nameMatch[1] : "?";
-    const wantsRequests = REQUESTS_CONTAINERS.has(`${file}/${container}`);
-    if (wantsRequests && (!subHas(item, "requests", "cpu") || !subHas(item, "requests", "memory"))) {
-      failures.push(`${file}: ${label} missing requests cpu/memory`);
+  for (const doc of text.split(/^---\s*$/m)) {
+    const important = infra.has(file) || /^\s*priorityClassName:/m.test(doc);
+    for (const item of containerItems(doc)) {
+      const label = item.lines[0].trim();
+      if (subHas(item, "limits", "cpu")) failures.push(`${file}: ${label} sets a cpu limit`);
+      for (const key of ["cpu", "memory"]) {
+        if (subHas(item, "limits", key) && !subHas(item, "requests", key)) {
+          failures.push(`${file}: ${label} limits ${key} without requesting it`);
+        }
+      }
+      if (important) {
+        if (!subHas(item, "requests", "cpu") || !subHas(item, "requests", "memory")) {
+          failures.push(`${file}: ${label} is prioritized but missing cpu/memory requests`);
+        }
+        if (!subHas(item, "limits", "memory")) failures.push(`${file}: ${label} is prioritized but missing a memory limit`);
+      } else if (subHas(item, "requests", "cpu") || subHas(item, "requests", "memory")) {
+        failures.push(`${file}: ${label} is not prioritized but reserves cpu/memory`);
+      }
     }
   }
 }
-assert.deepEqual(failures, [], `containers without explicit cpu/memory requests and limits:\n${failures.join("\n")}`);
+assert.deepEqual(failures, [], `resource policy violations:\n${failures.join("\n")}`);
 
 const priorities = {
   "media.yaml": "media",
@@ -121,15 +130,7 @@ for (const [name, value] of [
 }
 assert.doesNotMatch(classes, /globalDefault: true/, "no priority class may be the global default");
 
-// only media/plex, syncthing and duplicati may pin cpu/memory requests
-for (const file of readdirSync(tplDir).filter((f) => f.endsWith(".yaml") && !skip.has(f) && !REQUESTS_FILES.has(f))) {
-  const text = readFileSync(resolve(tplDir, file), "utf8");
-  const pinned = /^\s*requests:\s*\n\s+(cpu|memory):/m.test(text);
-  assert.equal(pinned, false, `${file} must not pin cpu/memory requests`);
-}
-assert.equal((readFileSync(resolve(tplDir, "media.yaml"), "utf8").match(/^\s*requests:\s*\n\s+cpu:/gm) ?? []).length, 1, "only plex pins requests in media");
-
-// limits-only manifests rely on a LimitRange defaultRequest for scheduling
+// LimitRange defaultRequest only covers containers that set no limits
 const ranges = readFileSync(resolve(tplDir, "limit-ranges.yaml"), "utf8");
 assert.doesNotMatch(ranges, /^\s+default:\s*$/m, "limit ranges must not default a limit");
 assert.doesNotMatch(ranges, /namespace: kubevirt/, "kubevirt namespaces are not deployed");
@@ -137,9 +138,18 @@ assert.match(ranges, /defaultRequest:\s*\n\s+cpu: 20m\n\s+memory: 64Mi/);
 for (const ns of ["default", "media", "monitoring", "machine-learning", "gaming", "security", "syncthing"]) {
   assert.match(ranges, new RegExp(`namespace: ${ns}\n`), `namespace ${ns} needs a LimitRange`);
 }
-assert.equal((ranges.match(/kind: LimitRange/g) ?? []).length, 23);
+assert.equal((ranges.match(/kind: LimitRange/g) ?? []).length, 22);
+assert.doesNotMatch(ranges, /namespace: tailscale\n/, "the Tailscale operator sets pod-level requests a LimitRange default would exceed");
 
 const flakeSrc = readFileSync(resolve(kubeDir, "flake.nix"), "utf8");
 assert.match(flakeSrc, /limit-ranges = mkKubeDrv "limit-ranges"/);
 const renderSrc = readFileSync(resolve(kubeDir, "render.sh"), "utf8");
 assert.match(renderSrc, /^\s+"limit-ranges"$/m);
+
+const bridge = readFileSync(resolve(tplDir, "tailscale-dns-bridge.yaml"), "utf8");
+assert.match(bridge, /name: TS_EXTRA_ARGS\n\s+value: "--accept-routes=false"/, "the DNS bridge must not route the cluster service CIDR (advertised by coredns-router) over the tailnet");
+assert.match(bridge, /ip rule add to 10\.43\.0\.0\/16 lookup main pref 5000/, "cluster services bypass tailnet routes even when Tailscale's saved prefs accept routes");
+const kubeCoredns = readFileSync(resolve(tplDir, "kube-system-coredns.yaml"), "utf8");
+assert.match(kubeCoredns, /name: coredns-custom\n/, "customize k3s CoreDNS through coredns-custom, which k3s never overwrites");
+assert.doesNotMatch(kubeCoredns, /^  name: coredns$/m, "k3s owns kube-system/coredns");
+assert.match(kubeCoredns, /tailscale\.server: \|\n\s+ts\.net:53 \{[\s\S]*forward \. 10\.43\.0\.15/);

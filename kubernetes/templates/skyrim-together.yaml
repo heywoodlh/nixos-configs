@@ -42,10 +42,6 @@ spec:
             - name: skyrim-together
               containerPort: 10578
               protocol: UDP
-          resources:
-            limits:
-              cpu: 2000m
-              memory: 4Gi
           volumeMounts:
             - mountPath: /st-server/config
               name: stserver-config

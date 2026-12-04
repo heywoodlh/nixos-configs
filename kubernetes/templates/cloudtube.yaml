@@ -63,10 +63,6 @@ spec:
             httpGet:
               path: /
               port: http
-          resources:
-            limits:
-              cpu: "500m"
-              memory: "512Mi"
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -141,10 +137,6 @@ spec:
             httpGet:
               path: /
               port: http
-          resources:
-            limits:
-              cpu: "500m"
-              memory: "512Mi"
           env:
             - name: INSTANCE_URI
               value: "http://second"

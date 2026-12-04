@@ -131,6 +131,7 @@ spec:
       labels:
         app: kodus-postgres
     spec:
+      terminationGracePeriodSeconds: 120
       nodeSelector:
         kubernetes.io/hostname: @nodename@
       securityContext:
@@ -168,10 +169,6 @@ spec:
               port: postgres
             periodSeconds: 20
             timeoutSeconds: 5
-          resources:
-            limits:
-              cpu: 500m
-              memory: 512Mi
           volumeMounts:
             - name: data
               mountPath: /var/lib/postgresql/data
@@ -221,6 +218,7 @@ spec:
       labels:
         app: kodus-mongodb
     spec:
+      terminationGracePeriodSeconds: 120
       nodeSelector:
         kubernetes.io/hostname: @nodename@
       securityContext:
@@ -258,10 +256,6 @@ spec:
               port: mongo
             periodSeconds: 20
             timeoutSeconds: 5
-          resources:
-            limits:
-              cpu: 500m
-              memory: 1Gi
           volumeMounts:
             - name: data
               mountPath: /data/db
@@ -305,20 +299,15 @@ spec:
       labels:
         app: kodus-rabbitmq
     spec:
+      terminationGracePeriodSeconds: 120
       nodeSelector:
         kubernetes.io/hostname: @nodename@
-      securityContext:
-        fsGroup: 999
       initContainers:
         - name: fix-cookie-perms
           image: docker.io/library/busybox:1.37.0
           command: ["sh", "-c", "c=/var/lib/rabbitmq/.erlang.cookie; if [ -f \"$c\" ]; then chmod 600 \"$c\"; fi"]
           securityContext:
-            runAsUser: 999
-          resources:
-            limits:
-              cpu: 50m
-              memory: 64Mi
+            runAsUser: 0
           volumeMounts:
             - name: data
               mountPath: /var/lib/rabbitmq
@@ -356,10 +345,6 @@ spec:
               port: amqp
             periodSeconds: 20
             timeoutSeconds: 5
-          resources:
-            limits:
-              cpu: 500m
-              memory: 512Mi
           volumeMounts:
             - name: data
               mountPath: /var/lib/rabbitmq
@@ -474,10 +459,6 @@ spec:
               path: /api/health
               port: http
             periodSeconds: 20
-          resources:
-            limits:
-              cpu: 500m
-              memory: 512Mi
           volumeMounts:
             - name: cache
               mountPath: /usr/src/app/apps/web/.next/cache
@@ -652,10 +633,6 @@ spec:
               path: /health/simple
               port: http
             periodSeconds: 20
-          resources:
-            limits:
-              cpu: "1"
-              memory: 1536Mi
           volumeMounts:
             - name: logs
               mountPath: /app/logs
@@ -795,10 +772,6 @@ spec:
               path: /health/live
               port: http
             periodSeconds: 20
-          resources:
-            limits:
-              cpu: 500m
-              memory: 768Mi
           volumeMounts:
             - name: logs
               mountPath: /app/logs
@@ -950,10 +923,6 @@ spec:
               path: /health
               port: health
             periodSeconds: 20
-          resources:
-            limits:
-              cpu: "1"
-              memory: 1536Mi
           volumeMounts:
             - name: logs
               mountPath: /app/logs
@@ -1120,10 +1089,6 @@ spec:
                     secretKeyRef:
                       name: kodus
                       key: api_crypto_key
-              resources:
-                limits:
-                  cpu: 100m
-                  memory: 128Mi
               volumeMounts:
                 - name: sql
                   mountPath: /sql

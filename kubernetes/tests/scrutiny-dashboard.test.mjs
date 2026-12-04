@@ -21,5 +21,4 @@ for (const host of hosts) {
 assert.doesNotMatch(dashboard, /handle \/nixos-gaming\*/);
 assert.doesNotMatch(dashboard, /nixos-slc/);
 assert.doesNotMatch(dashboard, /nixos-culug/);
-assert.doesNotMatch(dashboard, /^\s+requests:$/m, "requests come from the LimitRange");
-assert.match(dashboard, /limits:\n\s+cpu: 100m\n\s+memory: 128Mi/);
+assert.doesNotMatch(dashboard, /^\s+resources:$/m, "scrutiny-proxy is not prioritized");

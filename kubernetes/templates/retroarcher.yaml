@@ -20,10 +20,6 @@ spec:
         kubernetes.io/hostname: @nodename@
       containers:
       - image: @image@
-        resources:
-          limits:
-            cpu: "500m"
-            memory: "512Mi"
         name: retroarcher
         workingDir: /app
         ports:

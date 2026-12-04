@@ -99,10 +99,6 @@ spec:
       - name: minecraft-java
         image: "@image@"
         imagePullPolicy: Always
-        resources:
-          limits:
-            cpu: 500m
-            memory: 3Gi
         env:
         - name: EULA
           value: "TRUE"

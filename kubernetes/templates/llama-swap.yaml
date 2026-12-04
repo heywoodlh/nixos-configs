@@ -144,10 +144,10 @@ spec:
               mountPath: /app/config.yaml
               subPath: config.yaml
           resources:
+            requests:
+              gpu.intel.com/i915: "1"
             limits:
               gpu.intel.com/i915: "1"
-              cpu: "100m"
-              memory: "1Gi"
       volumes:
         - name: models
           hostPath:
@@ -221,10 +221,6 @@ spec:
       containers:
         - name: litellm
           image: "@litellm_image@"
-          resources:
-            limits:
-              cpu: "1"
-              memory: "1Gi"
           imagePullPolicy: IfNotPresent
           args:
             - --port
@@ -276,10 +272,6 @@ spec:
               subPath: config.yaml
         - name: postgres
           image: "@litellm_db_image@"
-          resources:
-            limits:
-              cpu: "500m"
-              memory: "512Mi"
           imagePullPolicy: IfNotPresent
           env:
             - name: POSTGRES_DB

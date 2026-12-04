@@ -183,8 +183,10 @@ spec:
             - /usr/local/bin/run-bridge.sh sh-signal-000
           imagePullPolicy: IfNotPresent
           resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
             limits:
-              cpu: "1"
               memory: "1Gi"
           env:
             - name: MATRIX_ACCESS_TOKEN
@@ -208,8 +210,10 @@ spec:
             - /opt/beeper-discord/run-bridge-discord.sh sh-discord-000
           imagePullPolicy: IfNotPresent
           resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
             limits:
-              cpu: "1"
               memory: "1Gi"
           env:
             - name: MATRIX_ACCESS_TOKEN
@@ -232,7 +236,11 @@ spec:
             - /usr/local/bin/run-bridge.sh sh-telegram-000
           imagePullPolicy: IfNotPresent
           resources:
-            {}
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              memory: "1Gi"
           env:
             - name: MATRIX_ACCESS_TOKEN
               valueFrom:
@@ -254,7 +262,11 @@ spec:
             - /usr/local/bin/run-bridge.sh sh-googlemessages-000
           imagePullPolicy: IfNotPresent
           resources:
-            {}
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              memory: "1Gi"
           env:
             - name: MATRIX_ACCESS_TOKEN
               valueFrom:
@@ -276,7 +288,11 @@ spec:
             - /usr/local/bin/run-bridge.sh sh-googlevoice-000
           imagePullPolicy: IfNotPresent
           resources:
-            {}
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              memory: "1Gi"
           env:
             - name: MATRIX_ACCESS_TOKEN
               valueFrom:
@@ -364,7 +380,7 @@ spec:
     spec:
       priorityClassName: beeper
       hostNetwork: true
-      dnsPolicy: Default
+      dnsPolicy: ClusterFirstWithHostNet
       securityContext:
         {}
       containers:
@@ -386,8 +402,10 @@ spec:
             - /usr/local/bin/run-bridge-imessage.sh sh-imessage-000
           imagePullPolicy: IfNotPresent
           resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
             limits:
-              cpu: "1"
               memory: 1Gi
           env:
             - name: MATRIX_ACCESS_TOKEN

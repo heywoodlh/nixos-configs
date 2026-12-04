@@ -4099,8 +4099,10 @@ spec:
       - name: longhorn-manager
         image: longhornio/longhorn-manager:v@version@
         resources:
+          requests:
+            cpu: "25m"
+            memory: "64Mi"
           limits:
-            cpu: "500m"
             memory: "512Mi"
         imagePullPolicy: IfNotPresent
         securityContext:
@@ -4214,8 +4216,10 @@ spec:
         - name: longhorn-driver-deployer
           image: longhornio/longhorn-manager:v@version@
           resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
             limits:
-              cpu: "500m"
               memory: "512Mi"
           imagePullPolicy: IfNotPresent
           command:
@@ -4295,8 +4299,10 @@ spec:
       - name: longhorn-ui
         image: longhornio/longhorn-ui:v@version@
         resources:
+          requests:
+            cpu: "25m"
+            memory: "64Mi"
           limits:
-            cpu: "500m"
             memory: "512Mi"
         imagePullPolicy: IfNotPresent
         volumeMounts:

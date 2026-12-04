@@ -262,15 +262,3 @@ spec:
       defaultRequest:
         cpu: 20m
         memory: 64Mi
----
-apiVersion: v1
-kind: LimitRange
-metadata:
-  name: defaults
-  namespace: tailscale
-spec:
-  limits:
-    - type: Container
-      defaultRequest:
-        cpu: 20m
-        memory: 64Mi

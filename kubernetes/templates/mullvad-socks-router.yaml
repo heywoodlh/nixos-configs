@@ -67,10 +67,6 @@ spec:
       hostname: mullvad-socks-router
       containers:
       - image: @image@
-        resources:
-          limits:
-            cpu: "500m"
-            memory: "512Mi"
         name: mullvad-socks-router
         env:
           - name: TS_AUTHKEY

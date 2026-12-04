@@ -310,8 +310,8 @@ with lib; let
     gotchas, credentials locations), write a memo there.
 
     Memos requires authentication for writes. Credentials live in the
-    Kubernetes 1Password item `memos`; run `memos-setup [URL]` to create or
-    refresh that item and the local token file. Never print the token.
+    `agents` 1Password vault (item `memos`); run `memos-setup [URL]` to mint a
+    token and write the local token file. Never print the token.
     ${optionalString memosLocal.enable ''
       A localhost-only instance also runs at http://${memosLocal.address}:${toString memosLocal.port}.
       Prefer it for memory reads and writes, and keep it in sync with the
@@ -328,32 +328,36 @@ with lib; let
     draft for my review and only approved skills get served.
   '';
   memosRemoteUrl = "http://memos.barn-banana.ts.net";
+  opAgentsTokenFile = "${homeDir}/.config/op-agents/service-account-token";
+  opAgents = pkgs.writeShellScript "op-agents" ''
+    if [[ -s "${opAgentsTokenFile}" ]]
+    then
+      export OP_SERVICE_ACCOUNT_TOKEN="$(${pkgs.coreutils}/bin/cat "${opAgentsTokenFile}")"
+    fi
+    exec ${op-wrapper} "$@"
+  '';
   memosSetup = pkgs.writeShellScriptBin "memos-setup" ''
     set -euo pipefail
     url="''${1:-${memosRemoteUrl}}"
-    item="memos"
-    vault="Kubernetes"
+    item="hoabal3kgdqnv5bisoruyf75ly"
+    vault="agents"
     config_dir="${homeDir}/.config/memos"
+    op="${opAgents}"
 
-    item_exists() {
-      ${op-wrapper} item get "$item" --vault "$vault" >/dev/null 2>&1
-    }
-
-    if ! item_exists
+    if ! $op item get "$item" --vault "$vault" >/dev/null 2>&1
     then
-      password="$(${pkgs.openssl}/bin/openssl rand -base64 24 | ${pkgs.gnused}/bin/sed 's/\\n//g')"
-      ${op-wrapper} item create --category login --title "$item" --vault "$vault" \
-        "url=$url" "username=heywoodlh" "password=$password" >/dev/null
+      echo "1Password item $item was not found in the $vault vault." >&2
+      exit 1
     fi
 
-    username="$(${op-wrapper} item get "$item" --vault "$vault" --fields label=username --reveal)"
-    password="$(${op-wrapper} item get "$item" --vault "$vault" --fields label=password --reveal)"
+    username="$($op item get "$item" --vault "$vault" --fields label=username --reveal)"
+    password="$($op item get "$item" --vault "$vault" --fields label=password --reveal)"
     json="${pkgs.jq}/bin/jq"
 
     signin() {
       ${pkgs.curl}/bin/curl -fsS -m 20 -X POST "$url/api/auth/signin" \
         -H 'Content-Type: application/json' \
-        -d "$($json -nc --arg u "$username" --arg p "$password" '{username: $u, password: $p}')"
+        -d "$($json -nc --arg u "$username" --arg p "$password" '{passwordCredentials: {username: $u, password: $p}}')"
     }
 
     if ! response="$(signin 2>/dev/null)"
@@ -378,7 +382,7 @@ with lib; let
       exit 1
     fi
 
-    ${op-wrapper} item edit "$item" --vault "$vault" "url=$url" "token=$pat" >/dev/null
+    $op item edit "$item" --vault "$vault" "token=$pat" >/dev/null
     ${pkgs.coreutils}/bin/mkdir -p "$config_dir"
     ${pkgs.coreutils}/bin/printf '%s\n' "$pat" > "$config_dir/token"
     ${pkgs.coreutils}/bin/printf '%s\n' "$url" > "$config_dir/url"

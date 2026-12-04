@@ -5,7 +5,7 @@ metadata:
   name: "memos"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/memos"
+  itemPath: "vaults/agents/items/hoabal3kgdqnv5bisoruyf75ly"
 ---
 apiVersion: v1
 kind: Service

@@ -80,6 +80,15 @@ jobs:
           nix bundle -o "./${FLAKE}-deb" --bundler "github:nixos/bundlers#toDEB" ".#${FLAKE}"
           cp "./${FLAKE}-deb"/*.deb "./deb/${FLAKE}-${ARCH}.deb"
 
+      - name: Export ${{ matrix.flake }} nix-cart archive
+        env:
+          ARCH: ${{ steps.arch.outputs.arch }}
+          FLAKE: ${{ matrix.flake }}
+        run: |
+          mkdir -p nix-cart
+          nix run "git+https://tangled.org/heywoodlh.io/nix-cart?rev=c389ab67e429926bdd1cad1c85a941237de48c66" -- \
+            export "path:${GITHUB_WORKSPACE}#${FLAKE}" "${GITHUB_WORKSPACE}/nix-cart/${FLAKE}-${ARCH}.tar.gz"
+
       - name: Upload Linux bundles
         uses: actions/upload-artifact@v4
         with:
@@ -87,6 +96,7 @@ jobs:
           path: |
             ./appimage/*.appimage
             ./deb/*.deb
+            ./nix-cart/*.tar.gz
           if-no-files-found: error
 
   build-macos-bundles:
@@ -142,11 +152,22 @@ jobs:
           nix run "github:niklaskorz/nix-bundle-darwin" -- -- -o "./${FLAKE}" ".#${FLAKE}"
           tar chzvf "macos/${FLAKE}-${ARCH}.tar.gz" "${FLAKE}"
 
+      - name: Export ${{ matrix.flake }} nix-cart archive
+        env:
+          ARCH: ${{ steps.arch.outputs.arch }}
+          FLAKE: ${{ matrix.flake }}
+        run: |
+          mkdir -p nix-cart
+          nix run "git+https://tangled.org/heywoodlh.io/nix-cart?rev=c389ab67e429926bdd1cad1c85a941237de48c66" -- \
+            export "path:${GITHUB_WORKSPACE}#${FLAKE}" "${GITHUB_WORKSPACE}/nix-cart/${FLAKE}-${ARCH}.tar.gz"
+
       - name: Upload macOS bundles
         uses: actions/upload-artifact@v4
         with:
           name: macos-${{ steps.arch.outputs.arch }}-${{ matrix.flake }}
-          path: ./macos/*.tar.gz
+          path: |
+            ./macos/*.tar.gz
+            ./nix-cart/*.tar.gz
           if-no-files-found: error
 
   push-releases:
@@ -187,4 +208,5 @@ jobs:
 
           publish appimages artifacts/*/appimage/*.appimage
           publish packages artifacts/*/deb/*.deb
-          publish macos artifacts/*/*.tar.gz
+          publish macos artifacts/*/macos/*.tar.gz
+          publish nix-cart artifacts/*/nix-cart/*.tar.gz

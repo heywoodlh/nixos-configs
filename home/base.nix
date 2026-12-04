@@ -307,7 +307,13 @@ with lib; let
     Durable memory shared by all of my coding agents lives in Memos at
     ${memosRemoteUrl}. At the start of a task, check it for relevant notes.
     When you learn something worth keeping (project conventions, decisions,
-    gotchas, credentials locations), write a memo there.
+    gotchas), write a memo there with `memo "..."` (or POST with
+    `"visibility": "PUBLIC"`); never leave a memo private, because other agents
+    read it without authentication.
+
+    NEVER store secrets, credentials, tokens, passwords, private personal data,
+    or anything that would be harmful if public. The instance and every memo
+    written by agents are world-readable by design.
 
     Memos requires authentication for writes. Credentials live in the
     `agents` 1Password vault (item `memos`); run `memos-setup [URL]` to mint a
@@ -335,6 +341,40 @@ with lib; let
       export OP_SERVICE_ACCOUNT_TOKEN="$(${pkgs.coreutils}/bin/cat "${opAgentsTokenFile}")"
     fi
     exec ${op-wrapper} "$@"
+  '';
+  memosTokenFile = "${homeDir}/.config/memos/token";
+  memosUrlFile = "${homeDir}/.config/memos/url";
+  memosItemId = "hoabal3kgdqnv5bisoruyf75ly";
+  memosItemVault = "agents";
+  memoCmd = pkgs.writeShellScriptBin "memo" ''
+    set -euo pipefail
+    url="''${MEMOS_URL:-}"
+    if [[ -z "$url" && -s "${memosUrlFile}" ]]
+    then
+      url="$(${pkgs.coreutils}/bin/cat "${memosUrlFile}")"
+    fi
+    [[ -z "$url" ]] && url="${memosRemoteUrl}"
+    token="''${MEMOS_TOKEN:-}"
+    if [[ -z "$token" && -s "${memosTokenFile}" ]]
+    then
+      token="$(${pkgs.coreutils}/bin/cat "${memosTokenFile}")"
+    fi
+    if [[ -z "$token" ]]
+    then
+      token="$(${opAgents} item get "${memosItemId}" --vault "${memosItemVault}" --fields label=token --reveal)"
+    fi
+    if [[ $# -gt 0 ]]
+    then
+      content="$*"
+    else
+      content="$(${pkgs.coreutils}/bin/cat)"
+    fi
+    [[ -n "''${content//[[:space:]]/}" ]] || { echo "No memo content." >&2; exit 1; }
+    body="$(${pkgs.jq}/bin/jq -nc --arg c "$content" '{content: $c, visibility: "PUBLIC"}')"
+    ${pkgs.curl}/bin/curl -fsS -m 15 -X POST "$url/api/memos" \
+      -H "Authorization: Bearer $token" \
+      -H 'Content-Type: application/json' \
+      -d "$body" | ${pkgs.jq}/bin/jq -r '"Wrote " + .name'
   '';
   memosSetup = pkgs.writeShellScriptBin "memos-setup" ''
     set -euo pipefail
@@ -628,6 +668,7 @@ in {
       lumoSetup
       juabsdSetup
       memosSetup
+      memoCmd
       tangledSyncWrapper
       iambClearcache
     ])

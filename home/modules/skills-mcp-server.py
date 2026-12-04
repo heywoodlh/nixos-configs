@@ -18,11 +18,12 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--skills-dir", type=Path, required=True)
 parser.add_argument("--allowlist-file", type=Path, required=True)
 parser.add_argument("--drafts-dir", type=Path, required=True)
-parser.add_argument("--port", type=int, required=True)
+parser.add_argument("--http", action="store_true")
+parser.add_argument("--port", type=int, default=8765)
 args = parser.parse_args()
 
 token = os.environ.get("SKILLS_MCP_TOKEN", "")
-if not token:
+if args.http and not token:
     sys.exit("SKILLS_MCP_TOKEN is not set")
 
 
@@ -168,4 +169,7 @@ class BearerAuth:
         await self.app(scope, receive, send)
 
 
-uvicorn.run(BearerAuth(mcp.streamable_http_app(), token), host="127.0.0.1", port=args.port, log_level="info")
+if args.http:
+    uvicorn.run(BearerAuth(mcp.streamable_http_app(), token), host="127.0.0.1", port=args.port, log_level="info")
+else:
+    mcp.run()

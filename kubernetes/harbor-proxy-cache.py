@@ -11,7 +11,7 @@ AUTH = "Basic " + base64.b64encode(("admin:" + os.environ["HARBOR_ADMIN_PASSWORD
 UPSTREAMS = [
     {"name": "dockerhub", "type": "docker-hub", "url": "https://hub.docker.com", "credentials": ("DOCKERHUB_USERNAME", "DOCKERHUB_TOKEN")},
     {"name": "ghcr", "type": "github-ghcr", "url": "https://ghcr.io"},
-    {"name": "quay", "type": "quay", "url": "https://quay.io"},
+    {"name": "quay", "type": "docker-registry", "url": "https://quay.io"},
 ]
 
 

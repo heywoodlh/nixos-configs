@@ -7,7 +7,7 @@
 with lib;
 with lib.types; let
   cfg = config.heywoodlh.home.skills-mcp;
-  memos = config.heywoodlh.home.llm.memos;
+  memos = (config.heywoodlh.home.llm or {}).memos or {};
   homeDir = config.home.homeDirectory;
   tokenFile = "${homeDir}/.config/memos/token";
   localTokenFile = "${homeDir}/.config/memos/local-token";

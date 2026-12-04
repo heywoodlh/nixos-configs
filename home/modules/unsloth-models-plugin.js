@@ -49,7 +49,6 @@ export default Plugin.define({
   id: "unsloth.models",
   async setup(ctx) {
     const key = apiKey()
-    if (!key) console.error(`[unsloth-models] no API key at ${API_KEY_FILE}; run unsloth-key`)
     const source = { models: [], baseURL: URL }
 
     const load = async () => {
@@ -77,7 +76,7 @@ export default Plugin.define({
           name: "Unsloth Studio",
           activation: "enabled",
           package: "@opencode/ai/providers/openai-compatible",
-          settings: { baseURL: source.baseURL, apiKey: key },
+          settings: { baseURL: source.baseURL, apiKey: key || "local" },
         },
         models: source.models,
       })

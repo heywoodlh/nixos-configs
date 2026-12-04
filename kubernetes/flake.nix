@@ -195,7 +195,7 @@
               name: crowdsec-bouncer-key
               namespace: security
             spec:
-              itemPath: "vaults/Kubernetes/items/f2lulift3dcnyqxcqqrsq65fku"
+              itemPath: "vaults/kubernetes/items/f2lulift3dcnyqxcqqrsq65fku"
             ---
           '';
           bouncer = kubelib.buildHelmChart {
@@ -1206,7 +1206,7 @@
         };
         # Update nixhelm input for updates
         # Setup secret with this command:
-        # nix run .#1password-item -- --name operator-oauth --namespace tailscale --itemPath "vaults/Kubernetes/items/bwmt642lsbd5drsjcrxxnljkku" | kubectl apply -f -
+        # nix run .#1password-item -- --name operator-oauth --namespace tailscale --itemPath "vaults/kubernetes/items/bwmt642lsbd5drsjcrxxnljkku" | kubectl apply -f -
         "tailscale-operator" = kubelib.buildHelmChart {
           name = "tailscale-operator";
           chart = (nixhelm.charts {inherit pkgs;})."tailscale".tailscale-operator;

@@ -11,9 +11,10 @@ with lib.types; let
   homeDir = config.home.homeDirectory;
   tokenFile = "${homeDir}/.config/memos/token";
   localTokenFile = "${homeDir}/.config/memos/local-token";
+  memosEnable = memos.enable or false;
   localUrl =
-    if memos.enable
-    then "http://${memos.address}:${toString memos.port}"
+    if memosEnable
+    then "http://${memos.address or "127.0.0.1"}:${toString (memos.port or 5230)}"
     else "";
   python = pkgs.python3.withPackages (ps: [
     ps.mcp

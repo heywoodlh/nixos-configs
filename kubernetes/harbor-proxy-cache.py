@@ -75,8 +75,14 @@ def ensure(upstream):
 
     status, projects = call("GET", "/projects?name=" + name + "&page_size=100")
     require(status, "listing projects", projects)
-    if any(p.get("name") == name for p in projects or []):
-        print("proxy cache project %s -> %s already exists" % (name, upstream["url"]))
+    project = next((p for p in projects or [] if p.get("name") == name), None)
+    if project:
+        if project.get("registry_id") != registry_id:
+            update = {"project_name": name, "registry_id": registry_id, "metadata": {"public": "true"}, "storage_limit": -1}
+            require(call("PUT", "/projects/" + name, update)[0], "updating project " + name)
+            print("updated proxy cache project %s -> %s" % (name, upstream["url"]))
+        else:
+            print("proxy cache project %s -> %s already exists" % (name, upstream["url"]))
     else:
         project = {"project_name": name, "registry_id": registry_id, "metadata": {"public": "true"}, "storage_limit": -1}
         status, body = call("POST", "/projects", project)

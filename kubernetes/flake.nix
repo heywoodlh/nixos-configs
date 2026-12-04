@@ -1305,14 +1305,14 @@
         yattee-web = mkKubeDrv "yattee-web" {
           src = ./templates/yattee-web.yaml;
           namespace = "media";
-          image = "ghcr.io/heywoodlh/yattee-web:0.1.1";
+          image = "ghcr.io/heywoodlh/yattee-web:0.2.0";
           hostfolder = "/media/data-ssd/yattee-web";
           nodename = "homelab";
         };
         yattee = mkKubeDrv "yattee" {
           src = ./templates/yattee.yaml;
           namespace = "default";
-          image = "docker.io/yattee/yattee-server:1.0.9";
+          image = "docker.io/yattee/yattee-server:1.0.11";
           hostfolder = "/media/data-ssd/yattee";
           nodename = "homelab";
         };

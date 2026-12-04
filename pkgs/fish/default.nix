@@ -241,6 +241,13 @@
 
     set -sg escape-time 0
 
+    set -g pane-border-lines heavy
+    set -g pane-border-style "fg=colour237"
+    set -g pane-active-border-style "fg=colour110"
+    set -g pane-border-indicators off
+    set -g pane-border-status top
+    set -g pane-border-format "#{?pane_active,#[align=centre bg=colour110 fg=colour234 bold] #{pane_index} #{pane_current_command} ,#[align=centre fg=colour242] #{pane_index} #{pane_current_command} }"
+
     bind h select-pane -L
     bind j select-pane -D
     bind k select-pane -U

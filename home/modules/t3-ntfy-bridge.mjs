@@ -278,6 +278,10 @@ function clickUrl(environmentId, threadId) {
   return `${config.baseUrl}/${environmentId}/${threadId}`;
 }
 
+function sequenceId(threadId) {
+  return threadId.replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 64);
+}
+
 async function publish(event, environmentId) {
   const headers = {
     title: event.title,
@@ -286,6 +290,9 @@ async function publish(event, environmentId) {
   };
   if (environmentId !== null && event.threadId !== "") {
     headers.click = clickUrl(environmentId, event.threadId);
+  }
+  if (event.threadId !== "") {
+    headers["X-Sequence-ID"] = sequenceId(event.threadId);
   }
   if (config.ntfyToken !== "") headers.authorization = `Bearer ${config.ntfyToken}`;
   const response = await fetch(config.ntfyUrl, {
@@ -322,7 +329,7 @@ function fixture(overrides = {}) {
   };
 }
 
-function selfTest() {
+async function selfTest() {
   const running = fixture();
   let state = new Map();
   let result = evaluate(state, {threads: [running]});
@@ -392,12 +399,29 @@ function selfTest() {
   config.clickTarget = "web";
   assert(clickUrl("env-1", "thread-1").endsWith("/env-1/thread-1"), "web click must use the web UI");
 
+  assert(sequenceId("a b/c.d") === "a-b-c-d", "sequence ids must be sanitized");
+  assert(sequenceId("x".repeat(80)).length === 64, "sequence ids must be capped at 64 characters");
+
+  config.ntfyUrl = "http://ntfy.test/t3";
+  const sent = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    sent.push({url, options});
+    return {ok: true, status: 200, text: async () => ""};
+  };
+  const event = {title: "Thread completed", threadTitle: "Fix the thing", priority: 3, tag: "white_check_mark", threadId: "thread-1"};
+  await publish(event, "env-1");
+  await publish(event, "env-1");
+  globalThis.fetch = realFetch;
+  assert(sent[0].options.headers["X-Sequence-ID"] === "thread-1", "publish must set the thread sequence id");
+  assert(sent[1].options.headers["X-Sequence-ID"] === sent[0].options.headers["X-Sequence-ID"], "updates must reuse the same sequence id");
+
   process.stdout.write("self-test passed\n");
 }
 
 async function main() {
   if (process.argv.includes("--self-test")) {
-    selfTest();
+    await selfTest();
     return;
   }
   if (config.baseUrl === "") throw new Error("T3_NOTIFY_BASE_URL is required");

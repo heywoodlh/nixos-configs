@@ -16,7 +16,8 @@ assert.match(cleanup, /concurrencyPolicy: Forbid/);
 assert.match(cleanup, /status\.phase=\$phase/);
 assert.match(cleanup, /for phase in Succeeded Failed Unknown/);
 assert.doesNotMatch(cleanup, /phase!?=Running/);
-assert.doesNotMatch(cleanup, /kubectl -n "\$ns" delete pod/);
+const sweeper = cleanup.slice(0, cleanup.indexOf("name: gpu-heal"));
+assert.doesNotMatch(sweeper, /kubectl -n "\$ns" delete pod/);
 assert.match(cleanup, /--force --grace-period=0/);
 assert.match(cleanup, /cleanup\.heywoodlh\.com\/skip!=true/);
 

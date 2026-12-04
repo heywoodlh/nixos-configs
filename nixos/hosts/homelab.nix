@@ -85,7 +85,12 @@ in {
   boot.zfs.package = pkgs.zfs_unstable;
   boot.zfs.forceImportRoot = false;
   boot.supportedFilesystems = ["zfs"];
-  boot.kernelParams = ["zfs.zfs_arc_max=34359738368"];
+  boot.kernelParams = [
+    "zfs.zfs_arc_max=34359738368"
+    # keep i915 on card0 (see the GPU note below); simpledrm is built into this
+    # kernel (CONFIG_DRM_SIMPLEDRM=y), so module_blacklist cannot disable it
+    "initcall_blacklist=sysfb_init"
+  ];
   services.nix-serve.enable = lib.mkForce false;
   systemd.services.zfs-mount.enable = true;
   networking.hostId = "fd838b2e"; # Set a unique host ID for ZFS
@@ -100,6 +105,12 @@ in {
   fileSystems."/media/data-ssd" = {
     device = "/dev/disk/by-uuid/ad1b8750-51fb-4270-b0c2-739276f30a95";
     fsType = "ext4";
+    options = [
+      "defaults"
+      # the enclosure enumerates its LUNs late; the default 90s gives up early
+      "x-systemd.device-timeout=300"
+      "x-systemd.mount-timeout=300"
+    ];
   };
 
   systemd.tmpfiles.rules = [
@@ -341,6 +352,13 @@ in {
   services.xserver.videoDrivers = [
     "i915"
   ];
+  # simpledrm binds the EFI framebuffer before i915 exists and takes card0, so
+  # i915 lands on card1 and /dev/dri/by-path grows a second, short-lived node
+  # (pci-0000:03:00.0-platform-simple-framebuffer.0-card). The intel-gpu plugin
+  # hands out every match, and kubelet caches the allocation, so a GPU pod that
+  # started in that window never mounts again. sysfb_init creates the
+  # framebuffer device simpledrm binds to; skipping it leaves i915 as card0.
+  boot.initrd.kernelModules = ["i915"];
 
   # Do not start k3s if media drives fail
   systemd.services.k3s = let
@@ -353,6 +371,91 @@ in {
   in {
     after = mediaMounts;
     requires = mediaMounts;
+    # systemd does not retry a .mount that failed, and the default start limit
+    # (5 starts / 10s) makes k3s give up for good while a USB disk is still
+    # enumerating. Keep retrying every 30s until the media mounts are up.
+    unitConfig.StartLimitIntervalSec = 0;
+    serviceConfig.RestartSec = lib.mkForce "30s";
+  };
+
+  # A .mount that failed is never retried by systemd, so nudge the media
+  # mounts back up for the first ten minutes of a boot.
+  systemd.services.media-mount-retry = {
+    wantedBy = ["multi-user.target"];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      retry() {
+        if ! systemctl is-active --quiet "$1"; then
+          pending=1
+          echo "media-mount-retry: starting $1"
+          systemctl reset-failed "$1" 2>/dev/null || true
+          systemctl start "$1" 2>/dev/null || true
+        fi
+      }
+
+      for _ in $(seq 1 20); do
+        pending=0
+        retry 'media-data\x2dssd.mount'
+        retry 'media-home\x2dmedia-disk1.mount'
+        retry 'media-home\x2dmedia-disk2.mount'
+        retry 'media-home\x2dmedia-disk3.mount'
+        [ "$pending" -eq 0 ] && exit 0
+        sleep 30
+      done
+      exit 1
+    '';
+  };
+
+  # The USB enclosure sometimes never exposes its LUNs for an entire boot.
+  # Reboot when a media device is missing, at most six times in a row, so a
+  # dead disk cannot turn the host into an endless reboot loop.
+  systemd.services.media-guard = {
+    serviceConfig = {
+      Type = "oneshot";
+      StateDirectory = "media-guard";
+    };
+    script = let
+      uuids = [
+        "ad1b8750-51fb-4270-b0c2-739276f30a95" # data-ssd
+        "8f645e4b-0544-4ce9-8797-7dfe7f85df5a" # home-media/disk1
+        "7d1d10dd-392d-47ce-b178-bffd2295637e" # home-media/disk2
+        "ac098647-fb71-497f-89ac-8015224e1288" # home-media/disk3
+      ];
+      maxReboots = 6;
+    in ''
+      missing=""
+      for uuid in ${builtins.concatStringsSep " " uuids}; do
+        [ -b "/dev/disk/by-uuid/$uuid" ] || missing="$missing $uuid"
+      done
+
+      if [ -z "$missing" ]; then
+        rm -f /var/lib/media-guard/reboots
+        exit 0
+      fi
+
+      attempt=0
+      if [ -f /var/lib/media-guard/reboots ]; then
+        attempt=$(cat /var/lib/media-guard/reboots)
+      fi
+      if [ "$attempt" -ge ${toString maxReboots} ]; then
+        echo "media-guard: missing:$missing after $attempt reboots, leaving the host up"
+        exit 0
+      fi
+
+      attempt=$((attempt + 1))
+      echo "$attempt" > /var/lib/media-guard/reboots
+      echo "media-guard: missing:$missing, rebooting (attempt $attempt/${toString maxReboots})"
+      systemctl reboot
+    '';
+  };
+
+  systemd.timers.media-guard = {
+    wantedBy = ["timers.target"];
+    timerConfig = {
+      OnBootSec = "10min";
+      OnUnitActiveSec = "10min";
+      AccuracySec = "30s";
+    };
   };
 
   # Use avahi for home-assistant service discovery

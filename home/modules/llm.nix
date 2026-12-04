@@ -15,7 +15,7 @@ with lib.types; let
   memosType = submodule {
     options = {
       enable = mkOption {
-        default = false;
+        default = true;
         description = ''
           Run a localhost-only Memos instance for agent memory.
         '';

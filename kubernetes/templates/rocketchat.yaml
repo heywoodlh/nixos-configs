@@ -5,7 +5,7 @@ metadata:
   name: "rocketchat"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/tlmzlhvrlrmzxbx6f3ei77sahu"
+  itemPath: "vaults/kubernetes/items/tlmzlhvrlrmzxbx6f3ei77sahu"
 ---
 apiVersion: v1
 kind: ServiceAccount

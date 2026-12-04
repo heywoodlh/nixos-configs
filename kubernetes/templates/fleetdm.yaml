@@ -5,7 +5,7 @@ metadata:
   name: "fleetdm"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/3dsvyd5opjjrdyobc3e3cgwl2i"
+  itemPath: "vaults/kubernetes/items/3dsvyd5opjjrdyobc3e3cgwl2i"
 ---
 apiVersion: v1
 kind: Service

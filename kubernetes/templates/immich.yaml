@@ -5,7 +5,7 @@ metadata:
   name: "immich"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/udspwt422lpk5bri23jzqgqfhm"
+  itemPath: "vaults/kubernetes/items/udspwt422lpk5bri23jzqgqfhm"
 ---
 apiVersion: apps/v1
 kind: Deployment

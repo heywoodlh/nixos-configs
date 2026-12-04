@@ -5,7 +5,7 @@ metadata:
   name: "redm"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/yybucjio2rjhyn6ve2bkmni3i4"
+  itemPath: "vaults/kubernetes/items/yybucjio2rjhyn6ve2bkmni3i4"
 ---
 apiVersion: apps/v1
 kind: Deployment

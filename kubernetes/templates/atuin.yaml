@@ -5,7 +5,7 @@ metadata:
   name: "atuin-secrets"
   namespace: @namespace@
 spec:
-  itemPath: "vaults/Kubernetes/items/i4tx742api4557bhfmf7wmiws4"
+  itemPath: "vaults/kubernetes/items/i4tx742api4557bhfmf7wmiws4"
 ---
 apiVersion: apps/v1
 kind: Deployment

@@ -6,7 +6,7 @@ metadata:
   name: "plex-cloudflare-token"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/73gahgdaks7s3hl4dsjoxjzflq"
+  itemPath: "vaults/kubernetes/items/73gahgdaks7s3hl4dsjoxjzflq"
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -1107,7 +1107,7 @@ metadata:
   name: plex-cloudflare-token
   namespace: istio-system
 spec:
-  itemPath: "vaults/Kubernetes/items/73gahgdaks7s3hl4dsjoxjzflq"
+  itemPath: "vaults/kubernetes/items/73gahgdaks7s3hl4dsjoxjzflq"
 ---
 apiVersion: cert-manager.io/v1
 kind: Issuer

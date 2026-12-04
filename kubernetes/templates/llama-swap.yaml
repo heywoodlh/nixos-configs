@@ -173,7 +173,7 @@ metadata:
   name: litellm-db
   namespace: @namespace@
 spec:
-  itemPath: "vaults/Kubernetes/items/zvj57fg53iipc4vxgobcer5j4q"
+  itemPath: "vaults/kubernetes/items/zvj57fg53iipc4vxgobcer5j4q"
 ---
 apiVersion: v1
 kind: Service

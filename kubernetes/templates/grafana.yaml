@@ -8,7 +8,7 @@ metadata:
   name: grafana-admin
   namespace: monitoring
 spec:
-  itemPath: vaults/Kubernetes/items/67u6atuq2sypmkjlzbxmcetuxy
+  itemPath: vaults/kubernetes/items/67u6atuq2sypmkjlzbxmcetuxy
 ---
 apiVersion: v1
 kind: ServiceAccount

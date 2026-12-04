@@ -5,7 +5,7 @@ metadata:
   name: "hashtopolis"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/n5xv4oqmltdxosxcqyy3gigh6i"
+  itemPath: "vaults/kubernetes/items/n5xv4oqmltdxosxcqyy3gigh6i"
 ---
 apiVersion: apps/v1
 kind: Deployment

@@ -8,7 +8,7 @@ metadata:
   name: beeper-key
   namespace: @namespace@
 spec:
-  itemPath: vaults/Kubernetes/items/ujxgo6q3j7k44nr4vgxgkh3zoi
+  itemPath: vaults/kubernetes/items/ujxgo6q3j7k44nr4vgxgkh3zoi
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
@@ -19,7 +19,7 @@ metadata:
   name: beeper-bluebubbles
   namespace: @namespace@
 spec:
-  itemPath: vaults/Kubernetes/items/ho6p75vydj7jxykh2i2kd45cta
+  itemPath: vaults/kubernetes/items/ho6p75vydj7jxykh2i2kd45cta
 ---
 apiVersion: v1
 kind: ConfigMap

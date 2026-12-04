@@ -5,7 +5,7 @@ metadata:
   name: "tailscale-auth-key"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/5ujv4rys5u6obn3t6vaokwh2vm"
+  itemPath: "vaults/kubernetes/items/5ujv4rys5u6obn3t6vaokwh2vm"
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole

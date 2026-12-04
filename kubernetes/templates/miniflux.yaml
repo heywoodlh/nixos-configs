@@ -5,7 +5,7 @@ metadata:
   name: "miniflux-db"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/mmvpitotypsaor7jvxc5e2xhim"
+  itemPath: "vaults/kubernetes/items/mmvpitotypsaor7jvxc5e2xhim"
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -81,7 +81,7 @@ metadata:
   name: "miniflux"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/3jdvjlmc67dfngycergck6ikxq"
+  itemPath: "vaults/kubernetes/items/3jdvjlmc67dfngycergck6ikxq"
 ---
 apiVersion: apps/v1
 kind: Deployment

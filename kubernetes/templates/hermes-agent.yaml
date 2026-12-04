@@ -224,6 +224,18 @@ spec:
                 secretKeyRef:
                   name: hermes-agent
                   key: password
+            - name: MEMOS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: memos
+                  key: url
+                  optional: true
+            - name: MEMOS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: memos
+                  key: token
+                  optional: true
           ports:
             - name: hermes-ui
               containerPort: 8080

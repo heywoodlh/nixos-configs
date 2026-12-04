@@ -1,0 +1,94 @@
+---
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  name: "memos"
+  namespace: "@namespace@"
+spec:
+  itemPath: "vaults/Kubernetes/items/memos"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: memos
+  namespace: @namespace@
+  labels:
+    app.kubernetes.io/name: memos
+    app.kubernetes.io/instance: memos
+  annotations:
+    tailscale.com/expose: "true"
+    tailscale.com/hostname: "memos"
+    tailscale.com/tags: "tag:http"
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: memos
+    app.kubernetes.io/instance: memos
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: memos
+  namespace: @namespace@
+  labels:
+    app.kubernetes.io/name: memos
+    app.kubernetes.io/instance: memos
+spec:
+  replicas: @replicas@
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: memos
+      app.kubernetes.io/instance: memos
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: memos
+        app.kubernetes.io/instance: memos
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: @nodename@
+      terminationGracePeriodSeconds: 120
+      containers:
+        - name: memos
+          image: "@image@"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5230
+              protocol: TCP
+          env:
+            - name: MEMOS_ADDR
+              value: "0.0.0.0"
+            - name: MEMOS_PORT
+              value: "5230"
+            - name: MEMOS_DATA
+              value: /var/opt/memos
+            - name: MEMOS_DRIVER
+              value: sqlite
+            - name: MEMOS_INSTANCE_URL
+              value: "http://memos.barn-banana.ts.net"
+          volumeMounts:
+            - name: data
+              mountPath: /var/opt/memos
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 30
+      volumes:
+        - name: data
+          hostPath:
+            path: @hostfolder@
+            type: Directory

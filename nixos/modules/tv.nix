@@ -95,7 +95,7 @@ in {
         heywoodlh.home.onepassword.enable = true;
         heywoodlh.home.llm = {
           enable = true;
-          lmstudio.enable = false;
+          unsloth.enable = false;
         };
         home.packages = let
           plex-htpc = pkgs.writeShellScriptBin "plex-htpc" ''

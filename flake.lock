@@ -1644,26 +1644,6 @@
         "type": "github"
       }
     },
-    "paseo": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795630179,
-        "narHash": "sha256-/W8MFQVBPzMdgHIiBlRvYRnPXwSNLKfIHwGEu3tmvcI=",
-        "owner": "getpaseo",
-        "repo": "paseo",
-        "rev": "e114e13de2bcefcc88d0fea816f03aac71c8834a",
-        "type": "github"
-      },
-      "original": {
-        "owner": "getpaseo",
-        "repo": "paseo",
-        "type": "github"
-      }
-    },
     "plasma-manager": {
       "inputs": {
         "home-manager": [
@@ -1798,7 +1778,6 @@
         "noctalia": "noctalia",
         "nur": "nur",
         "nvidia-patch": "nvidia-patch",
-        "paseo": "paseo",
         "plasma-manager": "plasma-manager",
         "rust-overlay": "rust-overlay",
         "search-tui": "search-tui",

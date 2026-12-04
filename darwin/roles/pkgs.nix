@@ -78,6 +78,7 @@ in {
       "helium-browser"
       "hiddenbar"
       "iterm2"
+      "unsloth"
       "knockknock"
       "librewolf"
       "lulu"

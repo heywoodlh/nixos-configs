@@ -39,6 +39,7 @@ applications=(
   "limit-ranges"
   "lmstudio"
   "media"
+  "memos"
   "metasploit"
   "meshtastic"
   "miniflux"

@@ -819,6 +819,14 @@
           nodename = "homelab";
           hostfolder = "/media/data-ssd/minecraft-java";
         };
+        memos = mkKubeDrv "memos" {
+          src = ./templates/memos.yaml;
+          namespace = "memos";
+          image = "docker.io/neosmemo/memos:26.11.3@sha256:544d36b5f2a0747addb16e320bd601fddf626e29d71ddcbd371c3443c2636274";
+          nodename = "homelab";
+          hostfolder = "/media/data-ssd/memos";
+          replicas = 1;
+        };
         miniflux = mkKubeDrv "miniflux" {
           src = ./templates/miniflux.yaml;
           namespace = "default";

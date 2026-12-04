@@ -8,102 +8,65 @@ with lib;
 with lib.types; let
   cfg = config.heywoodlh.home.llm;
   stdenv = pkgs.stdenv;
-  homeDir = config.home.homeDirectory;
-  vllmLogDir = "${homeDir}/.local/share/vllm/logs";
-  vllmModelsDir = "${homeDir}/.local/share/vllm/models";
-  vllm-metal-src = pkgs.fetchFromGitHub {
-    owner = "vllm-project";
-    repo = "vllm-metal";
-    rev = "0348cd334482dc6b03028b14abd08c92ef32ba8f";
-    hash = "sha256-ro1ne9kLGdQtGcp06CG9yJE3dV2Y1bSRzLfoasSRQtU=";
+  homeDir =
+    if config ? home
+    then config.home.homeDirectory
+    else "~";
+  memosType = submodule {
+    options = {
+      enable = mkOption {
+        default = false;
+        description = ''
+          Run a localhost-only Memos instance for agent memory.
+        '';
+        type = bool;
+      };
+      address = mkOption {
+        default = "127.0.0.1";
+        description = ''
+          Address for the local Memos instance to bind to.
+        '';
+        type = str;
+      };
+      port = mkOption {
+        default = 5230;
+        description = ''
+          Port for the local Memos instance.
+        '';
+        type = port;
+      };
+      dataDir = mkOption {
+        default = "${homeDir}/.local/share/memos";
+        description = ''
+          Data directory for the local Memos instance.
+        '';
+        type = str;
+      };
+      package = mkOption {
+        default = pkgs.memos;
+        defaultText = literalExpression "pkgs.memos";
+        description = ''
+          Memos package to run.
+        '';
+        type = package;
+      };
+    };
   };
-  vllmPkg = pkgs.writeShellScriptBin "vllm" (
-    if pkgs.stdenv.hostPlatform.isDarwin
-    then ''
-      VENV="$HOME/.venv-vllm-metal"
-      if [ ! -f "$VENV/bin/vllm" ]; then
-        INSTALL_TMP=$(mktemp)
-        cp ${vllm-metal-src}/install.sh "$INSTALL_TMP"
-        bash "$INSTALL_TMP"
-        rm -f "$INSTALL_TMP"
-      fi
-      exec "$VENV/bin/vllm" "$@"
-    ''
-    else ''
-      ${pkgs.pipx}/bin/pipx run vllm $@
-    ''
-  );
-  runVllm = pkgs.writeShellScript "vllm.sh" ''
-    ${vllmPkg}/bin/vllm serve "${cfg.opencode.vllm.model.name}" --download-dir "${vllmModelsDir}" --port ${toString cfg.opencode.vllm.port} ${cfg.opencode.vllm.extraArgs}
-  '';
-  apfel-serve = pkgs.writeShellScript "apfel-serve" ''
-    /usr/bin/defaults write com.apple.CloudSubscriptionFeatures.optIn "545129924" -bool "true"
-    exec ${pkgs.apfel-llm}/bin/apfel --serve
-  '';
-  lmstudioType = submodule {
+  unslothType = submodule {
     options = {
       enable = mkOption {
         default = true;
         description = ''
-          Install LM Studio.
+          Install Unsloth Desktop (Linux only; installed with Homebrew on macOS).
         '';
         type = bool;
       };
-      name = mkOption {
-        default = "lmstudio-local";
-        description = ''
-          Provider name in OpenCode (if enabled).
-        '';
-        type = str;
-      };
-      paseo = mkOption {
-        default = false;
-        description = ''
-          Make the LM Studio model Paseo's default model for the OpenCode provider.
-        '';
-        type = bool;
-      };
-      model = let
-        modelType = submodule {
-          options = {
-            name = mkOption {
-              default = "google/gemma-4-e4b";
-              description = ''
-                Model identifier on LM Studio Hub.
-              '';
-              type = str;
-            };
-            alias = mkOption {
-              default = "gemma-4";
-              description = ''
-                Human-readable name for model in OpenCode.
-              '';
-              type = str;
-            };
-            max_tokens = mkOption {
-              default = 8192;
-              description = ''
-                Maximum number of output tokens for the model in OpenCode.
-              '';
-              type = int;
-            };
-            context_length = mkOption {
-              default = 32768;
-              description = ''
-                Context length for the model in OpenCode.
-              '';
-              type = int;
-            };
-          };
-        };
-      in
-        mkOption {
-          default = {};
-          description = "Local model configuration for LM Studio.";
-          type = modelType;
-        };
     };
   };
+  apfel-serve = pkgs.writeShellScript "apfel-serve" ''
+    /usr/bin/defaults write com.apple.CloudSubscriptionFeatures.optIn "545129924" -bool "true"
+    exec ${pkgs.apfel-llm}/bin/apfel --serve
+  '';
   codexType = submodule {
     options = {
       enable = mkOption {
@@ -122,38 +85,6 @@ with lib.types; let
       };
     };
   };
-  piType = submodule {
-    options = {
-      enable = mkOption {
-        default = true;
-        description = ''
-          Configure Pi coding agent.
-        '';
-        type = bool;
-      };
-      package = mkOption {
-        default = pkgs.pi-coding-agent;
-        description = ''
-          Package for pi-coding-agent.
-        '';
-        type = package;
-      };
-      extensions = mkOption {
-        default = [];
-        description = ''
-          Extensions to install for Pi coding agent.
-        '';
-        type = listOf str;
-      };
-      extraConf = mkOption {
-        default = {};
-        description = ''
-          Extra configuration to be added to `.pi/agents/settings.json`.
-        '';
-        type = attrs;
-      };
-    };
-  };
   opencodeType = submodule {
     options = {
       enable = mkOption {
@@ -163,86 +94,6 @@ with lib.types; let
         '';
         type = bool;
       };
-      vllm = let
-        vllmType = submodule {
-          options = {
-            enable = mkOption {
-              default = false;
-              description = ''
-                Enable local vllm for OpenCode (named `vllm-local` by default).
-              '';
-              type = bool;
-            };
-            name = mkOption {
-              default = "vllm-local";
-              description = ''
-                Provider name in OpenCode.
-              '';
-              type = str;
-            };
-            port = mkOption {
-              default = 11435;
-              description = ''
-                Port to run vllm on.
-              '';
-              type = int;
-            };
-            extraArgs = lib.mkOption {
-              type = str;
-              default = "--max-model-len 8192 --max-num-batched-tokens 8192 --gpu-memory-utilization 0.50 --tool-call-parser openai --enable-auto-tool-choice";
-              description = ''
-                CLI flags after `vllm serve MODEL --host … --port …`.
-              '';
-            };
-            model = let
-              modelType = submodule {
-                options = {
-                  name = mkOption {
-                    default = "Qwen/Qwen2.5-Coder-3B-Instruct";
-                    description = ''
-                      Name of Model on HuggingFace for vllm.
-                      Found at "Use this model" > "vLLM".
-                    '';
-                    type = str;
-                  };
-                  alias = mkOption {
-                    default = "qwen-coder";
-                    description = ''
-                      Human-readable name for model in OpenCode.
-                    '';
-                    type = str;
-                  };
-                  outputTokens = mkOption {
-                    default = 2048;
-                    description = ''
-                      Value for `limit.output` of model in OpenCode configuration.
-                      Should not exceed the vllm --max-model-len value.
-                    '';
-                    type = int;
-                  };
-                  contextTokens = mkOption {
-                    default = 6144;
-                    description = ''
-                      Value for `limit.context` of model in OpenCode configuration.
-                    '';
-                    type = int;
-                  };
-                };
-              };
-            in
-              mkOption {
-                default = {};
-                description = "Local model to pull in vllm.";
-                type = modelType;
-              };
-          };
-        };
-      in
-        mkOption {
-          default = {};
-          description = "Enable local vllm + OpenCode.";
-          type = vllmType;
-        };
       extraConf = mkOption {
         default = {};
         description = ''
@@ -262,10 +113,10 @@ in {
         '';
         type = bool;
       };
-      lmstudio = mkOption {
+      unsloth = mkOption {
         default = {};
-        description = "LM Studio configuration.";
-        type = lmstudioType;
+        description = "Unsloth Desktop configuration.";
+        type = unslothType;
       };
       apfel = mkOption {
         default = false;
@@ -282,10 +133,10 @@ in {
         description = "Enable Codex configuration.";
         type = codexType;
       };
-      pi = mkOption {
+      memos = mkOption {
         default = {};
-        description = "Enable pi-coding-agent configuration.";
-        type = piType;
+        description = "Local Memos instance for agent memory.";
+        type = memosType;
       };
     };
   };
@@ -305,14 +156,11 @@ in {
       ++ lib.optionals (stdenv.hostPlatform.isLinux) [
         bubblewrap
       ]
-      ++ lib.optionals (cfg.lmstudio.enable) [
-        lmstudio
+      ++ lib.optionals (cfg.unsloth.enable && stdenv.hostPlatform.isLinux) [
+        unsloth-desktop
       ]
       ++ lib.optionals (cfg.apfel) [
         apfel-llm
-      ]
-      ++ lib.optionals (cfg.pi.enable) [
-        cfg.pi.package
       ];
 
     heywoodlh.home.helix.ai = true;
@@ -358,19 +206,6 @@ in {
         // cfg.codex.extraConf;
     };
 
-    launchd.agents.vllm = {
-      enable = cfg.opencode.vllm.enable;
-      config = {
-        ProgramArguments = [
-          "${runVllm}"
-        ];
-        RunAtLoad = true;
-        KeepAlive = true;
-        StandardOutPath = "${vllmLogDir}/stdout.log";
-        StandardErrorPath = "${vllmLogDir}/stderr.log";
-      };
-    };
-
     launchd.agents.apfel = {
       enable = cfg.apfel;
       config = {
@@ -382,162 +217,49 @@ in {
       };
     };
 
-    systemd.user.services.vllm = mkIf cfg.opencode.vllm.enable {
-      Unit = {
-        Description = "vllm server";
-        After = ["network.target"];
-      };
+    home.activation.memos-local-data = mkIf cfg.memos.enable ''
+      ${pkgs.coreutils}/bin/mkdir -p "${cfg.memos.dataDir}"
+    '';
 
-      Service = {
-        Type = "idle";
-        KillSignal = "SIGINT";
-        ExecStart = "${runVllm}";
-        Restart = "always";
-        RestartSec = 300;
+    launchd.agents.memos = mkIf (cfg.memos.enable && stdenv.hostPlatform.isDarwin) {
+      enable = true;
+      config = {
+        ProgramArguments = [
+          "${cfg.memos.package}/bin/memos"
+          "--addr"
+          cfg.memos.address
+          "--port"
+          (toString cfg.memos.port)
+        ];
+        EnvironmentVariables = {
+          MEMOS_DATA = cfg.memos.dataDir;
+          MEMOS_DRIVER = "sqlite";
+        };
+        RunAtLoad = true;
+        KeepAlive = true;
       };
     };
 
-    home.activation.pull-llmstudio-model = let
-      lmsBin =
-        if pkgs.stdenv.hostPlatform.isDarwin
-        then "/Applications/LM Studio.app/Contents/Resources/app/.webpack/lms"
-        else "${pkgs.lmstudio}/bin/lms";
-    in
-      mkIf cfg.lmstudio.enable ''
-        if [[ -e "${lmsBin}" ]] && "${lmsBin}" ls &>/dev/null
-        then
-          "${lmsBin}" get --yes "${cfg.lmstudio.model.name}" || true
-          "${lmsBin}" load --yes "${cfg.lmstudio.model.name}" --identifier "${cfg.lmstudio.model.name}" || true
-        fi
-      '';
+    systemd.user.services.memos = mkIf (cfg.memos.enable && stdenv.hostPlatform.isLinux) {
+      Unit = {
+        Description = "Local Memos instance";
+        After = ["network.target"];
+      };
+      Install.WantedBy = ["default.target"];
+      Service = {
+        ExecStart = "${cfg.memos.package}/bin/memos --addr ${cfg.memos.address} --port ${toString cfg.memos.port}";
+        Environment = [
+          "MEMOS_DATA=${cfg.memos.dataDir}"
+          "MEMOS_DRIVER=sqlite"
+        ];
+        Restart = "on-failure";
+        RestartSec = 5;
+      };
+    };
 
     programs.opencode = optionalAttrs (cfg.opencode.enable) {
       enable = cfg.opencode.enable;
-      settings =
-        cfg.opencode.extraConf
-        // optionalAttrs (cfg.opencode.vllm.enable || cfg.lmstudio.enable) {
-          provider =
-            (cfg.opencode.extraConf.provider or {})
-            // optionalAttrs (cfg.opencode.vllm.enable) {
-              vllm = {
-                npm = "@ai-sdk/openai-compatible";
-                name = "${cfg.opencode.vllm.name}";
-                options.baseURL = "http://localhost:${toString cfg.opencode.vllm.port}/v1";
-                models = {
-                  "${cfg.opencode.vllm.model.name}" = {
-                    name = "${cfg.opencode.vllm.model.alias}";
-                    tool_call = true;
-                    options.think = false;
-                    limit = {
-                      context = cfg.opencode.vllm.model.contextTokens;
-                      output = cfg.opencode.vllm.model.outputTokens;
-                    };
-                  };
-                };
-              };
-            }
-            // optionalAttrs (cfg.lmstudio.enable) {
-              lmstudio = {
-                npm = "@ai-sdk/openai-compatible";
-                name = "${cfg.lmstudio.name}";
-                options.baseURL = "http://127.0.0.1:1234/v1";
-                models = {
-                  "${cfg.lmstudio.model.alias}" = {
-                    max_tokens = cfg.lmstudio.model.max_tokens;
-                    context_length = cfg.lmstudio.model.context_length;
-                    options.think = false;
-                  };
-                };
-              };
-            };
-        };
-    };
-
-    heywoodlh.home.paseo.extraConf = mkIf (cfg.lmstudio.enable && cfg.lmstudio.paseo) {
-      agents.providers.opencode.additionalModels = [
-        {
-          id = "lmstudio/${cfg.lmstudio.model.alias}";
-          label = cfg.lmstudio.model.alias;
-          isDefault = true;
-        }
-      ];
-    };
-
-    home.file.".pi/agent/settings.json".text = builtins.toJSON {
-      defaultProvider =
-        if cfg.lmstudio.enable
-        then "lmstudio"
-        else "openrouter";
-      defaultModel =
-        if cfg.lmstudio.enable
-        then cfg.lmstudio.model.name
-        else "deepseek/deepseek-v4-flash-0731";
-      defaultTools = ["read" "write" "edit" "bash" "grep" "find" "ls"];
-      npmCommand = ["${pkgs.nodejs}/bin/npm"];
-      theme = "dark";
-      defaultThinkingLevel = "medium";
-      packages =
-        [
-          "npm:pi-mcp-adapter"
-          "npm:pi-web-access"
-          "npm:pi-subagents"
-          "npm:pi-background-tasks"
-          "npm:@dietrichgebert/ponytail"
-        ]
-        ++ cfg.pi.extensions;
-    };
-
-    home.file.".pi/agent/models.json".text = builtins.toJSON {
-      providers =
-        (lib.optionalAttrs (cfg.apfel) {
-          "apple-foundation" = {
-            baseUrl = "http://localhost:11434/v1";
-            api = "openai-completions";
-            apiKey = "local";
-            compat.supportsDeveloperRole = false;
-            models = [
-              {
-                id = "apple-foundationmodel";
-                name = "Apple Foundation Models";
-                reasoning = false;
-                input = ["text"];
-                contextWindow = 4096;
-                maxTokens = 1024;
-                cost = {
-                  input = 0;
-                  output = 0;
-                  cacheRead = 0;
-                  cacheWrite = 0;
-                };
-              }
-            ];
-          };
-        })
-        // (lib.optionalAttrs (cfg.lmstudio.enable) {
-          lmstudio = {
-            baseUrl = "http://localhost:1234/v1";
-            api = "openai-completions";
-            apiKey = "local";
-            compat.supportsDeveloperRole = false;
-            models = [
-              {
-                id = cfg.lmstudio.model.name;
-                name = cfg.lmstudio.model.alias;
-                reasoning = true;
-                input = ["text"];
-                contextWindow = cfg.lmstudio.model.context_length;
-                maxTokens = cfg.lmstudio.model.max_tokens;
-                cost = {
-                  input = 0;
-                  output = 0;
-                  cacheRead = 0;
-                  cacheWrite = 0;
-                };
-              }
-            ];
-          };
-        })
-        // cfg.pi.extraConf;
+      settings = cfg.opencode.extraConf;
     };
   };
 }

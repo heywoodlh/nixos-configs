@@ -300,6 +300,91 @@ with lib; let
     git push origin --all
     git push origin --tags
   '';
+  memosLocal = config.heywoodlh.home.llm.memos;
+  memoryContext = ''
+    ## Memory (Memos)
+
+    Durable memory shared by all of my coding agents lives in Memos at
+    ${memosRemoteUrl}. At the start of a task, check it for relevant notes.
+    When you learn something worth keeping (project conventions, decisions,
+    gotchas, credentials locations), write a memo there.
+
+    Memos requires authentication for writes. Credentials live in the
+    Kubernetes 1Password item `memos`; run `memos-setup [URL]` to create or
+    refresh that item and the local token file. Never print the token.
+    ${optionalString memosLocal.enable ''
+      A localhost-only instance also runs at http://${memosLocal.address}:${toString memosLocal.port}.
+      Prefer it for memory reads and writes, and keep it in sync with the
+      shared instance when a memo matters across machines. Even on loopback the
+      API requires a bearer token; read it from ~/.config/memos/token (written
+      by `memos-setup`).
+    ''}
+
+    ## Skills
+
+    Shared skills are served by the `skills` MCP server. Before starting a task
+    one of its skills covers, call `get_skill` and follow that SKILL.md. To save
+    a reusable procedure for future sessions, call `propose_skill`; it stores a
+    draft for my review and only approved skills get served.
+  '';
+  memosRemoteUrl = "http://memos.barn-banana.ts.net";
+  memosSetup = pkgs.writeShellScriptBin "memos-setup" ''
+    set -euo pipefail
+    url="''${1:-${memosRemoteUrl}}"
+    item="memos"
+    vault="Kubernetes"
+    config_dir="${homeDir}/.config/memos"
+
+    item_exists() {
+      ${op-wrapper} item get "$item" --vault "$vault" >/dev/null 2>&1
+    }
+
+    if ! item_exists
+    then
+      password="$(${pkgs.openssl}/bin/openssl rand -base64 24 | ${pkgs.gnused}/bin/sed 's/\\n//g')"
+      ${op-wrapper} item create --category login --title "$item" --vault "$vault" \
+        "url=$url" "username=heywoodlh" "password=$password" >/dev/null
+    fi
+
+    username="$(${op-wrapper} item get "$item" --vault "$vault" --fields label=username --reveal)"
+    password="$(${op-wrapper} item get "$item" --vault "$vault" --fields label=password --reveal)"
+    json="${pkgs.jq}/bin/jq"
+
+    signin() {
+      ${pkgs.curl}/bin/curl -fsS -m 20 -X POST "$url/api/auth/signin" \
+        -H 'Content-Type: application/json' \
+        -d "$($json -nc --arg u "$username" --arg p "$password" '{username: $u, password: $p}')"
+    }
+
+    if ! response="$(signin 2>/dev/null)"
+    then
+      ${pkgs.curl}/bin/curl -fsS -m 20 -X POST "$url/api/users" \
+        -H 'Content-Type: application/json' \
+        -d "$($json -nc --arg u "$username" --arg p "$password" '{username: $u, password: $p, role: "ADMIN"}')" >/dev/null
+      response="$(signin)"
+    fi
+
+    access="$(printf '%s' "$response" | $json -r '.accessToken')"
+    user="$(printf '%s' "$response" | $json -r '.user.name' | ${pkgs.gnused}/bin/sed 's|^users/||')"
+    pat="$(${pkgs.curl}/bin/curl -fsS -m 20 -X POST "$url/api/users/$user/personalAccessTokens" \
+      -H "Authorization: Bearer $access" \
+      -H 'Content-Type: application/json' \
+      -d "$($json -nc --arg parent "users/$user" '{parent: $parent, description: "agent memory", expiresInDays: 0}')" \
+      | $json -r '.token')"
+
+    if [[ -z "$pat" || "$pat" == "null" ]]
+    then
+      echo "Failed to create a Memos access token." >&2
+      exit 1
+    fi
+
+    ${op-wrapper} item edit "$item" --vault "$vault" "url=$url" "token=$pat" >/dev/null
+    ${pkgs.coreutils}/bin/mkdir -p "$config_dir"
+    ${pkgs.coreutils}/bin/printf '%s\n' "$pat" > "$config_dir/token"
+    ${pkgs.coreutils}/bin/printf '%s\n' "$url" > "$config_dir/url"
+    ${pkgs.coreutils}/bin/chmod 600 "$config_dir/token"
+    echo "Memos token for $url stored in 1Password item '$item' and $config_dir/token"
+  '';
   sharedAgentsFile = pkgs.writeTextFile {
     name = "AGENTS.md";
     text = ''
@@ -354,6 +439,8 @@ with lib; let
       All of this user's hosts are connected to each other via Tailscale
       (tailnet: `barn-banana.ts.net`). Use `<hostname>.barn-banana.ts.net`
       for cross-host SSH/HTTP access.
+
+      ${memoryContext}
     '';
   };
   aercCred = pkgs.writeShellScript "cred.sh" ''
@@ -536,6 +623,7 @@ in {
       myOpWrapper
       lumoSetup
       juabsdSetup
+      memosSetup
       tangledSyncWrapper
       iambClearcache
     ])
@@ -556,8 +644,9 @@ in {
 
   # Shared agent context, used by multiple AI coding tools
   home.file = {
-    ".pi/agent/AGENTS.md".source = sharedAgentsFile;
+    ".codex/AGENTS.md".source = sharedAgentsFile;
     ".claude/CLAUDE.md".source = sharedAgentsFile;
+    ".config/opencode/AGENTS.md".source = sharedAgentsFile;
   };
 
   # Enable nix-direnv
@@ -1030,6 +1119,7 @@ in {
     btop = true;
     syncthing = true;
     search-tui.enable = true;
+    skills-mcp.enable = true;
     llm = {
       enable = true;
       opencode.extraConf.provider =
@@ -1066,22 +1156,6 @@ in {
                   context = 32768;
                   output = 8192;
                 };
-              };
-            };
-          };
-        }
-        // optionalAttrs config.heywoodlh.home.llm.enable {
-          lmstudio-remote = {
-            npm = "@ai-sdk/openai-compatible";
-            name = "lmstudio-remote";
-            options.baseURL = "http://llm.barn-banana.ts.net/v1";
-            models."google/gemma-4-e4b" = {
-              name = "google/gemma-4-e4b";
-              reasoning = true;
-              tool_call = true;
-              limit = {
-                context = 32768;
-                output = 8192;
               };
             };
           };
@@ -1174,39 +1248,6 @@ in {
             };
           };
         };
-      pi.package = edgePkgs.pi-coding-agent;
-      pi.extraConf = {
-        homelab = {
-          baseUrl = "http://llm.barn-banana.ts.net/v1";
-          api = "openai-completions";
-          apiKey = "local";
-          compat.supportsDeveloperRole = false;
-          models = [
-            {
-              id = "google/gemma-4-e4b";
-              name = "google/gemma-4-e4b";
-              reasoning = true;
-              input = ["text"];
-              contextWindow = 32768;
-              maxTokens = 8192;
-              cost = {
-                input = 0;
-                output = 0;
-                cacheRead = 0;
-                cacheWrite = 0;
-              };
-            }
-          ];
-        };
-      };
-    };
-    paseo.extraConf = {
-      agents.providers = {
-        github-ll = {
-          extends = "copilot";
-          label = "github-ll";
-        };
-      };
     };
   };
 }

@@ -5,7 +5,7 @@ metadata:
   name: "silverbullet-admin"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/odgryfczmpyhcpaoadlvh2lpu4"
+  itemPath: "vaults/kubernetes/items/odgryfczmpyhcpaoadlvh2lpu4"
 ---
 apiVersion: v1
 kind: Service

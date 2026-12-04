@@ -5,7 +5,7 @@ metadata:
   name: "xpipe-password"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/boofeqmvt6vmcdqsyzczhiwqre"
+  itemPath: "vaults/kubernetes/items/boofeqmvt6vmcdqsyzczhiwqre"
 ---
 apiVersion: v1
 kind: ServiceAccount

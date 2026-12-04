@@ -5,7 +5,7 @@ metadata:
   name: "juabsd-forwarder-authkey"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/zprnv7qso3djtipop56uzoqwlm"
+  itemPath: "vaults/kubernetes/items/zprnv7qso3djtipop56uzoqwlm"
 ---
 apiVersion: v1
 kind: Secret

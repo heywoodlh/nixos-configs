@@ -142,7 +142,7 @@ metadata:
   name: nuclei-api-key
   namespace: @namespace@
 spec:
-  itemPath: vaults/Kubernetes/items/xbvssj7tsijfysi2z6gpk75s6u
+  itemPath: vaults/kubernetes/items/xbvssj7tsijfysi2z6gpk75s6u
 ---
 apiVersion: batch/v1
 kind: CronJob

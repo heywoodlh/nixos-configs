@@ -19,7 +19,7 @@ nix build .#1password-connect --impure && kubectl apply -f ./result
 
 # Tailscale operator
 kubectl create ns tailscale
-nix run .#1password-item -- --name operator-oauth --namespace tailscale --itemPath "vaults/Kubernetes/items/bwmt642lsbd5drsjcrxxnljkku" | kubectl apply -f -
+nix run .#1password-item -- --name operator-oauth --namespace tailscale --itemPath "vaults/kubernetes/items/bwmt642lsbd5drsjcrxxnljkku" | kubectl apply -f -
 nix build .#tailscale-operator && kubectl apply -f ./result
 
 # ArgoCD
@@ -57,12 +57,12 @@ op item edit 'UUID' 'somefield=somevalue'
 If I had a 1Password entry with the following criteria:
 - Desired secret name: `cloudflared`
 - Desired namespace: `default`
-- Item path: `vaults/Kubernetes/items/m4i7whzvm5amrmxntpoleuaxxe`
+- Item path: `vaults/kubernetes/items/m4i7whzvm5amrmxntpoleuaxxe`
 
 I would use the following command to generate a OnePasswordItem:
 
 ```
-nix run .#1password-item -- --name cloudflared --namespace default --itemPath "vaults/Kubernetes/items/m4i7whzvm5amrmxntpoleuaxxe"
+nix run .#1password-item -- --name cloudflared --namespace default --itemPath "vaults/kubernetes/items/m4i7whzvm5amrmxntpoleuaxxe"
 ```
 
 

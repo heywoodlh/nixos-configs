@@ -5,7 +5,7 @@ metadata:
   name: "attic-server-token"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/za3oirjkd6ehdlnzvisb445hga"
+  itemPath: "vaults/kubernetes/items/za3oirjkd6ehdlnzvisb445hga"
 ---
 apiVersion: v1
 kind: ConfigMap

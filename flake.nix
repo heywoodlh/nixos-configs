@@ -162,10 +162,6 @@
       url = "github:heywoodlh/HTPC-YT/nix-support";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    paseo = {
-      url = "github:getpaseo/paseo";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     hypr-rdp = {
       url = "github:MuNeNICK/hypr-rdp";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -281,7 +277,7 @@
       ./home/modules/git.nix
       ./home/modules/syncthing.nix
       ./home/modules/pandoc.nix
-      ./home/modules/paseo.nix
+      ./home/modules/skills-mcp.nix
       ./home/modules/onepassword.nix
       ./home/modules/llm-agents.nix
       ./home/modules/search-tui.nix
@@ -379,7 +375,6 @@
           ./darwin/modules/choose-launcher.nix
           ./darwin/modules/raycast.nix
           ./darwin/modules/stylix.nix
-          ./darwin/modules/lmstudio.nix
         ]
         ++ commonModules;
     };
@@ -463,7 +458,6 @@
                   homeDir = "/Users/heywoodlh";
                 };
               };
-              darwin.lmstudio.enable = true;
             };
             home-manager = {
               useGlobalPkgs = true;

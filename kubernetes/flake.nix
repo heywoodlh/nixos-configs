@@ -195,7 +195,7 @@
               name: crowdsec-bouncer-key
               namespace: security
             spec:
-              itemPath: "vaults/Kubernetes/items/f2lulift3dcnyqxcqqrsq65fku"
+              itemPath: "vaults/kubernetes/items/f2lulift3dcnyqxcqqrsq65fku"
             ---
           '';
           bouncer = kubelib.buildHelmChart {
@@ -819,6 +819,14 @@
           nodename = "homelab";
           hostfolder = "/media/data-ssd/minecraft-java";
         };
+        memos = mkKubeDrv "memos" {
+          src = ./templates/memos.yaml;
+          namespace = "memos";
+          image = "docker.io/neosmemo/memos:26.11.3@sha256:544d36b5f2a0747addb16e320bd601fddf626e29d71ddcbd371c3443c2636274";
+          nodename = "homelab";
+          hostfolder = "/media/data-ssd/memos";
+          replicas = 1;
+        };
         miniflux = mkKubeDrv "miniflux" {
           src = ./templates/miniflux.yaml;
           namespace = "default";
@@ -1099,7 +1107,7 @@
         rocketchat = mkKubeDrv "rocketchat" {
           src = ./templates/rocketchat.yaml;
           namespace = "family";
-          image = "docker.io/rocketchat/rocket.chat:8.5.1";
+          image = "docker.io/rocketchat/rocket.chat:9.1.0";
           mongodb_image = "docker.io/mongo:8.2";
           nodename = "homelab";
           hostfolder = "/media/services_pool/rocketchat";
@@ -1198,7 +1206,7 @@
         };
         # Update nixhelm input for updates
         # Setup secret with this command:
-        # nix run .#1password-item -- --name operator-oauth --namespace tailscale --itemPath "vaults/Kubernetes/items/bwmt642lsbd5drsjcrxxnljkku" | kubectl apply -f -
+        # nix run .#1password-item -- --name operator-oauth --namespace tailscale --itemPath "vaults/kubernetes/items/bwmt642lsbd5drsjcrxxnljkku" | kubectl apply -f -
         "tailscale-operator" = kubelib.buildHelmChart {
           name = "tailscale-operator";
           chart = (nixhelm.charts {inherit pkgs;})."tailscale".tailscale-operator;
@@ -1297,14 +1305,14 @@
         yattee-web = mkKubeDrv "yattee-web" {
           src = ./templates/yattee-web.yaml;
           namespace = "media";
-          image = "ghcr.io/heywoodlh/yattee-web:0.1.1";
+          image = "ghcr.io/heywoodlh/yattee-web:0.2.0";
           hostfolder = "/media/data-ssd/yattee-web";
           nodename = "homelab";
         };
         yattee = mkKubeDrv "yattee" {
           src = ./templates/yattee.yaml;
           namespace = "default";
-          image = "docker.io/yattee/yattee-server:1.0.9";
+          image = "docker.io/yattee/yattee-server:1.0.11";
           hostfolder = "/media/data-ssd/yattee";
           nodename = "homelab";
         };

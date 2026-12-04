@@ -10,7 +10,7 @@ metadata:
   name: "kodus"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/updmf4wrnndzllwvllzdv7phcu"
+  itemPath: "vaults/kubernetes/items/updmf4wrnndzllwvllzdv7phcu"
 ---
 apiVersion: v1
 kind: ConfigMap

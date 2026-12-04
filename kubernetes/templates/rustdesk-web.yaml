@@ -29,7 +29,7 @@ metadata:
   name: rustdesk-web
   namespace: @namespace@
 spec:
-  itemPath: vaults/Kubernetes/items/onjhxpnzraw2orkjuymkfh6chy
+  itemPath: vaults/kubernetes/items/onjhxpnzraw2orkjuymkfh6chy
 ---
 apiVersion: apps/v1
 kind: Deployment

@@ -21,7 +21,7 @@ metadata:
   name: "coder-db"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/2xjh5ay5mfce4r6fpbrxei27mq"
+  itemPath: "vaults/kubernetes/items/2xjh5ay5mfce4r6fpbrxei27mq"
 ---
 apiVersion: v1
 kind: Service

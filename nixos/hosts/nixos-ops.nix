@@ -93,8 +93,14 @@
   };
 
   home-manager.users.ops = {
+    imports = [../../home/modules/skills-mcp.nix];
     home.stateVersion = "25.05";
     systemd.user.enable = true;
+    programs.opencode.enable = true;
+    heywoodlh.home.skills-mcp = {
+      enable = true;
+      memosUrl = "http://memos.barn-banana.ts.net";
+    };
     home.activation.docker-rootless-context = ''
       if ! ${pkgs.docker-client}/bin/docker context ls | grep -iq rootless
       then

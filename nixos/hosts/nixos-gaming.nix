@@ -169,7 +169,7 @@ in {
     '';
 
     heywoodlh.home = {
-      llm.lmstudio.enable = false;
+      llm.unsloth.enable = false;
       applications = let
         jackify = pkgs.writeShellScript "jackify" ''
           if nix profile list | grep -iq jackify

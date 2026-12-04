@@ -5,7 +5,7 @@ metadata:
   name: "skyrim-together"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/xmbn3b7aeg5wejbw5bodxpruwa"
+  itemPath: "vaults/kubernetes/items/xmbn3b7aeg5wejbw5bodxpruwa"
 ---
 apiVersion: apps/v1
 kind: Deployment

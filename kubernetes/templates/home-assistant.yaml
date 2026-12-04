@@ -204,7 +204,7 @@ metadata:
   name: "frigate"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/5r2mzxzqbozrmctx6qthzqgouy"
+  itemPath: "vaults/kubernetes/items/5r2mzxzqbozrmctx6qthzqgouy"
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -312,7 +312,7 @@ metadata:
   name: "eufy"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/2bt7kfmjowtpqsvdvqvewn7ase"
+  itemPath: "vaults/kubernetes/items/2bt7kfmjowtpqsvdvqvewn7ase"
 ---
 apiVersion: apps/v1
 kind: Deployment

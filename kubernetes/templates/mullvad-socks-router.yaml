@@ -5,7 +5,7 @@ metadata:
   name: "mullvad-socks-router"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/kcntifehovxbdnp5exk4gwsvta"
+  itemPath: "vaults/kubernetes/items/kcntifehovxbdnp5exk4gwsvta"
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole

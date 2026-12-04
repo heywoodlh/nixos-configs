@@ -472,54 +472,6 @@ string
 
 
 
-## heywoodlh\.darwin\.lmstudio\.enable
-
-
-
-Enable LM Studio configuration\.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-false
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/lmstudio\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/lmstudio.nix)
-
-
-
-## heywoodlh\.darwin\.lmstudio\.user
-
-
-
-User to configure LM Studio for\.
-
-
-
-*Type:*
-string
-
-
-
-*Default:*
-
-```nix
-"heywoodlh"
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/lmstudio\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/lmstudio.nix)
-
-
-
 ## heywoodlh\.darwin\.raycast\.enable
 
 
@@ -710,7 +662,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults.nix)
+ - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults.nix)
 
 
 
@@ -1086,7 +1038,7 @@ User for heywoodlh configuration\.
 submodule
 
 *Declared by:*
- - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults.nix)
+ - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults.nix)
 
 
 
@@ -1110,7 +1062,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults.nix)
+ - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults.nix)
 
 
 
@@ -1134,7 +1086,7 @@ absolute path
 ```
 
 *Declared by:*
- - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults.nix)
+ - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults.nix)
 
 
 
@@ -1158,7 +1110,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults.nix)
+ - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults.nix)
 
 
 
@@ -1182,7 +1134,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults.nix)
+ - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults.nix)
 
 
 
@@ -1206,7 +1158,7 @@ signed integer
 ```
 
 *Declared by:*
- - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults.nix)
+ - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults.nix)
 
 
 
@@ -1824,7 +1776,7 @@ string
 *Default:*
 
 ```nix
-"/nix/store/9zwq83fgvz9m6iqxv6r2c5y11774w912-tmux/bin/tmux"
+"/nix/store/s66ia1ib9mwp5yjgk8q4h08j16vbllbg-tmux/bin/tmux"
 ```
 
 *Declared by:*
@@ -1872,7 +1824,7 @@ signed integer
 *Default:*
 
 ```nix
-14
+16
 ```
 
 *Declared by:*
@@ -2391,8 +2343,6 @@ submodule
 
 ## heywoodlh\.home\.hermes\.remote\.enable
 
-
-
 Expose the Hermes dashboard and API server to remote Tailscale clients\.
 
 
@@ -2438,6 +2388,8 @@ Port for the OpenAI-compatible Hermes Agent API server\.
 
 
 ## heywoodlh\.home\.hermes\.remote\.credentialsFile
+
+
 
 Runtime environment file containing remote dashboard and API credentials\.
 
@@ -3319,11 +3271,11 @@ attribute set
 
 
 
-## heywoodlh\.home\.llm\.lmstudio
+## heywoodlh\.home\.llm\.memos
 
 
 
-LM Studio configuration\.
+Local Memos instance for agent memory\.
 
 
 
@@ -3343,11 +3295,11 @@ submodule
 
 
 
-## heywoodlh\.home\.llm\.lmstudio\.enable
+## heywoodlh\.home\.llm\.memos\.enable
 
 
 
-Install LM Studio\.
+Run a localhost-only Memos instance for agent memory\.
 
 
 
@@ -3367,23 +3319,23 @@ true
 
 
 
-## heywoodlh\.home\.llm\.lmstudio\.model
+## heywoodlh\.home\.llm\.memos\.package
 
 
 
-Local model configuration for LM Studio\.
+Memos package to run\.
 
 
 
 *Type:*
-submodule
+package
 
 
 
 *Default:*
 
 ```nix
-{ }
+pkgs.memos
 ```
 
 *Declared by:*
@@ -3391,11 +3343,11 @@ submodule
 
 
 
-## heywoodlh\.home\.llm\.lmstudio\.model\.alias
+## heywoodlh\.home\.llm\.memos\.address
 
 
 
-Human-readable name for model in OpenCode\.
+Address for the local Memos instance to bind to\.
 
 
 
@@ -3407,7 +3359,7 @@ string
 *Default:*
 
 ```nix
-"gemma-4"
+"127.0.0.1"
 ```
 
 *Declared by:*
@@ -3415,59 +3367,11 @@ string
 
 
 
-## heywoodlh\.home\.llm\.lmstudio\.model\.context_length
+## heywoodlh\.home\.llm\.memos\.dataDir
 
 
 
-Context length for the model in OpenCode\.
-
-
-
-*Type:*
-signed integer
-
-
-
-*Default:*
-
-```nix
-32768
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
-
-
-
-## heywoodlh\.home\.llm\.lmstudio\.model\.max_tokens
-
-
-
-Maximum number of output tokens for the model in OpenCode\.
-
-
-
-*Type:*
-signed integer
-
-
-
-*Default:*
-
-```nix
-8192
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
-
-
-
-## heywoodlh\.home\.llm\.lmstudio\.model\.name
-
-
-
-Model identifier on LM Studio Hub\.
+Data directory for the local Memos instance\.
 
 
 
@@ -3479,7 +3383,7 @@ string
 *Default:*
 
 ```nix
-"google/gemma-4-e4b"
+"~/.local/share/memos"
 ```
 
 *Declared by:*
@@ -3487,47 +3391,23 @@ string
 
 
 
-## heywoodlh\.home\.llm\.lmstudio\.name
+## heywoodlh\.home\.llm\.memos\.port
 
 
 
-Provider name in OpenCode (if enabled)\.
+Port for the local Memos instance\.
 
 
 
 *Type:*
-string
+16 bit unsigned integer; between 0 and 65535 (both inclusive)
 
 
 
 *Default:*
 
 ```nix
-"lmstudio-local"
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
-
-
-
-## heywoodlh\.home\.llm\.lmstudio\.paseo
-
-
-
-Make the LM Studio model Paseo’s default model for the OpenCode provider\.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-false
+5230
 ```
 
 *Declared by:*
@@ -3607,83 +3487,11 @@ attribute set
 
 
 
-## heywoodlh\.home\.llm\.opencode\.vllm
+## heywoodlh\.home\.llm\.unsloth
 
 
 
-Enable local vllm + OpenCode\.
-
-
-
-*Type:*
-submodule
-
-
-
-*Default:*
-
-```nix
-{ }
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
-
-
-
-## heywoodlh\.home\.llm\.opencode\.vllm\.enable
-
-
-
-Enable local vllm for OpenCode (named ` vllm-local ` by default)\.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-false
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
-
-
-
-## heywoodlh\.home\.llm\.opencode\.vllm\.extraArgs
-
-
-
-CLI flags after ` vllm serve MODEL --host … --port … `\.
-
-
-
-*Type:*
-string
-
-
-
-*Default:*
-
-```nix
-"--max-model-len 8192 --max-num-batched-tokens 8192 --gpu-memory-utilization 0.50 --tool-call-parser openai --enable-auto-tool-choice"
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
-
-
-
-## heywoodlh\.home\.llm\.opencode\.vllm\.model
-
-
-
-Local model to pull in vllm\.
+Unsloth Desktop configuration\.
 
 
 
@@ -3703,181 +3511,11 @@ submodule
 
 
 
-## heywoodlh\.home\.llm\.opencode\.vllm\.model\.alias
+## heywoodlh\.home\.llm\.unsloth\.enable
 
 
 
-Human-readable name for model in OpenCode\.
-
-
-
-*Type:*
-string
-
-
-
-*Default:*
-
-```nix
-"qwen-coder"
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
-
-
-
-## heywoodlh\.home\.llm\.opencode\.vllm\.model\.contextTokens
-
-
-
-Value for ` limit.context ` of model in OpenCode configuration\.
-
-
-
-*Type:*
-signed integer
-
-
-
-*Default:*
-
-```nix
-6144
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
-
-
-
-## heywoodlh\.home\.llm\.opencode\.vllm\.model\.name
-
-
-
-Name of Model on HuggingFace for vllm\.
-Found at “Use this model” > “vLLM”\.
-
-
-
-*Type:*
-string
-
-
-
-*Default:*
-
-```nix
-"Qwen/Qwen2.5-Coder-3B-Instruct"
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
-
-
-
-## heywoodlh\.home\.llm\.opencode\.vllm\.model\.outputTokens
-
-
-
-Value for ` limit.output ` of model in OpenCode configuration\.
-Should not exceed the vllm --max-model-len value\.
-
-
-
-*Type:*
-signed integer
-
-
-
-*Default:*
-
-```nix
-2048
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
-
-
-
-## heywoodlh\.home\.llm\.opencode\.vllm\.name
-
-
-
-Provider name in OpenCode\.
-
-
-
-*Type:*
-string
-
-
-
-*Default:*
-
-```nix
-"vllm-local"
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
-
-
-
-## heywoodlh\.home\.llm\.opencode\.vllm\.port
-
-
-
-Port to run vllm on\.
-
-
-
-*Type:*
-signed integer
-
-
-
-*Default:*
-
-```nix
-11435
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
-
-
-
-## heywoodlh\.home\.llm\.pi
-
-
-
-Enable pi-coding-agent configuration\.
-
-
-
-*Type:*
-submodule
-
-
-
-*Default:*
-
-```nix
-{ }
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
-
-
-
-## heywoodlh\.home\.llm\.pi\.enable
-
-
-
-Configure Pi coding agent\.
+Install Unsloth Desktop (Linux only; installed with Homebrew on macOS)\.
 
 
 
@@ -3890,78 +3528,6 @@ boolean
 
 ```nix
 true
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
-
-
-
-## heywoodlh\.home\.llm\.pi\.package
-
-
-
-Package for pi-coding-agent\.
-
-
-
-*Type:*
-package
-
-
-
-*Default:*
-
-```nix
-<derivation pi-coding-agent-1.5.2>
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
-
-
-
-## heywoodlh\.home\.llm\.pi\.extensions
-
-
-
-Extensions to install for Pi coding agent\.
-
-
-
-*Type:*
-list of string
-
-
-
-*Default:*
-
-```nix
-[ ]
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
-
-
-
-## heywoodlh\.home\.llm\.pi\.extraConf
-
-
-
-Extra configuration to be added to ` .pi/agents/settings.json `\.
-
-
-
-*Type:*
-attribute set
-
-
-
-*Default:*
-
-```nix
-{ }
 ```
 
 *Declared by:*
@@ -4217,176 +3783,6 @@ true
 
 
 
-## heywoodlh\.home\.paseo\.desktop
-
-
-
-Install Paseo desktop client\.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-false
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/paseo\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/paseo.nix)
-
-
-
-## heywoodlh\.home\.paseo\.extraConf
-
-
-
-Extra configuration to add to ` ~/.paseo/config.json `\.
-
-
-
-*Type:*
-attribute set
-
-
-
-*Default:*
-
-```nix
-{ }
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/paseo\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/paseo.nix)
-
-
-
-## heywoodlh\.home\.paseo\.server
-
-
-
-Paseo server configuration\.
-
-
-
-*Type:*
-submodule
-
-
-
-*Default:*
-
-```nix
-{ }
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/paseo\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/paseo.nix)
-
-
-
-## heywoodlh\.home\.paseo\.server\.enable
-
-
-
-Enable Paseo server configuration\.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-false
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/paseo\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/paseo.nix)
-
-
-
-## heywoodlh\.home\.paseo\.server\.address
-
-
-
-Server address for Paseo to listen on\. Required if server enabled\.
-Example: “100\.101\.102\.103:6767”\.
-
-
-
-*Type:*
-string
-
-
-
-*Default:*
-
-```nix
-""
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/paseo\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/paseo.nix)
-
-
-
-## heywoodlh\.home\.paseo\.server\.hostnames
-
-
-
-Daemon hostnames\. Passed to Paseo as a comma-separated list\.
-Example: \[ “myhost” “\.example\.com” ] or \[ “true” ] for any\.
-
-
-
-*Type:*
-list of string
-
-
-
-*Default:*
-
-```nix
-[ ]
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/paseo\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/paseo.nix)
-
-
-
-## heywoodlh\.home\.paseo\.server\.webui
-
-
-
-Enable Paseo daemon web UI\.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-false
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/paseo\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/paseo.nix)
-
-
-
 ## heywoodlh\.home\.search-tui\.enable
 
 
@@ -4443,6 +3839,103 @@ TOML value
 
 *Declared by:*
  - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/search-tui\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/search-tui.nix)
+
+
+
+## heywoodlh\.home\.skills-mcp\.enable
+
+
+
+Serve agent skills from Memos as a stdio MCP server and accept proposed
+new skills for review\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/skills-mcp\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/skills-mcp.nix)
+
+
+
+## heywoodlh\.home\.skills-mcp\.memosUrl
+
+
+
+Memos instance used as the shared skill library\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+"http://memos.barn-banana.ts.net"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/skills-mcp\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/skills-mcp.nix)
+
+
+
+## heywoodlh\.home\.spotify\.enable
+
+
+
+Enable spotify-player\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/spotify\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/spotify.nix)
+
+
+
+## heywoodlh\.home\.spotify\.package
+
+
+
+spotify-player package\. The default backports the ncspot redirect URI fix (aome510/spotify-player\#1122) so the default client ID can authenticate\.
+
+
+
+*Type:*
+package
+
+
+
+*Default:*
+
+```nix
+pkgs.spotify-player with the ncspot redirect URI fix
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/spotify\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/spotify.nix)
 
 
 
@@ -4832,6 +4325,8 @@ false
 
 ## heywoodlh\.intel-mac
 
+
+
 Enable configuration for Intel-based Macs\.
 
 
@@ -5211,7 +4706,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama.nix)
+ - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama.nix)
 
 
 
@@ -5235,7 +4730,7 @@ one of “auto”, “none”, “cuda”, “rocm”, “vulkan”, “metal”
 ```
 
 *Declared by:*
- - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama.nix)
+ - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama.nix)
 
 
 
@@ -5259,7 +4754,7 @@ null
 ```
 
 *Declared by:*
- - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama.nix)
+ - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama.nix)
 
 
 
@@ -5283,7 +4778,7 @@ attribute set
 ```
 
 *Declared by:*
- - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama.nix)
+ - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama.nix)
 
 
 
@@ -5307,7 +4802,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama.nix)
+ - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama.nix)
 
 
 
@@ -5331,7 +4826,7 @@ null
 ```
 
 *Declared by:*
- - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama.nix)
+ - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama.nix)
 
 
 
@@ -5355,7 +4850,7 @@ true
 ```
 
 *Declared by:*
- - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama.nix)
+ - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama.nix)
 
 
 
@@ -5379,13 +4874,11 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama.nix)
+ - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama.nix)
 
 
 
 ## heywoodlh\.nix-llama\.opencode\.outputTokens
-
-
 
 Value for ` limit.output ` of the model in OpenCode\.
 
@@ -5403,7 +4896,7 @@ positive integer, meaning >0
 ```
 
 *Declared by:*
- - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama.nix)
+ - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama.nix)
 
 
 
@@ -5427,7 +4920,7 @@ Port nix-llama listens on\.
 ```
 
 *Declared by:*
- - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama.nix)
+ - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama.nix)
 
 
 
@@ -7286,6 +6779,8 @@ submodule
 
 ## heywoodlh\.nixos\.spotifyd\.ports\.mdns
 
+
+
 UDP port used for mDNS service advertisement\.
 
 
@@ -7798,8 +7293,6 @@ string
 
 ## heywoodlh\.rayhunter\.ntfy
 
-
-
 NTFY URL to proxy\.
 
 
@@ -7912,7 +7405,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/sshd\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/sshd.nix)
+ - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/sshd\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/sshd.nix)
 
 
 
@@ -8008,7 +7501,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/stylix\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/stylix.nix)
+ - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/stylix\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/stylix.nix)
 
 
 
@@ -8032,7 +7525,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/stylix\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/stylix.nix)
+ - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/stylix\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/stylix.nix)
 
 
 
@@ -8056,7 +7549,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/stylix\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/stylix.nix)
+ - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/stylix\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/stylix.nix)
 
 
 

@@ -11,7 +11,7 @@ AUTH = "Basic " + base64.b64encode(("admin:" + os.environ["HARBOR_ADMIN_PASSWORD
 UPSTREAMS = [
     {"name": "dockerhub", "type": "docker-hub", "url": "https://hub.docker.com", "credentials": ("DOCKERHUB_USERNAME", "DOCKERHUB_TOKEN")},
     {"name": "ghcr", "type": "github-ghcr", "url": "https://ghcr.io"},
-    {"name": "quay", "type": "quay", "url": "https://quay.io"},
+    {"name": "quay", "type": "docker-registry", "url": "https://quay.io"},
 ]
 
 
@@ -31,9 +31,9 @@ def call(method, path, body=None):
         return err.code, err.read().decode(errors="replace")
 
 
-def require(status, what, ok=(200, 201)):
+def require(status, what, body=None, ok=(200, 201)):
     if status not in ok:
-        sys.exit("%s failed with HTTP %s" % (what, status))
+        sys.exit("%s failed with HTTP %s: %s" % (what, status, body))
 
 
 def find_registry(name):
@@ -57,6 +57,9 @@ def ensure(upstream):
     name = upstream["name"]
     user, secret = (os.environ[k] for k in upstream["credentials"]) if "credentials" in upstream else (None, None)
     existing = find_registry(name)
+    if existing and existing.get("type") != upstream["type"]:
+        require(call("DELETE", "/registries/%d" % existing["id"])[0], "deleting registry " + name)
+        existing = None
     if existing:
         update = {"name": name, "url": upstream["url"], "insecure": False}
         if user:
@@ -70,14 +73,21 @@ def ensure(upstream):
         require(call("POST", "/registries", create)[0], "creating registry " + name)
         registry_id = find_registry(name)["id"]
 
-    status, _ = call("HEAD", "/projects?project_name=" + name)
-    if status == 404:
-        project = {"project_name": name, "registry_id": registry_id, "metadata": {"public": "true"}, "storage_limit": -1}
-        require(call("POST", "/projects", project)[0], "creating project " + name)
-        print("created proxy cache project %s -> %s" % (name, upstream["url"]))
+    status, projects = call("GET", "/projects?name=" + name + "&page_size=100")
+    require(status, "listing projects", projects)
+    project = next((p for p in projects or [] if p.get("name") == name), None)
+    if project:
+        if project.get("registry_id") != registry_id:
+            update = {"project_name": name, "registry_id": registry_id, "metadata": {"public": "true"}, "storage_limit": -1}
+            require(call("PUT", "/projects/" + name, update)[0], "updating project " + name)
+            print("updated proxy cache project %s -> %s" % (name, upstream["url"]))
+        else:
+            print("proxy cache project %s -> %s already exists" % (name, upstream["url"]))
     else:
-        require(status, "checking project " + name)
-        print("proxy cache project %s -> %s already exists" % (name, upstream["url"]))
+        project = {"project_name": name, "registry_id": registry_id, "metadata": {"public": "true"}, "storage_limit": -1}
+        status, body = call("POST", "/projects", project)
+        require(status, "creating project " + name, body)
+        print("created proxy cache project %s -> %s" % (name, upstream["url"]))
 
 
 wait_for_core()

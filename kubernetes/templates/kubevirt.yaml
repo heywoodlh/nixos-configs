@@ -8394,7 +8394,7 @@ metadata:
     kubevirt-manager.io/version: 1.5.0
     kubevirt-manager.io/managed: "true"
 spec:
-  itemPath: vaults/Kubernetes/items/o54vahy5bzg4gh4l3pjsjzcckq
+  itemPath: vaults/kubernetes/items/o54vahy5bzg4gh4l3pjsjzcckq
 ---
 apiVersion: v1
 kind: ConfigMap

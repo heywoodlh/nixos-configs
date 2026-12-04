@@ -101,7 +101,7 @@ metadata:
   name: "rsshub"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/dvcsamqty7467ditg2wrehgiym"
+  itemPath: "vaults/kubernetes/items/dvcsamqty7467ditg2wrehgiym"
 ---
 apiVersion: apps/v1
 kind: Deployment

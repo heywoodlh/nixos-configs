@@ -5,7 +5,7 @@ metadata:
   name: "dev-password"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/boofeqmvt7vmcdqsyzczhiwqre"
+  itemPath: "vaults/kubernetes/items/boofeqmvt7vmcdqsyzczhiwqre"
 ---
 apiVersion: v1
 kind: ConfigMap

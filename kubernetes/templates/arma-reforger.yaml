@@ -5,7 +5,7 @@ metadata:
   name: "arma-reforger"
   namespace: @namespace@
 spec:
-  itemPath: "vaults/Kubernetes/items/bo7ij7tziueojgebxbpvuov55e"
+  itemPath: "vaults/kubernetes/items/bo7ij7tziueojgebxbpvuov55e"
 ---
 apiVersion: v1
 kind: ConfigMap

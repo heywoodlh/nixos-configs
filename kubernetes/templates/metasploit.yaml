@@ -5,7 +5,7 @@ metadata:
   name: "metasploit-secrets"
   namespace: "@namespace@"
 spec:
-  itemPath: "vaults/Kubernetes/items/sum7oaopcfyfwjubmi2twvtlu4"
+  itemPath: "vaults/kubernetes/items/sum7oaopcfyfwjubmi2twvtlu4"
 ---
 apiVersion: v1
 kind: Service

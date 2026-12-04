@@ -7,7 +7,7 @@ metadata:
   name: healthchecks-io
   namespace: @namespace@
 spec:
-  itemPath: vaults/Kubernetes/items/tdehpmbj4xwrzz6yzjgoozn7om
+  itemPath: vaults/kubernetes/items/tdehpmbj4xwrzz6yzjgoozn7om
 ---
 apiVersion: batch/v1
 kind: CronJob

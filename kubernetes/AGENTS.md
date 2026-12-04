@@ -151,7 +151,7 @@
 
 - Secrets are declaratively synchronized by the 1Password Kubernetes
   operator: templates define `OnePasswordItem` resources with
-  `spec.itemPath: vaults/Kubernetes/items/<item-id>`, and the operator
+  `spec.itemPath: vaults/kubernetes/items/<item-id>`, and the operator
   materializes a `Secret` that pods reference via `secretKeyRef`.
 - Never put credential values or 1Password item IDs in rendered manifests
   beyond the `OnePasswordItem` itself, and never in commit messages or PR

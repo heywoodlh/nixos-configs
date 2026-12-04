@@ -87,8 +87,9 @@ in {
   boot.supportedFilesystems = ["zfs"];
   boot.kernelParams = [
     "zfs.zfs_arc_max=34359738368"
-    # keep i915 on card0 (see the GPU note below)
-    "module_blacklist=simpledrm"
+    # keep i915 on card0 (see the GPU note below); simpledrm is built into this
+    # kernel (CONFIG_DRM_SIMPLEDRM=y), so module_blacklist cannot disable it
+    "initcall_blacklist=sysfb_init"
   ];
   services.nix-serve.enable = lib.mkForce false;
   systemd.services.zfs-mount.enable = true;
@@ -351,11 +352,12 @@ in {
   services.xserver.videoDrivers = [
     "i915"
   ];
-  # Load i915 before the console framebuffer claims the card, so it stays
-  # card0 and /dev/dri/by-path keeps the same pci-0000:03:00.0-* names across
-  # boots. With simpledrm in front, i915 lands on card1 and the intel-gpu
-  # plugin advertises a by-path node that later disappears; kubelet then fails
-  # to mount it and every GPU pod on the node goes CrashLoopBackOff.
+  # simpledrm binds the EFI framebuffer before i915 exists and takes card0, so
+  # i915 lands on card1 and /dev/dri/by-path grows a second, short-lived node
+  # (pci-0000:03:00.0-platform-simple-framebuffer.0-card). The intel-gpu plugin
+  # hands out every match, and kubelet caches the allocation, so a GPU pod that
+  # started in that window never mounts again. sysfb_init creates the
+  # framebuffer device simpledrm binds to; skipping it leaves i915 as card0.
   boot.initrd.kernelModules = ["i915"];
 
   # Do not start k3s if media drives fail

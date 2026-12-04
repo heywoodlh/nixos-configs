@@ -510,7 +510,6 @@ in {
       pwgen
       python3
       screen
-      spotify-player
       tcpdump
       tree
       unzip
@@ -867,6 +866,7 @@ in {
   };
 
   heywoodlh.home.docker-credential-1password.enable = true;
+  heywoodlh.home.spotify.enable = true;
 
   home.file.".config/browsh/config.toml".text = ''
     browsh_supporter = "♥"

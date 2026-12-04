@@ -286,6 +286,7 @@
       ./home/modules/llm-agents.nix
       ./home/modules/search-tui.nix
       ./home/modules/kiwix.nix
+      ./home/modules/spotify.nix
       ./home/modules/spotify-soloist.nix
     ];
     linuxHomeModules = [

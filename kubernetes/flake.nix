@@ -1107,7 +1107,7 @@
         rocketchat = mkKubeDrv "rocketchat" {
           src = ./templates/rocketchat.yaml;
           namespace = "family";
-          image = "docker.io/rocketchat/rocket.chat:8.5.1";
+          image = "docker.io/rocketchat/rocket.chat:9.1.0";
           mongodb_image = "docker.io/mongo:8.2";
           nodename = "homelab";
           hostfolder = "/media/services_pool/rocketchat";

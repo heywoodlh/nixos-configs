@@ -404,6 +404,58 @@ in {
     '';
   };
 
+  # The USB enclosure sometimes never exposes its LUNs for an entire boot.
+  # Reboot when a media device is missing, at most six times in a row, so a
+  # dead disk cannot turn the host into an endless reboot loop.
+  systemd.services.media-guard = {
+    serviceConfig = {
+      Type = "oneshot";
+      StateDirectory = "media-guard";
+    };
+    script = let
+      uuids = [
+        "ad1b8750-51fb-4270-b0c2-739276f30a95" # data-ssd
+        "8f645e4b-0544-4ce9-8797-7dfe7f85df5a" # home-media/disk1
+        "7d1d10dd-392d-47ce-b178-bffd2295637e" # home-media/disk2
+        "ac098647-fb71-497f-89ac-8015224e1288" # home-media/disk3
+      ];
+      maxReboots = 6;
+    in ''
+      missing=""
+      for uuid in ${builtins.concatStringsSep " " uuids}; do
+        [ -b "/dev/disk/by-uuid/$uuid" ] || missing="$missing $uuid"
+      done
+
+      if [ -z "$missing" ]; then
+        rm -f /var/lib/media-guard/reboots
+        exit 0
+      fi
+
+      attempt=0
+      if [ -f /var/lib/media-guard/reboots ]; then
+        attempt=$(cat /var/lib/media-guard/reboots)
+      fi
+      if [ "$attempt" -ge ${toString maxReboots} ]; then
+        echo "media-guard: missing:$missing after $attempt reboots, leaving the host up"
+        exit 0
+      fi
+
+      attempt=$((attempt + 1))
+      echo "$attempt" > /var/lib/media-guard/reboots
+      echo "media-guard: missing:$missing, rebooting (attempt $attempt/${toString maxReboots})"
+      systemctl reboot
+    '';
+  };
+
+  systemd.timers.media-guard = {
+    wantedBy = ["timers.target"];
+    timerConfig = {
+      OnBootSec = "10min";
+      OnUnitActiveSec = "10min";
+      AccuracySec = "30s";
+    };
+  };
+
   # Use avahi for home-assistant service discovery
   services.avahi = {
     enable = true;

@@ -100,6 +100,12 @@ in {
   fileSystems."/media/data-ssd" = {
     device = "/dev/disk/by-uuid/ad1b8750-51fb-4270-b0c2-739276f30a95";
     fsType = "ext4";
+    options = [
+      "defaults"
+      # the enclosure enumerates its LUNs late; the default 90s gives up early
+      "x-systemd.device-timeout=300"
+      "x-systemd.mount-timeout=300"
+    ];
   };
 
   systemd.tmpfiles.rules = [
@@ -353,6 +359,39 @@ in {
   in {
     after = mediaMounts;
     requires = mediaMounts;
+    # systemd does not retry a .mount that failed, and the default start limit
+    # (5 starts / 10s) makes k3s give up for good while a USB disk is still
+    # enumerating. Keep retrying every 30s until the media mounts are up.
+    unitConfig.StartLimitIntervalSec = 0;
+    serviceConfig.RestartSec = lib.mkForce "30s";
+  };
+
+  # A .mount that failed is never retried by systemd, so nudge the media
+  # mounts back up for the first ten minutes of a boot.
+  systemd.services.media-mount-retry = {
+    wantedBy = ["multi-user.target"];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      retry() {
+        if ! systemctl is-active --quiet "$1"; then
+          pending=1
+          echo "media-mount-retry: starting $1"
+          systemctl reset-failed "$1" 2>/dev/null || true
+          systemctl start "$1" 2>/dev/null || true
+        fi
+      }
+
+      for _ in $(seq 1 20); do
+        pending=0
+        retry 'media-data\x2dssd.mount'
+        retry 'media-home\x2dmedia-disk1.mount'
+        retry 'media-home\x2dmedia-disk2.mount'
+        retry 'media-home\x2dmedia-disk3.mount'
+        [ "$pending" -eq 0 ] && exit 0
+        sleep 30
+      done
+      exit 1
+    '';
   };
 
   # Use avahi for home-assistant service discovery

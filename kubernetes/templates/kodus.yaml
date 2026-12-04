@@ -943,15 +943,15 @@ metadata:
 data:
   reconcile.sql: |
     UPDATE auth_integrations ai
-    SET "authDetails" = jsonb_set(jsonb_set(ai."authDetails", '{accountType}', '"user"'), '{org}', '"heywoodlh"')
+    SET "authDetails" = jsonb_set(jsonb_set(ai."authDetails", '{accountType}', '"user"'), '{org}', '"heywoodlh-bot"')
     FROM integrations i
     WHERE i.auth_integration_id = ai.uuid
       AND i.platform = 'GITHUB'
       AND i."integrationCategory" = 'CODE_MANAGEMENT'
       AND ai."authDetails"->>'authMode' = 'token'
-      AND ai."authDetails"->>'org' IN ('NixOS', 'heywoodlh')
+      AND ai."authDetails"->>'org' IN ('NixOS', 'heywoodlh-bot')
       AND (ai."authDetails"->>'accountType' IS DISTINCT FROM 'user'
-           OR ai."authDetails"->>'org' IS DISTINCT FROM 'heywoodlh');
+           OR ai."authDetails"->>'org' IS DISTINCT FROM 'heywoodlh-bot');
 
     UPDATE organization_parameters
     SET "configValue" = jsonb_set(

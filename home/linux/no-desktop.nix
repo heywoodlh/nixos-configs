@@ -5,6 +5,5 @@
 
   heywoodlh.home.llm = {
     unsloth.enable = false;
-    memos.enable = false;
   };
 }

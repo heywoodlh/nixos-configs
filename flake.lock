@@ -1541,17 +1541,17 @@
     "nixtop-source": {
       "flake": false,
       "locked": {
-        "lastModified": 1794179439,
-        "narHash": "sha256-VCTPSZK5W1Witjruhul383zzkvVqrqZTrtgNMT28bmw=",
+        "lastModified": 1796419355,
+        "narHash": "sha256-2krvRXGk7Ntb3+0AUQ0WjT0F+YGGrJ0dztKjPvJ9cK8=",
         "ref": "main",
-        "rev": "289467371d81111509567e9d5199ab0c74f72317",
-        "revCount": 2096,
+        "rev": "94bb2cffc6849eda86008a54258f16dd6bf7c578",
+        "revCount": 2297,
         "type": "git",
         "url": "https://codeberg.org/kylesferrazza/nix-configs"
       },
       "original": {
         "ref": "main",
-        "rev": "289467371d81111509567e9d5199ab0c74f72317",
+        "rev": "94bb2cffc6849eda86008a54258f16dd6bf7c578",
         "type": "git",
         "url": "https://codeberg.org/kylesferrazza/nix-configs"
       }

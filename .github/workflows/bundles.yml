@@ -16,12 +16,20 @@ on:
       - flake.lock
       - .github/workflows/bundles.yml
 
+permissions:
+  contents: read
+
+concurrency:
+  group: bundles
+  cancel-in-progress: false
+
 jobs:
-  build-multiarch-bundles:
-    name: Build multiarch bundles
+  build-linux-bundles:
+    name: ${{ matrix.os }} ${{ matrix.flake }}
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
         flake: [helix, fish, tmux, spindle-run]
     runs-on: ${{ matrix.os }}
     steps:
@@ -30,6 +38,15 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Resolve bundle architecture
+        id: arch
+        run: |
+          case "${RUNNER_ARCH}" in
+            X64) echo "arch=amd64" >> "$GITHUB_OUTPUT" ;;
+            ARM64) echo "arch=arm64" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::Unsupported runner architecture: ${RUNNER_ARCH}"; exit 1 ;;
+          esac
+
       - name: Login to Tailnet
         uses: tailscale/github-action@v3
         with:
@@ -52,95 +69,187 @@ jobs:
           extra-trusted-public-keys = $ATTIC_PUBKEY
           EOF
 
-      - name: Build ${{ matrix.flake }} flake bundles for linux
-        if: ${{ matrix.os != 'macos-latest' }}
+      - name: Build ${{ matrix.flake }} AppImage and deb
+        env:
+          ARCH: ${{ steps.arch.outputs.arch }}
+          FLAKE: ${{ matrix.flake }}
         run: |
           mkdir -p appimage deb
-          nix bundle -o "./${{ matrix.os }}-${{ matrix.flake }}-appimage" --bundler github:ralismark/nix-appimage ".#${{ matrix.flake }}"
-          cp "./${{ matrix.os }}-${{ matrix.flake }}-appimage" "./appimage/${{ matrix.flake }}-amd64.appimage"
-          nix bundle -o "./${{ matrix.os }}-${{ matrix.flake }}-deb" --bundler github:nixos/bundlers#toDEB ".#${{ matrix.flake }}"
-          cp "./${{ matrix.os }}-${{ matrix.flake }}-deb"/*.deb "./deb/${{ matrix.flake }}-amd64.deb"
-          nix run nixpkgs#tree
+          nix bundle -o "./${FLAKE}-appimage" --bundler github:ralismark/nix-appimage ".#${FLAKE}"
+          cp "./${FLAKE}-appimage" "./appimage/${FLAKE}-${ARCH}.appimage"
+          nix bundle -o "./${FLAKE}-deb" --bundler "github:nixos/bundlers#toDEB" ".#${FLAKE}"
+          cp "./${FLAKE}-deb"/*.deb "./deb/${FLAKE}-${ARCH}.deb"
 
-      - name: Build ${{ matrix.flake }} flake bundles for macos
-        if: ${{ matrix.os == 'macos-latest' }}
+      - name: Export ${{ matrix.flake }} nix-cart archive
+        env:
+          ARCH: ${{ steps.arch.outputs.arch }}
+          FLAKE: ${{ matrix.flake }}
         run: |
-          mkdir -p macos
-          nix run "github:niklaskorz/nix-bundle-darwin" -- -- -o "./${{ matrix.flake }}" .#${{ matrix.flake }}
-          tar chzvf "macos/${{ matrix.flake }}.tar.gz" "${{ matrix.flake }}"
-          nix run nixpkgs#tree
+          mkdir -p nix-cart
+          nix run "git+https://tangled.org/heywoodlh.io/nix-cart?rev=c389ab67e429926bdd1cad1c85a941237de48c66" -- \
+            export "path:${GITHUB_WORKSPACE}#${FLAKE}" "${GITHUB_WORKSPACE}/nix-cart/${FLAKE}-${ARCH}.tar.gz"
 
-      - uses: actions/upload-artifact@v4
-        if: ${{ matrix.os != 'macos-latest' }}
+      - name: Upload Linux bundles
+        uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.os }}-${{ matrix.flake }}
+          name: linux-${{ steps.arch.outputs.arch }}-${{ matrix.flake }}
           path: |
             ./appimage/*.appimage
             ./deb/*.deb
+            ./nix-cart/*.tar.gz
+          if-no-files-found: error
 
-      - uses: actions/upload-artifact@v4
-        if: ${{ matrix.os == 'macos-latest' }}
+  build-macos-bundles:
+    name: macos-latest ${{ matrix.flake }}
+    strategy:
+      fail-fast: false
+      matrix:
+        flake: [helix, fish, tmux, spindle-run]
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
         with:
-          name: ${{ matrix.os }}-${{ matrix.flake }}
+          persist-credentials: false
+
+      - name: Resolve bundle architecture
+        id: arch
+        run: |
+          case "${RUNNER_ARCH}" in
+            X64) echo "arch=amd64" >> "$GITHUB_OUTPUT" ;;
+            ARM64) echo "arch=arm64" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::Unsupported runner architecture: ${RUNNER_ARCH}"; exit 1 ;;
+          esac
+
+      - name: Login to Tailnet
+        uses: tailscale/github-action@v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+        with:
+          determinate: true
+
+      - name: Set up binary cache
+        env:
+          ATTIC_PUBKEY: ${{ secrets.ATTIC_LINUX_PUBKEY }}
+          ATTIC_CACHE: "http://attic/nixos"
+        run: |
+          sudo tee -a /etc/nix/nix.conf > /dev/null <<EOF
+          extra-substituters = $ATTIC_CACHE
+          extra-trusted-public-keys = $ATTIC_PUBKEY
+          EOF
+
+      - name: Build ${{ matrix.flake }} macOS bundle
+        env:
+          ARCH: ${{ steps.arch.outputs.arch }}
+          FLAKE: ${{ matrix.flake }}
+        run: |
+          mkdir -p macos
+          nix run "github:niklaskorz/nix-bundle-darwin" -- -- -o "./${FLAKE}" ".#${FLAKE}"
+          tar chzvf "macos/${FLAKE}-${ARCH}.tar.gz" "${FLAKE}"
+
+      - name: Export ${{ matrix.flake }} nix-cart archive
+        env:
+          ARCH: ${{ steps.arch.outputs.arch }}
+          FLAKE: ${{ matrix.flake }}
+        run: |
+          mkdir -p nix-cart
+          nix run "git+https://tangled.org/heywoodlh.io/nix-cart?rev=c389ab67e429926bdd1cad1c85a941237de48c66" -- \
+            export "path:${GITHUB_WORKSPACE}#${FLAKE}" "${GITHUB_WORKSPACE}/nix-cart/${FLAKE}-${ARCH}.tar.gz"
+
+      - name: Upload macOS bundles
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ steps.arch.outputs.arch }}-${{ matrix.flake }}
           path: |
             ./macos/*.tar.gz
+            ./nix-cart/*.tar.gz
+          if-no-files-found: error
+
+  build-nix-installers:
+    name: nix ${{ matrix.system }} installer
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: x86_64-linux
+            os: ubuntu-24.04
+          - system: aarch64-linux
+            os: ubuntu-24.04-arm
+    runs-on: ${{ matrix.os }}
+    env:
+      NIX_VERSION: "2.36.0"
+    steps:
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+        with:
+          determinate: true
+
+      - name: Fetch offline Nix installer
+        env:
+          SYSTEM: ${{ matrix.system }}
+        run: |
+          mkdir -p nix-installer
+          out="$(nix build --no-link --print-out-paths "github:NixOS/nix/${NIX_VERSION}#hydraJobs.binaryTarball.${SYSTEM}")"
+          cp "${out}"/*.tar.xz nix-installer/
+
+      - name: Upload nix installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: nix-installer-${{ matrix.system }}
+          path: ./nix-installer/*.tar.xz
+          if-no-files-found: error
 
   push-releases:
     name: Push releases
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    needs: [build-multiarch-bundles]
+    needs: [build-linux-bundles, build-macos-bundles, build-nix-installers]
     steps:
-      - name: Login to Tailnet
-        uses: tailscale/github-action@v3
-        with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
-          tags: tag:ci
-
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@main
-        with:
-          determinate: true
-
-      - name: Set up binary cache
-        env:
-          ATTIC_PUBKEY: ${{ secrets.ATTIC_LINUX_PUBKEY }}
-          ATTIC_CACHE: "http://attic/nixos"
-        run: |
-          sudo tee -a /etc/nix/nix.conf > /dev/null <<EOF
-          extra-substituters = $ATTIC_CACHE
-          extra-trusted-public-keys = $ATTIC_PUBKEY
-          EOF
-
       - name: Download bundles
         uses: actions/download-artifact@v5
+        with:
+          path: artifacts
 
-      - name: Show final structure of bundles
+      - name: Show downloaded bundles
+        run: find artifacts -type f -printf '%P\n' | sort
+
+      - name: Publish releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          nix run nixpkgs#tree
+          set -euo pipefail
+          shopt -s nullglob
 
-      - name: Create appimage release with flake executables
-        uses: ncipollo/release-action@v1.20.0
-        with:
-          artifacts: './*/appimage/*.appimage'
-          tag: "appimages"
-          allowUpdates: true
-          token: ${{ secrets.GITHUB_TOKEN }}
+          publish() {
+            tag="$1"
+            shift
+            files=("$@")
+            if [ "${#files[@]}" -eq 0 ]; then
+              echo "::error::No bundles found for release ${tag}"
+              return 1
+            fi
+            case "${tag}" in
+              nix-installer)
+                notes="Offline Nix installer tarballs. Extract, then run ./install --no-daemon as a normal user with a writable /nix (or ./install --daemon for a multi-user install on a systemd host). No network is needed: the tarball carries the Nix store closure. Enable flakes with 'experimental-features = nix-command flakes' in ~/.config/nix/nix.conf, then install bundles with nix-cart import <archive.tar.gz>."
+                ;;
+              *)
+                notes="Self-contained bundle executables (${tag})."
+                ;;
+            esac
+            gh release view "${tag}" > /dev/null 2>&1 ||
+              gh release create "${tag}" --title "${tag}" --notes "${notes}" --latest=false
+            gh release upload "${tag}" "${files[@]}" --clobber
+          }
 
-      - name: Create deb release with flake executables
-        uses: ncipollo/release-action@v1.20.0
-        with:
-          artifacts: "./*/deb/*.deb"
-          tag: "packages"
-          allowUpdates: true
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Create macos release with flake executables
-        uses: ncipollo/release-action@v1.20.0
-        with:
-          artifacts: './*/macos/*.tar.gz'
-          tag: "macos"
-          allowUpdates: true
-          token: ${{ secrets.GITHUB_TOKEN }}
+          publish appimages artifacts/*/appimage/*.appimage
+          publish packages artifacts/*/deb/*.deb
+          publish macos artifacts/*/macos/*.tar.gz
+          publish nix-cart artifacts/*/nix-cart/*.tar.gz
+          publish nix-installer artifacts/nix-installer-*/*.tar.xz

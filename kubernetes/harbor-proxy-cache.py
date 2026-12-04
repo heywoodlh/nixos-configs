@@ -31,9 +31,9 @@ def call(method, path, body=None):
         return err.code, err.read().decode(errors="replace")
 
 
-def require(status, what, ok=(200, 201)):
+def require(status, what, body=None, ok=(200, 201)):
     if status not in ok:
-        sys.exit("%s failed with HTTP %s" % (what, status))
+        sys.exit("%s failed with HTTP %s: %s" % (what, status, body))
 
 
 def find_registry(name):
@@ -70,14 +70,15 @@ def ensure(upstream):
         require(call("POST", "/registries", create)[0], "creating registry " + name)
         registry_id = find_registry(name)["id"]
 
-    status, _ = call("HEAD", "/projects?project_name=" + name)
-    if status == 404:
-        project = {"project_name": name, "registry_id": registry_id, "metadata": {"public": "true"}, "storage_limit": -1}
-        require(call("POST", "/projects", project)[0], "creating project " + name)
-        print("created proxy cache project %s -> %s" % (name, upstream["url"]))
-    else:
-        require(status, "checking project " + name)
+    status, projects = call("GET", "/projects?name=" + name + "&page_size=100")
+    require(status, "listing projects", projects)
+    if any(p.get("name") == name for p in projects or []):
         print("proxy cache project %s -> %s already exists" % (name, upstream["url"]))
+    else:
+        project = {"project_name": name, "registry_id": registry_id, "metadata": {"public": "true"}, "storage_limit": -1}
+        status, body = call("POST", "/projects", project)
+        require(status, "creating project " + name, body)
+        print("created proxy cache project %s -> %s" % (name, upstream["url"]))
 
 
 wait_for_core()

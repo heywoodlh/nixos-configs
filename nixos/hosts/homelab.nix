@@ -1,5 +1,4 @@
 {
-  config,
   pkgs,
   lib,
   ...
@@ -50,7 +49,6 @@ in {
     ./homelab-hardware.nix
     ../roles/monitoring/syslog-ng/server.nix
     ../roles/monitoring/syslog-ng/client.nix
-    ../roles/containers/k3s-server.nix
     ../roles/monitoring/osquery.nix
     ../roles/nixos/cache.nix
     ../roles/home-automation/homebridge.nix
@@ -111,13 +109,6 @@ in {
     "d /media/data-ssd/harbor/redis 0750 999 999 -"
   ];
 
-  environment.etc."rancher/k3s/registries.yaml".text = ''
-    mirrors:
-      "harbor.barn-banana.ts.net":
-        endpoint:
-          - "http://harbor.barn-banana.ts.net"
-  '';
-
   # Enable mullvad wireguard
   networking.wg-quick.interfaces = {
     mullvad = {
@@ -175,6 +166,109 @@ in {
   };
 
   heywoodlh.defaults.bluetooth = true;
+  heywoodlh.nixos.k3s = {
+    enable = true;
+    package = pkgs.k3s_1_34;
+    disable = ["traefik"];
+    clusterCidr = "10.42.0.0/16";
+    serviceCidr = "10.43.0.0/16";
+    nodeCidrMaskSize = 16;
+    nodeIp = "192.168.1.22";
+    tlsSans = ["homelab" "nix-nvidia" "100.108.77.60"];
+    clusterInterface = "tailscale0";
+    registries.mirrors = let
+      harbor = "http://127.0.0.1:30002";
+      proxy = project: {
+        endpoint = [harbor];
+        rewrite."^(.*)$" = "${project}/$1";
+      };
+    in {
+      "harbor.barn-banana.ts.net".endpoint = [harbor "http://harbor.barn-banana.ts.net"];
+      "docker.io" = proxy "dockerhub";
+      "ghcr.io" = proxy "ghcr";
+      "quay.io" = proxy "quay";
+    };
+    kubeconfigUser = "heywoodlh";
+    cleanupFailedAdmission = true;
+    nofileLimit = 9192;
+    kubelet = {
+      maxPods = 250;
+      systemReserved.memory = "40Gi";
+      kubeReserved.memory = "8Gi";
+      evictionHard = {
+        "memory.available" = "2Gi";
+        "nodefs.available" = "10%";
+        "imagefs.available" = "10%";
+      };
+      evictionSoft."memory.available" = "6Gi";
+      evictionSoftGracePeriod."memory.available" = "1m";
+      serializeImagePulls = false;
+      maxParallelImagePulls = 3;
+    };
+    shutdownGracePeriodByPodPriority = [
+      {
+        priority = 0;
+        seconds = 30;
+      }
+      {
+        priority = 100000;
+        seconds = 60;
+      }
+      {
+        priority = 2000000000;
+        seconds = 20;
+      }
+    ];
+    cascade = {
+      enable = true;
+      excludeNamespaces = [
+        "kube-system"
+        "kube-public"
+        "kube-node-lease"
+        "coredns"
+        "cert-manager"
+        "istio-system"
+        "tailscale"
+        "upbound-system"
+      ];
+      dependencies = [
+        {
+          namespace = "kube-system";
+          name = "onepassword-connect";
+        }
+        {
+          namespace = "kube-system";
+          name = "onepassword-connect-operator";
+        }
+        {
+          namespace = "tailscale";
+          name = "operator";
+        }
+        {
+          namespace = "kube-system";
+          kind = "daemonset";
+          name = "intel-gpu-plugin";
+        }
+        {
+          namespace = "istio-system";
+          name = "istiod";
+        }
+        {
+          namespace = "istio-system";
+          name = "plex-gateway";
+        }
+        {
+          namespace = "istio-system";
+          name = "immich-gateway";
+        }
+        {
+          namespace = "istio-system";
+          name = "immich-tailscale-gateway";
+        }
+      ];
+      nodeResources = ["gpu.intel.com/i915"];
+    };
+  };
 
   virtualisation.docker.enable = true;
   environment.systemPackages = with pkgs; [
@@ -259,7 +353,6 @@ in {
   in {
     after = mediaMounts;
     requires = mediaMounts;
-    restartTriggers = [config.environment.etc."rancher/k3s/registries.yaml".source];
   };
 
   # Use avahi for home-assistant service discovery

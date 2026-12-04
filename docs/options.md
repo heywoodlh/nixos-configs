@@ -710,7 +710,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/defaults\.nix](/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/defaults.nix)
+ - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults.nix)
 
 
 
@@ -1086,7 +1086,7 @@ User for heywoodlh configuration\.
 submodule
 
 *Declared by:*
- - [/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/defaults\.nix](/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/defaults.nix)
+ - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults.nix)
 
 
 
@@ -1110,7 +1110,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/defaults\.nix](/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/defaults.nix)
+ - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults.nix)
 
 
 
@@ -1134,7 +1134,7 @@ absolute path
 ```
 
 *Declared by:*
- - [/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/defaults\.nix](/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/defaults.nix)
+ - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults.nix)
 
 
 
@@ -1158,7 +1158,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/defaults\.nix](/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/defaults.nix)
+ - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults.nix)
 
 
 
@@ -1182,7 +1182,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/defaults\.nix](/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/defaults.nix)
+ - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults.nix)
 
 
 
@@ -1206,7 +1206,7 @@ signed integer
 ```
 
 *Declared by:*
- - [/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/defaults\.nix](/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/defaults.nix)
+ - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/defaults.nix)
 
 
 
@@ -1824,7 +1824,7 @@ string
 *Default:*
 
 ```nix
-"/nix/store/s66ia1ib9mwp5yjgk8q4h08j16vbllbg-tmux/bin/tmux"
+"/nix/store/9zwq83fgvz9m6iqxv6r2c5y11774w912-tmux/bin/tmux"
 ```
 
 *Declared by:*
@@ -1872,7 +1872,7 @@ signed integer
 *Default:*
 
 ```nix
-16
+14
 ```
 
 *Declared by:*
@@ -5211,7 +5211,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/nix-llama\.nix](/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/nix-llama.nix)
+ - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama.nix)
 
 
 
@@ -5235,7 +5235,7 @@ one of “auto”, “none”, “cuda”, “rocm”, “vulkan”, “metal”
 ```
 
 *Declared by:*
- - [/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/nix-llama\.nix](/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/nix-llama.nix)
+ - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama.nix)
 
 
 
@@ -5259,7 +5259,7 @@ null
 ```
 
 *Declared by:*
- - [/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/nix-llama\.nix](/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/nix-llama.nix)
+ - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama.nix)
 
 
 
@@ -5283,7 +5283,7 @@ attribute set
 ```
 
 *Declared by:*
- - [/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/nix-llama\.nix](/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/nix-llama.nix)
+ - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama.nix)
 
 
 
@@ -5307,7 +5307,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/nix-llama\.nix](/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/nix-llama.nix)
+ - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama.nix)
 
 
 
@@ -5331,7 +5331,7 @@ null
 ```
 
 *Declared by:*
- - [/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/nix-llama\.nix](/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/nix-llama.nix)
+ - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama.nix)
 
 
 
@@ -5355,7 +5355,7 @@ true
 ```
 
 *Declared by:*
- - [/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/nix-llama\.nix](/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/nix-llama.nix)
+ - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama.nix)
 
 
 
@@ -5379,7 +5379,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/nix-llama\.nix](/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/nix-llama.nix)
+ - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama.nix)
 
 
 
@@ -5403,7 +5403,7 @@ positive integer, meaning >0
 ```
 
 *Declared by:*
- - [/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/nix-llama\.nix](/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/nix-llama.nix)
+ - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama.nix)
 
 
 
@@ -5427,7 +5427,7 @@ Port nix-llama listens on\.
 ```
 
 *Declared by:*
- - [/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/nix-llama\.nix](/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/nix-llama.nix)
+ - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/nix-llama.nix)
 
 
 
@@ -5620,6 +5620,847 @@ string
 
 *Declared by:*
  - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/gaming\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/gaming.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.enable
+
+
+
+Run this host as a k3s server\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.package
+
+
+
+k3s package to run\.
+
+
+
+*Type:*
+package
+
+
+
+*Default:*
+
+```nix
+<derivation k3s-1.36.5+k3s1>
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.cascade\.enable
+
+
+
+Park unprioritized workloads (and any annotated
+heywoodlh\.io/cascade=always) at 0 replicas when the host shuts
+down; when k3s starts, wait for dependencies, then restore them one
+at a time, highest PriorityClass first\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.cascade\.calmTimeout
+
+
+
+Seconds to wait for node metrics and for CPU/memory to calm before moving on anyway\.
+
+
+
+*Type:*
+unsigned integer, meaning >=0
+
+
+
+*Default:*
+
+```nix
+300
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.cascade\.dependencies
+
+
+
+Workloads that must be ready before any parked workload is restored\.
+
+
+
+*Type:*
+list of (submodule)
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.cascade\.dependencies\.\*\.kind
+
+
+
+Workload kind of the dependency\.
+
+
+
+*Type:*
+one of “deployment”, “statefulset”, “daemonset”
+
+
+
+*Default:*
+
+```nix
+"deployment"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.cascade\.dependencies\.\*\.name
+
+
+
+Name of the dependency\.
+
+
+
+*Type:*
+string
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.cascade\.dependencies\.\*\.namespace
+
+
+
+Namespace of the dependency\.
+
+
+
+*Type:*
+string
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.cascade\.dependencyTimeout
+
+
+
+Total seconds to wait for dependencies before restoring anyway\.
+
+
+
+*Type:*
+unsigned integer, meaning >=0
+
+
+
+*Default:*
+
+```nix
+600
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.cascade\.drainTimeout
+
+
+
+Seconds the stop hook waits for parked pods to exit before k3s stops\.
+
+
+
+*Type:*
+unsigned integer, meaning >=0
+
+
+
+*Default:*
+
+```nix
+240
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.cascade\.excludeNamespaces
+
+
+
+Namespaces whose workloads are never parked\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[
+  "kube-system"
+  "kube-public"
+  "kube-node-lease"
+]
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.cascade\.failFast
+
+
+
+Give up on a restore once its pods stay in a crash loop or image/config error this many seconds (0 disables)\.
+
+
+
+*Type:*
+unsigned integer, meaning >=0
+
+
+
+*Default:*
+
+```nix
+120
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.cascade\.maxCpu
+
+
+
+Wait for node CPU at or below this percent before each restore (0 disables)\.
+
+
+
+*Type:*
+integer between 0 and 100 (both inclusive)
+
+
+
+*Default:*
+
+```nix
+70
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.cascade\.maxInflight
+
+
+
+Restored workloads allowed to be rolling out at once (1 restores one at a time)\.
+
+
+
+*Type:*
+positive integer, meaning >0
+
+
+
+*Default:*
+
+```nix
+4
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.cascade\.maxMemory
+
+
+
+Wait for node memory at or below this percent before each restore (0 disables)\.
+
+
+
+*Type:*
+integer between 0 and 100 (both inclusive)
+
+
+
+*Default:*
+
+```nix
+85
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.cascade\.nodeResources
+
+
+
+Extended resources a node must advertise before any parked workload is restored\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.cascade\.parkOnBoot
+
+
+
+Also park workloads at boot, so a start after a crash (which skips the stop hook) is cascaded too\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.cascade\.parkOnStop
+
+
+
+When the stop hook parks workloads: only when the host shuts down or
+reboots (k3s restarts leave containers running), on every k3s stop,
+or never\.
+
+
+
+*Type:*
+one of “shutdown”, “always”, “never”
+
+
+
+*Default:*
+
+```nix
+"shutdown"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.cascade\.rolloutTimeout
+
+
+
+Rollout timeout per restored workload\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+"10m"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.cascade\.settle
+
+
+
+Seconds to pause after starting each restored workload\.
+
+
+
+*Type:*
+unsigned integer, meaning >=0
+
+
+
+*Default:*
+
+```nix
+0
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.cleanupFailedAdmission
+
+
+
+Every 5 minutes, delete pods stuck in UnexpectedAdmissionError or Unknown (device plugin races)\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.clusterCidr
+
+
+
+Pod network CIDR\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.clusterInterface
+
+
+
+Interface other cluster nodes connect over; it is trusted and gets the k3s cluster ports\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.disable
+
+
+
+Packaged k3s components to disable (e\.g\. traefik)\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.extraFlags
+
+
+
+Additional flags passed to k3s\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.kubeconfigUser
+
+
+
+User who gets a copy of the admin kubeconfig at /opt/k3s/config\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.kubelet
+
+
+
+KubeletConfiguration settings, merged over the module defaults\.
+
+
+
+*Type:*
+YAML 1\.1 value
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.nodeCidrMaskSize
+
+
+
+Size of the pod CIDR assigned to each node\.
+
+
+
+*Type:*
+null or (positive integer, meaning >0)
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.nodeIp
+
+
+
+IP address the node advertises\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.nofileLimit
+
+
+
+Open file limit for every login session\.
+
+
+
+*Type:*
+null or (positive integer, meaning >0)
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.registries
+
+
+
+Contents of /etc/rancher/k3s/registries\.yaml (mirrors, rewrites, auth); k3s restarts when it changes\.
+
+
+
+*Type:*
+YAML 1\.1 value
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.serviceCidr
+
+
+
+Service network CIDR\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.shutdownGracePeriodByPodPriority
+
+
+
+Graceful node shutdown groups; logind waits for their total\.
+
+
+
+*Type:*
+list of (submodule)
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.shutdownGracePeriodByPodPriority\.\*\.priority
+
+
+
+Lowest pod priority in this shutdown group\.
+
+
+
+*Type:*
+signed integer
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.shutdownGracePeriodByPodPriority\.\*\.seconds
+
+
+
+Grace period for pods in this group during node shutdown\.
+
+
+
+*Type:*
+unsigned integer, meaning >=0
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
+
+
+
+## heywoodlh\.nixos\.k3s\.tlsSans
+
+
+
+Extra hostnames or IPs for the API server certificate\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/k3s.nix)
 
 
 
@@ -6445,8 +7286,6 @@ submodule
 
 ## heywoodlh\.nixos\.spotifyd\.ports\.mdns
 
-
-
 UDP port used for mDNS service advertisement\.
 
 
@@ -7073,7 +7912,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/sshd\.nix](/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/sshd.nix)
+ - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/sshd\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/sshd.nix)
 
 
 
@@ -7169,7 +8008,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/stylix\.nix](/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/stylix.nix)
+ - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/stylix\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/stylix.nix)
 
 
 
@@ -7193,7 +8032,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/stylix\.nix](/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/stylix.nix)
+ - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/stylix\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/stylix.nix)
 
 
 
@@ -7217,7 +8056,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/stylix\.nix](/nix/store/igjk41fsc9lhbpx1wakbm0lhlp9z2vrl-source/base/stylix.nix)
+ - [/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/stylix\.nix](/nix/store/cin9wc8na1s4ipasix5ibl8jcndmwi03-source/base/stylix.nix)
 
 
 
@@ -7326,6 +8165,8 @@ search-tui.packages.${pkgs.stdenv.hostPlatform.system}.default
 
 
 ## programs\.search-tui\.settings
+
+
 
 Configuration written to ` $XDG_CONFIG_HOME/search-tui/config.toml `\.
 Every key of the TOML config file is supported; run

@@ -97,13 +97,6 @@ spec:
             - name: server
               containerPort: 8765
               protocol: TCP
-          resources:
-            requests:
-              cpu: 0.5
-              memory: 512Mi
-            limits:
-              cpu: 1
-              memory: 1Gi
           livenessProbe:
             httpGet:
               path: /
@@ -112,7 +105,6 @@ spec:
             httpGet:
               path: /
               port: 8765
-          resources: {}
           volumeMounts:
             - name: motioneye-data
               mountPath: /etc/motioneye

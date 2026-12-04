@@ -80,8 +80,6 @@ spec:
             - name: torrc
               mountPath: /etc/tor/torrc
               subPath: torrc
-          resources:
-            {}
       volumes:
         - name: torrc
           configMap:

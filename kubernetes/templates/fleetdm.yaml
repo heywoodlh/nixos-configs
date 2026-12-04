@@ -67,13 +67,6 @@ spec:
           value: "http://ntfy.default.svc.cluster.local"
         - name: NTFY_TOPIC
           value: "security-notifications"
-        resources:
-          requests:
-            cpu: 25m
-            memory: 32Mi
-          limits:
-            cpu: 250m
-            memory: 128Mi
 ---
 apiVersion: v1
 kind: Service
@@ -201,6 +194,7 @@ spec:
       labels:
         app: fleet-mysql
     spec:
+      terminationGracePeriodSeconds: 120
       containers:
       - name: fleet-mysql
         image: @mysql_image@
@@ -244,6 +238,7 @@ spec:
       labels:
         app: fleet-redis
     spec:
+      terminationGracePeriodSeconds: 120
       containers:
       - name: fleet-redis
         image: @redis_image@

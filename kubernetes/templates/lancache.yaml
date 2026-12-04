@@ -48,13 +48,6 @@ spec:
               protocol: UDP
             - containerPort: 53
               protocol: TCP
-          resources:
-            requests:
-              cpu: 10m
-              memory: 32Mi
-            limits:
-              cpu: 100m
-              memory: 128Mi
       restartPolicy: Always
 ---
 apiVersion: v1
@@ -129,13 +122,6 @@ spec:
               protocol: TCP
             - containerPort: 443
               protocol: TCP
-          resources:
-            requests:
-              cpu: 10m
-              memory: 512Mi
-            limits:
-              cpu: "2"
-              memory: 3Gi
           volumeMounts:
             - mountPath: /data/cache
               name: monolithic-cache

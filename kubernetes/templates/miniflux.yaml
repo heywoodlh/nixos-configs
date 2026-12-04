@@ -24,6 +24,7 @@ spec:
       labels:
         app: miniflux-db
     spec:
+      terminationGracePeriodSeconds: 120
       nodeSelector:
         kubernetes.io/hostname: @nodename@
       containers:

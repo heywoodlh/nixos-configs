@@ -19,85 +19,16 @@ metadata:
   name: cleanup
 rules:
   - apiGroups: [""]
+    resources: ["namespaces"]
+    verbs: ["list"]
+  - apiGroups: [""]
     resources: ["pods"]
     verbs: ["list", "delete"]
 ---
-# Keep this list in sync with NAMESPACES in the CronJob below.
 apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
+kind: ClusterRoleBinding
 metadata:
   name: cleanup
-  namespace: admin
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: cleanup
-subjects:
-  - kind: ServiceAccount
-    name: cleanup
-    namespace: cleanup
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: cleanup
-  namespace: cert-manager
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: cleanup
-subjects:
-  - kind: ServiceAccount
-    name: cleanup
-    namespace: cleanup
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: cleanup
-  namespace: cloudflared
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: cleanup
-subjects:
-  - kind: ServiceAccount
-    name: cleanup
-    namespace: cleanup
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: cleanup
-  namespace: default
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: cleanup
-subjects:
-  - kind: ServiceAccount
-    name: cleanup
-    namespace: cleanup
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: cleanup
-  namespace: media
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: cleanup
-subjects:
-  - kind: ServiceAccount
-    name: cleanup
-    namespace: cleanup
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: cleanup
-  namespace: monitoring
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
@@ -140,10 +71,12 @@ spec:
               args:
                 - |
                   set -u
-                  # Terminal phases only: Running/CrashLoopBackOff pods are never
-                  # touched, so a crash loop keeps being visible (and alertable).
-                  for ns in $NAMESPACES; do
-                    for phase in Succeeded Failed; do
+                  # Terminal phases in every namespace. Running (incl.
+                  # CrashLoopBackOff) and Pending (incl. ImagePullBackOff) are
+                  # live pods of live workloads: deleting them only makes the
+                  # controller recreate them, so they are never touched.
+                  for ns in $(kubectl get namespaces -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}'); do
+                    for phase in Succeeded Failed Unknown; do
                       for pod in $(kubectl -n "$ns" get pods \
                         --field-selector "status.phase=$phase" \
                         -l 'cleanup.heywoodlh.com/skip!=true' \
@@ -155,17 +88,8 @@ spec:
                     done
                   done
               env:
-                - name: NAMESPACES
-                  value: "admin cert-manager cloudflared default media monitoring"
                 - name: HOME
                   value: "/tmp"
-              resources:
-                requests:
-                  cpu: 10m
-                  memory: 32Mi
-                limits:
-                  cpu: 200m
-                  memory: 128Mi
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true

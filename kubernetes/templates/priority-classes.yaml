@@ -1,0 +1,91 @@
+---
+# Ordered per the priorities in issue #221: lower numbers are preempted first.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: media
+value: 1000000
+preemptionPolicy: PreemptLowerPriority
+globalDefault: false
+description: "Plex and the rest of the media stack."
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: tailscale
+value: 900000
+preemptionPolicy: PreemptLowerPriority
+globalDefault: false
+description: "Tailscale operator and tailnet DNS bridge."
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: syncthing
+value: 800000
+preemptionPolicy: PreemptLowerPriority
+globalDefault: false
+description: "Syncthing."
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: attic
+value: 700000
+preemptionPolicy: PreemptLowerPriority
+globalDefault: false
+description: "Attic binary cache."
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: cloudflared
+value: 600000
+preemptionPolicy: PreemptLowerPriority
+globalDefault: false
+description: "Cloudflare tunnel."
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: ntfy
+value: 500000
+preemptionPolicy: PreemptLowerPriority
+globalDefault: false
+description: "ntfy notifications."
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: immich
+value: 400000
+preemptionPolicy: PreemptLowerPriority
+globalDefault: false
+description: "Immich and its database, cache, and ML service."
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: mail
+value: 300000
+preemptionPolicy: PreemptLowerPriority
+globalDefault: false
+description: "Proton Mail bridge and DavMail."
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: beeper
+value: 200000
+preemptionPolicy: PreemptLowerPriority
+globalDefault: false
+description: "Beeper bridges."
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: duplicati
+value: 100000
+preemptionPolicy: PreemptLowerPriority
+globalDefault: false
+description: "Duplicati backups."

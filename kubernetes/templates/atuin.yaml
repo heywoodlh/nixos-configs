@@ -50,13 +50,6 @@ spec:
                 # This ensures graceful shutdown see: https://stackoverflow.com/a/75829325/3437018
                 # Potentially consider using a `StatefulSet` instead of a `Deployment`
                 command: ["/usr/local/bin/pg_ctl stop -D /var/lib/postgresql/data -w -t 60 -m fast"]
-          resources:
-            requests:
-              cpu: 100m
-              memory: 100Mi
-            limits:
-              cpu: 250m
-              memory: 600Mi
           volumeMounts:
             - mountPath: /var/lib/postgresql/data/
               name: database
@@ -100,13 +93,6 @@ spec:
           name: atuin
           ports:
             - containerPort: 8888
-          resources:
-            limits:
-              cpu: 250m
-              memory: 1Gi
-            requests:
-              cpu: 250m
-              memory: 1Gi
           volumeMounts:
             - mountPath: /config
               name: atuin

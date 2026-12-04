@@ -6,6 +6,8 @@ metadata:
     app: immich-machine-learning
   name: immich-machine-learning
   namespace: @namespace@
+  annotations:
+    heywoodlh.io/cascade: always
 spec:
   replicas: 1
   selector:
@@ -18,6 +20,7 @@ spec:
       labels:
         app: immich-machine-learning
     spec:
+      priorityClassName: immich
       automountServiceAccountToken: false
       containers:
         - env:
@@ -42,7 +45,6 @@ spec:
               memory: 1024Mi
             limits:
               gpu.intel.com/i915: "1"
-              cpu: "2"
               memory: 2048Mi
       restartPolicy: Always
       volumes:

@@ -55,8 +55,6 @@ spec:
           env:
             - name: ACTUAL_PORT
               value: "5006"
-          resources:
-            {}
           volumeMounts:
             - name: datadir
               mountPath: /data

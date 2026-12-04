@@ -59,5 +59,3 @@ spec:
             - name: iperf
               containerPort: 5201
               protocol: TCP
-          resources:
-            {}

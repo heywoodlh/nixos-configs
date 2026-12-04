@@ -4098,6 +4098,12 @@ spec:
       containers:
       - name: longhorn-manager
         image: longhornio/longhorn-manager:v@version@
+        resources:
+          requests:
+            cpu: "25m"
+            memory: "64Mi"
+          limits:
+            memory: "512Mi"
         imagePullPolicy: IfNotPresent
         securityContext:
           privileged: true
@@ -4209,6 +4215,12 @@ spec:
       containers:
         - name: longhorn-driver-deployer
           image: longhornio/longhorn-manager:v@version@
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              memory: "512Mi"
           imagePullPolicy: IfNotPresent
           command:
           - longhorn-manager
@@ -4286,6 +4298,12 @@ spec:
       containers:
       - name: longhorn-ui
         image: longhornio/longhorn-ui:v@version@
+        resources:
+          requests:
+            cpu: "25m"
+            memory: "64Mi"
+          limits:
+            memory: "512Mi"
         imagePullPolicy: IfNotPresent
         volumeMounts:
         - name : nginx-cache

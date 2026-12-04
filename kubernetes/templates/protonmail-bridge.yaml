@@ -16,10 +16,17 @@ spec:
       labels:
         app: protonmail-bridge
     spec:
+      priorityClassName: mail
       nodeSelector:
         kubernetes.io/hostname: @nodename@
       containers:
       - image: @image@
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "128Mi"
+          limits:
+            memory: "1Gi"
         name: protonmail-bridge
         ports:
         - name: smtp
@@ -77,10 +84,17 @@ spec:
       labels:
         app: ferroxide
     spec:
+      priorityClassName: mail
       nodeSelector:
         kubernetes.io/hostname: homelab
       containers:
       - image: @ferroxide_image@
+        resources:
+          requests:
+            cpu: "25m"
+            memory: "64Mi"
+          limits:
+            memory: "512Mi"
         name: ferroxide
         command: [ "/bin/bash", "-c", "--" ]
         args: [ "ferroxide -config-home /config -carddav-host 0.0.0.0 -caldav-host 0.0.0.0 -disable-imap -disable-smtp serve" ]

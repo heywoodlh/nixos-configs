@@ -167,7 +167,10 @@
               tls.enabled = false;
               lapi = {
                 resources = {
-                  limits = null;
+                  limits = {
+                    cpu = "200m";
+                    memory = "256Mi";
+                  };
                   requests = {
                     cpu = "10m";
                     memory = "64Mi";
@@ -203,7 +206,10 @@
               nameOverride = "crowdsec-bouncer";
               image.tag = "v0.8.1";
               resources = {
-                limits = null;
+                limits = {
+                  cpu = "200m";
+                  memory = "256Mi";
+                };
                 requests = {
                   cpu = "10m";
                   memory = "64Mi";
@@ -230,12 +236,15 @@
           values = {
             # ClusterIP only: the operator reaches it in-cluster, so no node port is published.
             service.type = "ClusterIP";
-            # op connect server create k3s-cluster --vaults Kubernetes && mv 1password-credentials.json /tmp/
-            connect.credentials = builtins.readFile /tmp/1password-credentials.json;
+            # Secrets op-credentials and onepassword-token live only in the cluster, never in this render.
+            # Recover credentials: kubectl -n kube-system get secret op-credentials -o jsonpath='{.data.1password-credentials\.json}' | base64 -d | base64 -d > 1password-credentials.json
+            # Recover token: kubectl -n kube-system get secret onepassword-token -o jsonpath='{.data.token}' | base64 -d > token.txt
+            # New cluster: kubectl -n kube-system create secret generic op-credentials --from-literal=1password-credentials.json="$(base64 -w0 1password-credentials.json)"
+            # New cluster: kubectl -n kube-system create secret generic onepassword-token --from-file=token=token.txt
+            connect.priorityClassName = "system-cluster-critical";
             operator = {
               create = true;
-              # op connect token create --server k3s-cluster --vault Kubernetes k3s-cluster > /tmp/token.txt
-              token.value = builtins.readFile /tmp/token.txt;
+              priorityClassName = "system-cluster-critical";
               # Automatically restart the operator if secrets are updated
               autoRestart = true;
             };
@@ -716,6 +725,9 @@
           replicas = 1;
           nodename = "homelab";
         };
+        limit-ranges = mkKubeDrv "limit-ranges" {
+          src = ./templates/limit-ranges.yaml;
+        };
         lmstudio = mkKubeDrv "lmstudio" {
           src = ./templates/lmstudio.yaml;
           namespace = "machine-learning";
@@ -981,6 +993,9 @@
           hostmediafolder = "/media/home-media/disk3/youtube";
           nodename = "homelab";
         };
+        priority-classes = mkKubeDrv "priority-classes" {
+          src = ./templates/priority-classes.yaml;
+        };
         # Ensure to deploy prometheus-blackbox-exporter first
         prometheus = kubelib.buildHelmChart {
           name = "prometheus";
@@ -1188,7 +1203,19 @@
           name = "tailscale-operator";
           chart = (nixhelm.charts {inherit pkgs;})."tailscale".tailscale-operator;
           namespace = "tailscale";
-          values = {};
+          values = {
+            operator.priorityClassName = "tailscale";
+            operator.resources = {
+              requests = {
+                cpu = "50m";
+                memory = "128Mi";
+              };
+              limits = {
+                cpu = "500m";
+                memory = "512Mi";
+              };
+            };
+          };
         };
         tailscale-mullvad-socks-router = mkKubeDrv "tailscale-mullvad-socks-router" {
           src = ./templates/mullvad-socks-router.yaml;

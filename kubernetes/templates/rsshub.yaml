@@ -60,6 +60,7 @@ spec:
       labels:
         app: rsshub-redis
     spec:
+      terminationGracePeriodSeconds: 120
       nodeSelector:
         kubernetes.io/hostname: @nodename@
       containers:

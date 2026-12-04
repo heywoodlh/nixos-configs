@@ -483,8 +483,6 @@ spec:
             - name: sshd
               containerPort: 22
               protocol: TCP
-          resources:
-            {}
           volumeMounts:
             - name: dev-nix
               mountPath: /nix

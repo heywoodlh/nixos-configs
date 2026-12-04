@@ -84,13 +84,6 @@ spec:
               protocol: UDP
             - containerPort: 25575
               protocol: TCP
-          resources:
-            limits:
-              cpu: 2000m
-              memory: 4Gi
-            requests:
-              cpu: 500m
-              memory: 500Mi
           volumeMounts:
             - mountPath: /palworld
               name: palworld-claim0

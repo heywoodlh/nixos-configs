@@ -23,7 +23,6 @@ applications=(
   "ersatztv"
   "grafana"
   "harbor"
-  "gods-eye-view"
   "healthchecks"
   "homepage"
   "home-assistant"
@@ -37,31 +36,27 @@ applications=(
   "juabsd-forwarder"
   "kodus"
   "lancache"
+  "limit-ranges"
   "lmstudio"
   "media"
   "metasploit"
   "meshtastic"
-  "minecraft-bedrock"
-  "minecraft-java"
   "miniflux"
   "namespaces"
   "nfcapd"
   "nomad"
   "ntfy"
   "nuclei"
-  "open-webui"
-  "palworld"
   "pinchflat"
+  "priority-classes"
   "prometheus"
   "protonmail-bridge"
-  "redm"
   "rocketchat"
   "rsshub"
   "rustdesk"
   "rustdesk-web"
   "samplicator"
   "scrutiny-proxy"
-  "skyrim-together"
   "spindle"
   "silverbullet"
   "syncthing"
@@ -73,29 +68,33 @@ applications=(
   "yattee"
 )
 
-set -ex
+set -e
 
-error="false"
 if [[ -n "${1}" ]]
 then
-    applications=("${1}")
-else
-    rm -rf "${root_dir}/manifests"
+    out="$(nix build --no-link --print-out-paths "${root_dir}#${1}")"
+    cat "${out}"
+    exit 0
 fi
+
+set -x
+rm -rf "${root_dir}/manifests"
 mkdir -p "${root_dir}/manifests"
 
+installables=()
 for app in "${applications[@]}"
 do
-    #nix build --option substitute false "${root_dir}#${app}"
-    nix build "${root_dir}#${app}" || error="true"
-    cp ./result "${root_dir}/manifests/${app}.yaml" || error="true" # Copy file instead of using symlink
-    chmod 644 "${root_dir}/manifests/${app}.yaml" || error="true"
+    installables+=("${root_dir}#${app}")
+done
 
-    # Halt if failure encountered
-    if [[ "${error}" == "true" ]]
-    then
-      printf "Error processing app \"%s\", halting execution\n" "${app}"
-      rm -f "${root_dir}/manifests/${app}.yaml"
-      exit 1
-    fi
+if ! results="$(nix build --no-link --json "${installables[@]}")"
+then
+    printf "Error rendering manifests, halting execution\n"
+    exit 1
+fi
+
+for i in "${!applications[@]}"
+do
+    out="$(jq -r ".[${i}].outputs.out" <<<"${results}")"
+    install -m 644 "${out}" "${root_dir}/manifests/${applications[${i}]}.yaml"
 done

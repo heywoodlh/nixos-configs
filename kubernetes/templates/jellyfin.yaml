@@ -76,7 +76,6 @@ spec:
               name: config
             - mountPath: /media
               name: media
-          resources: {}
       volumes:
       - name: config
         persistentVolumeClaim:

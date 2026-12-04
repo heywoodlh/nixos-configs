@@ -1017,7 +1017,6 @@ items:
             name: metrics
           resources:
             limits:
-              cpu: 20m
               memory: 1Gi
             requests:
               cpu: 10m
@@ -1099,7 +1098,6 @@ items:
               port: 8082
           resources:
             limits:
-              cpu: 300m
               memory: 4Gi
             requests:
               cpu: 100m
@@ -1188,7 +1186,6 @@ items:
             periodSeconds: 10
           resources:
             limits:
-              cpu: 200m
               memory: 512Mi
             requests:
               cpu: 5m

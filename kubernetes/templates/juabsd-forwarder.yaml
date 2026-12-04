@@ -130,13 +130,6 @@ spec:
           mountPath: /dev/net/tun
         securityContext:
           privileged: true
-        resources:
-          requests:
-            cpu: 50m
-            memory: 64Mi
-          limits:
-            cpu: 200m
-            memory: 256Mi
       - name: forwarder
         image: "@forwarder_image@"
         command: ["caddy"]
@@ -159,13 +152,6 @@ spec:
           readOnlyRootFilesystem: true
           capabilities:
             drop: ["ALL"]
-        resources:
-          requests:
-            cpu: 10m
-            memory: 16Mi
-          limits:
-            cpu: 100m
-            memory: 64Mi
       volumes:
       - name: dev-net-tun
         hostPath:

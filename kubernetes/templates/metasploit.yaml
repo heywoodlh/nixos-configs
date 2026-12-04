@@ -125,8 +125,6 @@ spec:
               value: "metasploit-db.@namespace@.svc.cluster.local"
             - name: DB_PORT
               value: "5432"
-          resources:
-            {}
           volumeMounts:
             - name: nix-store
               mountPath: /nix
@@ -170,6 +168,7 @@ spec:
         app.kubernetes.io/name: metasploit-db
         app.kubernetes.io/instance: metasploit-db
     spec:
+      terminationGracePeriodSeconds: 120
       securityContext:
         {}
       containers:
@@ -199,8 +198,6 @@ spec:
                   name: metasploit-secrets
                   key: database-password
                   optional: false
-          resources:
-            {}
           volumeMounts:
             - name: db-data
               mountPath: /var/lib/postgresql/data

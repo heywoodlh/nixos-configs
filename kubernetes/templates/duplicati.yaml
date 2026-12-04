@@ -64,6 +64,7 @@ spec:
       labels:
         app: duplicati
     spec:
+      priorityClassName: duplicati
       nodeSelector:
         kubernetes.io/hostname: @nodename@
       serviceAccountName: duplicati
@@ -79,7 +80,6 @@ spec:
               cpu: 100m
               memory: 4Gi
             limits:
-              cpu: "4"
               memory: 24Gi
           volumeMounts:
             - mountPath: /config

@@ -119,10 +119,6 @@ spec:
       - name: minecraft-bedrock
         image: "@image@"
         imagePullPolicy: Always
-        resources:
-          requests:
-            cpu: 500m
-            memory: 512Mi
         ports:
         - name: minecraft
           containerPort: 19132

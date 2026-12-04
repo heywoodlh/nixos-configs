@@ -68,12 +68,8 @@ spec:
               mountPath: /config
           resources:
             requests:
-              cpu: "1000m"
-              memory: "12Gi"
               gpu.intel.com/i915: "1"
             limits:
-              cpu: "8"
-              memory: "32Gi"
               gpu.intel.com/i915: "1"
           startupProbe:
             httpGet:

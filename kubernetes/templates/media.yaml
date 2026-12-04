@@ -116,6 +116,7 @@ metadata:
   name: plex
   namespace: @namespace@
   annotations:
+    heywoodlh.io/cascade: always
     operator.1password.io/auto-restart: "true"
 spec:
   replicas: @replicas@
@@ -129,6 +130,7 @@ spec:
       labels:
         app: plex
     spec:
+      priorityClassName: media
       automountServiceAccountToken: false
       nodeSelector:
         kubernetes.io/hostname: @nodename@
@@ -190,8 +192,11 @@ spec:
         # GPU acceleration
         resources:
           requests:
+            cpu: "1"
+            memory: "2Gi"
             gpu.intel.com/i915: "1"
           limits:
+            memory: "12Gi"
             gpu.intel.com/i915: "1"
       volumes:
       - name: plex-config
@@ -259,10 +264,17 @@ spec:
       labels:
         app: radarr
     spec:
+      priorityClassName: media
       nodeSelector:
         kubernetes.io/hostname: @nodename@
       containers:
       - image: @radarr_image@
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "128Mi"
+          limits:
+            memory: "1Gi"
         name: radarr
         ports:
         - name: http
@@ -326,10 +338,17 @@ spec:
       labels:
         app: sonarr
     spec:
+      priorityClassName: media
       nodeSelector:
         kubernetes.io/hostname: @nodename@
       containers:
       - image: @sonarr_image@
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "128Mi"
+          limits:
+            memory: "1Gi"
         name: sonarr
         ports:
         - name: http
@@ -399,10 +418,17 @@ spec:
       labels:
         app: sabnzbd
     spec:
+      priorityClassName: media
       nodeSelector:
         kubernetes.io/hostname: @nodename@
       containers:
       - image: @sabnzbd_image@
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "256Mi"
+          limits:
+            memory: "4Gi"
         name: sabnzbd
         ports:
         - name: http
@@ -466,10 +492,17 @@ spec:
       labels:
         app: readarr
     spec:
+      priorityClassName: media
       nodeSelector:
         kubernetes.io/hostname: @nodename@
       containers:
       - image: @readarr_image@
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "128Mi"
+          limits:
+            memory: "1Gi"
         name: readarr
         ports:
         - name: http
@@ -533,10 +566,17 @@ spec:
       labels:
         app: lidarr
     spec:
+      priorityClassName: media
       nodeSelector:
         kubernetes.io/hostname: @nodename@
       containers:
       - image: @lidarr_image@
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "128Mi"
+          limits:
+            memory: "1Gi"
         name: lidarr
         ports:
         - name: http
@@ -617,10 +657,17 @@ spec:
       labels:
         app: tautulli
     spec:
+      priorityClassName: media
       nodeSelector:
         kubernetes.io/hostname: @nodename@
       containers:
       - image: @tautulli_image@
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "128Mi"
+          limits:
+            memory: "1Gi"
         name: tautulli
         ports:
         - name: http
@@ -680,10 +727,17 @@ spec:
       labels:
         app: qbittorrent
     spec:
+      priorityClassName: media
       nodeSelector:
         kubernetes.io/hostname: @nodename@
       containers:
       - image: @qbittorrent_image@
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "256Mi"
+          limits:
+            memory: "4Gi"
         name: qbittorrent
         ports:
         - name: http
@@ -766,6 +820,7 @@ spec:
       labels:
         app: libation
     spec:
+      priorityClassName: media
       securityContext:
         runAsUser: 995
         runAsGroup: 995
@@ -774,6 +829,12 @@ spec:
         kubernetes.io/hostname: @nodename@
       containers:
       - image: @libation_image@
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "128Mi"
+          limits:
+            memory: "1Gi"
         name: libation
         # For setting up the account initially
         # I couldn't get this to work, so I just logged in via desktop app and copied `~/.local/share/Libation` (Linux path) contents to `/config` in pod
@@ -831,6 +892,7 @@ spec:
       labels:
         app: seerr
     spec:
+      priorityClassName: media
       securityContext:
         runAsUser: @media_uid@
         runAsGroup: @media_uid@
@@ -839,6 +901,12 @@ spec:
         kubernetes.io/hostname: @nodename@
       containers:
       - image: @seerr_image@
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "128Mi"
+          limits:
+            memory: "1Gi"
         name: seerr
         ports:
         - name: http
@@ -891,6 +959,8 @@ metadata:
     app: tdarr
   name: tdarr
   namespace: @namespace@
+  annotations:
+    heywoodlh.io/cascade: always
 spec:
   replicas: @replicas@
   selector:
@@ -901,6 +971,7 @@ spec:
       labels:
         app: tdarr
     spec:
+      priorityClassName: media
       nodeSelector:
         kubernetes.io/hostname: @nodename@
       containers:
@@ -944,7 +1015,6 @@ spec:
             cpu: 100m
             memory: 256Mi
           limits:
-            cpu: "1"
             memory: 2Gi
       - image: @tdarr_node_image@
         name: tdarr-node
@@ -980,7 +1050,6 @@ spec:
             memory: 512Mi
             gpu.intel.com/i915: "1"
           limits:
-            cpu: "4"
             memory: 4Gi
             gpu.intel.com/i915: "1"
       volumes:

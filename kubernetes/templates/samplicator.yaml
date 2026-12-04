@@ -165,8 +165,6 @@ spec:
             - name: netflow
               containerPort: 9995
               protocol: TCP
-          resources:
-            {}
           volumeMounts:
             - name: samplicator-conf
               mountPath: /etc/samplicator.conf

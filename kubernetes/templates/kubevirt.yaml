@@ -7895,6 +7895,8 @@ spec:
           initialDelaySeconds: 5
           timeoutSeconds: 10
         resources:
+          limits:
+            memory: "512Mi"
           requests:
             cpu: 10m
             memory: 450Mi
@@ -8311,6 +8313,12 @@ spec:
       containers:
         - name: kubevirtmgr
           image: kubevirtmanager/kubevirt-manager:1.5.0
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              memory: "512Mi"
           imagePullPolicy: IfNotPresent
           ports:
           - name: http

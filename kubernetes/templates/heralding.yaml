@@ -175,8 +175,6 @@ spec:
             - name: vnc
               containerPort: 5900
               protocol: TCP
-          resources:
-            {}
       volumes:
         - name: heralding-log
           emptyDir:

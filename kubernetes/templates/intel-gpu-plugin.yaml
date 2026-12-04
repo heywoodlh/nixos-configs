@@ -21,6 +21,7 @@ spec:
       labels:
         app: intel-gpu-plugin
     spec:
+      priorityClassName: system-node-critical
       nodeSelector:
         intel.feature.node.kubernetes.io/gpu: "true"
       containers:
@@ -39,7 +40,6 @@ spec:
             cpu: 40m
             memory: 45Mi
           limits:
-            cpu: 100m
             memory: 90Mi
         volumeMounts:
         - name: devfs

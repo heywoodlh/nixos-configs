@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const kubeDir = resolve(import.meta.dirname, "..");
-const rootDir = resolve(kubeDir, "..", "..");
+let rootDir = kubeDir;
+while (!existsSync(resolve(rootDir, "home/base.nix")) && rootDir !== "/") {
+  rootDir = resolve(rootDir, "..");
+}
 const template = readFileSync(resolve(kubeDir, "templates/lmstudio.yaml"), "utf8");
 const flake = readFileSync(resolve(kubeDir, "flake.nix"), "utf8");
 const render = readFileSync(resolve(kubeDir, "render.sh"), "utf8");
@@ -21,10 +24,8 @@ assert.match(template, /lms server start --port 1234 --bind 0\.0\.0\.0/);
 assert.match(template, /exec tail -f \/dev\/null/);
 assert.doesNotMatch(template, /exec lms server start/);
 assert.match(template, /name: AUTO_GPU/);
-assert.match(template, /cpu: "1000m"/);
-assert.match(template, /memory: "12Gi"/);
-assert.match(template, /cpu: "8"/);
-assert.match(template, /memory: "32Gi"/);
+assert.match(template, /limits:\n\s+gpu\.intel\.com\/i915: "1"/);
+assert.doesNotMatch(template, /^\s+(cpu|memory): /m, "lmstudio is not prioritized");
 assert.match(flake, /lmstudio = mkKubeDrv "lmstudio"/);
 assert.match(flake, /model = "google\/gemma-4-e4b"/);
 assert.match(render, /"lmstudio"/);
@@ -32,4 +33,4 @@ assert.doesNotMatch(render, /"llama-swap"/);
 assert.match(homeBase, /pi\.extraConf =/);
 assert.match(homeBase, /homelab =/);
 assert.match(homeBase, /baseUrl = "http:\/\/llm\.barn-banana\.ts\.net\/v1"/);
-assert.match(llmModule, /providers = .*cfg\.pi\.extraConf/s);
+assert.match(llmModule, /providers =\s*[\s\S]*?cfg\.pi\.extraConf/);

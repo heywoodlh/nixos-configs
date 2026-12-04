@@ -107,3 +107,74 @@ spec:
           volumes:
             - name: tmp
               emptyDir: {}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: gpu-heal
+  namespace: @namespace@
+spec:
+  schedule: "*/15 * * * *"
+  timeZone: America/Denver
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      ttlSecondsAfterFinished: 3600
+      backoffLimit: 0
+      activeDeadlineSeconds: 240
+      template:
+        metadata:
+          labels:
+            app: gpu-heal
+        spec:
+          restartPolicy: Never
+          serviceAccountName: cleanup
+          containers:
+            - name: gpu-heal
+              image: "@image@"
+              command:
+                - "/bin/sh"
+                - "-c"
+              args:
+                - |
+                  set -u
+                  # kubelet caches a pod's device allocation, so a pod handed a
+                  # /dev/dri/by-path node that later disappears keeps failing
+                  # with StartError forever. Deleting the pod forces a fresh
+                  # allocation from the plugin's current device list.
+                  kubectl get pods -A -o jsonpath='{range .items[*]}{.metadata.namespace}{" "}{.metadata.name}{" "}{range .status.containerStatuses[*]}{.state.waiting.reason}{"="}{.state.waiting.message}{"|"}{end}{"\n"}{end}' \
+                    | grep -E 'StartError=[^|]*/dev/dri/by-path' \
+                    | while read -r ns name _; do
+                        echo "recreating $ns/$name (stale GPU device allocation)"
+                        kubectl -n "$ns" delete pod "$name" --wait=false || true
+                      done || true
+              env:
+                - name: HOME
+                  value: "/tmp"
+              resources:
+                requests:
+                  cpu: 20m
+                  memory: 64Mi
+                limits:
+                  cpu: 200m
+                  memory: 128Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+                runAsNonRoot: true
+                runAsUser: 65534
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
+          volumes:
+            - name: tmp
+              emptyDir: {}

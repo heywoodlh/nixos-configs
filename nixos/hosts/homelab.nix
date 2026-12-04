@@ -85,7 +85,11 @@ in {
   boot.zfs.package = pkgs.zfs_unstable;
   boot.zfs.forceImportRoot = false;
   boot.supportedFilesystems = ["zfs"];
-  boot.kernelParams = ["zfs.zfs_arc_max=34359738368"];
+  boot.kernelParams = [
+    "zfs.zfs_arc_max=34359738368"
+    # keep i915 on card0 (see the GPU note below)
+    "module_blacklist=simpledrm"
+  ];
   services.nix-serve.enable = lib.mkForce false;
   systemd.services.zfs-mount.enable = true;
   networking.hostId = "fd838b2e"; # Set a unique host ID for ZFS
@@ -341,6 +345,12 @@ in {
   services.xserver.videoDrivers = [
     "i915"
   ];
+  # Load i915 before the console framebuffer claims the card, so it stays
+  # card0 and /dev/dri/by-path keeps the same pci-0000:03:00.0-* names across
+  # boots. With simpledrm in front, i915 lands on card1 and the intel-gpu
+  # plugin advertises a by-path node that later disappears; kubelet then fails
+  # to mount it and every GPU pod on the node goes CrashLoopBackOff.
+  boot.initrd.kernelModules = ["i915"];
 
   # Do not start k3s if media drives fail
   systemd.services.k3s = let

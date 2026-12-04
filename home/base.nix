@@ -321,17 +321,19 @@ with lib; let
     ${optionalString memosLocal.enable ''
       A localhost-only instance also runs at http://${memosLocal.address}:${toString memosLocal.port}.
       Prefer it for memory reads and writes, and keep it in sync with the
-      shared instance when a memo matters across machines. Even on loopback the
-      API requires a bearer token; read it from ~/.config/memos/token (written
-      by `memos-setup`).
+      shared instance when a memo matters across machines. Public memos from
+      the shared instance are mirrored into it every five minutes. Even on
+      loopback the API requires a bearer token; read it from
+      ~/.config/memos/local-token (written by `memos-setup` with the local URL).
     ''}
 
     ## Skills
 
-    Shared skills are served by the `skills` MCP server. Before starting a task
-    one of its skills covers, call `get_skill` and follow that SKILL.md. To save
-    a reusable procedure for future sessions, call `propose_skill`; it stores a
-    draft for my review and only approved skills get served.
+    Shared skills live in Memos as public memos tagged `#skill`. The `skills`
+    MCP server (`get_skill`, `list_skills`) serves them from remote Memos, with
+    the local instance as a fallback. To save a reusable procedure, call
+    `propose_skill`; it writes a `#skill-proposal` memo to both Memos instances
+    and I approve it by changing the tag.
   '';
   memosRemoteUrl = "http://memos.barn-banana.ts.net";
   opAgentsTokenFile = "${homeDir}/.config/op-agents/service-account-token";
@@ -424,10 +426,17 @@ with lib; let
 
     $op item edit "$item" --vault "$vault" "token=$pat" >/dev/null
     ${pkgs.coreutils}/bin/mkdir -p "$config_dir"
-    ${pkgs.coreutils}/bin/printf '%s\n' "$pat" > "$config_dir/token"
-    ${pkgs.coreutils}/bin/printf '%s\n' "$url" > "$config_dir/url"
-    ${pkgs.coreutils}/bin/chmod 600 "$config_dir/token"
-    echo "Memos token for $url stored in 1Password item '$item' and $config_dir/token"
+    token_name="token"
+    url_name="url"
+    if [[ "$url" == *127.0.0.1* || "$url" == *localhost* ]]
+    then
+      token_name="local-token"
+      url_name="local-url"
+    fi
+    ${pkgs.coreutils}/bin/printf '%s\n' "$pat" > "$config_dir/$token_name"
+    ${pkgs.coreutils}/bin/printf '%s\n' "$url" > "$config_dir/$url_name"
+    ${pkgs.coreutils}/bin/chmod 600 "$config_dir/$token_name"
+    echo "Memos token for $url stored in 1Password item '$item' and $config_dir/$token_name"
   '';
   sharedAgentsFile = pkgs.writeTextFile {
     name = "AGENTS.md";

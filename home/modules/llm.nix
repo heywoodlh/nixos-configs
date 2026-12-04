@@ -98,6 +98,9 @@ with lib.types; let
       printf '%s' "$json" | ${pkgs.jq}/bin/jq -r '.data[]? | "\(.id)  \(.display_name // "")"'
     done
   '';
+  memosSync = pkgs.writeShellScript "memos-sync" ''
+    exec ${pkgs.python3}/bin/python ${./memos-sync.py} --local-url "http://${cfg.memos.address}:${toString cfg.memos.port}"
+  '';
   codexType = submodule {
     options = {
       enable = mkOption {
@@ -289,6 +292,35 @@ in {
         ];
         Restart = "on-failure";
         RestartSec = 5;
+      };
+    };
+
+    systemd.user.services.memos-sync = mkIf (cfg.memos.enable && stdenv.hostPlatform.isLinux) {
+      Unit = {
+        Description = "Mirror public Memos into the local instance";
+        After = ["memos.service"];
+      };
+      Service = {
+        Type = "oneshot";
+        ExecStart = "${memosSync}";
+      };
+    };
+
+    systemd.user.timers.memos-sync = mkIf (cfg.memos.enable && stdenv.hostPlatform.isLinux) {
+      Unit.Description = "Periodic Memos mirror";
+      Timer = {
+        OnBootSec = "2min";
+        OnUnitActiveSec = "5min";
+      };
+      Install.WantedBy = ["timers.target"];
+    };
+
+    launchd.agents.memos-sync = mkIf (cfg.memos.enable && stdenv.hostPlatform.isDarwin) {
+      enable = true;
+      config = {
+        ProgramArguments = ["${memosSync}"];
+        RunAtLoad = true;
+        StartInterval = 300;
       };
     };
 

@@ -1,23 +1,24 @@
 import argparse
 import hmac
+import json
 import os
 import re
 import sys
-from datetime import datetime, timezone
+import urllib.request
 from pathlib import Path
 
 import uvicorn
 import yaml
 from mcp.server.mcpserver import MCPServer
 
-MAX_FILE_BYTES = 256 * 1024
-MAX_PROPOSAL_BYTES = 64 * 1024
+MAX_MEMO_BYTES = 256 * 1024
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--skills-dir", type=Path, required=True)
-parser.add_argument("--allowlist-file", type=Path, required=True)
-parser.add_argument("--drafts-dir", type=Path, required=True)
+parser.add_argument("--remote-url", required=True)
+parser.add_argument("--remote-token-file", type=Path, required=True)
+parser.add_argument("--local-url", default="")
+parser.add_argument("--local-token-file", type=Path, default=None)
 parser.add_argument("--http", action="store_true")
 parser.add_argument("--port", type=int, default=8765)
 args = parser.parse_args()
@@ -27,22 +28,36 @@ if args.http and not token:
     sys.exit("SKILLS_MCP_TOKEN is not set")
 
 
-def allowlist() -> list[str]:
+def read_token(path: Path | None) -> str:
+    if path is None:
+        return ""
     try:
-        lines = args.allowlist_file.read_text().splitlines()
+        return path.read_text().strip()
     except FileNotFoundError:
-        return []
-    names = (line.split("#", 1)[0].strip() for line in lines)
-    return [n for n in names if NAME_RE.match(n)]
+        return ""
 
 
-def skill_dir(name: str) -> Path:
-    if name not in allowlist():
-        raise ValueError(f"unknown skill: {name}")
-    path = (args.skills_dir / name).resolve()
-    if not (path / "SKILL.md").is_file():
-        raise ValueError(f"unknown skill: {name}")
-    return path
+def endpoints() -> list[tuple[str, str]]:
+    out = [(args.remote_url.rstrip("/"), read_token(args.remote_token_file))]
+    if args.local_url:
+        out.append((args.local_url.rstrip("/"), read_token(args.local_token_file)))
+    return out
+
+
+def api(url: str, token: str, path: str, method: str = "GET", body: dict | None = None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(f"{url}{path}", data=data, method=method)
+    if token:
+        req.add_header("Authorization", f"Bearer {token}")
+    if data is not None:
+        req.add_header("Content-Type", "application/json")
+    with urllib.request.urlopen(req, timeout=8) as res:
+        return json.loads(res.read().decode())
+
+
+def memos(url: str, token: str) -> list[dict]:
+    page = api(url, token, "/api/memos?pageSize=200")
+    return page.get("memos", [])
 
 
 def frontmatter(text: str) -> dict:
@@ -58,38 +73,54 @@ def frontmatter(text: str) -> dict:
     return data if isinstance(data, dict) else {}
 
 
-def read_text(path: Path) -> str:
-    if path.stat().st_size > MAX_FILE_BYTES:
-        raise ValueError(f"file is larger than {MAX_FILE_BYTES} bytes")
-    try:
-        return path.read_bytes().decode("utf-8")
-    except UnicodeDecodeError:
-        raise ValueError("not a UTF-8 text file") from None
+def strip_tags(text: str) -> str:
+    return "\n".join(line for line in text.splitlines() if line.strip() not in ("#skill", "#skill-proposal")).strip()
+
+
+def skill_memos() -> list[dict]:
+    seen = {}
+    for url, token in endpoints():
+        try:
+            found = memos(url, token)
+        except Exception:
+            continue
+        for memo in found:
+            if "skill" not in (memo.get("tags") or []):
+                continue
+            name = str(frontmatter(memo.get("content", "")).get("name", "")).strip()
+            if name and name not in seen:
+                seen[name] = memo
+    return list(seen.values())
 
 
 def catalog() -> list[dict]:
     skills = []
-    for name in allowlist():
-        path = args.skills_dir / name / "SKILL.md"
-        if not path.is_file():
+    for memo in skill_memos():
+        meta = frontmatter(memo.get("content", ""))
+        name = str(meta.get("name", "")).strip()
+        if not NAME_RE.match(name):
             continue
-        meta = frontmatter(path.read_text(errors="replace"))
         skills.append({"name": name, "description": " ".join(str(meta.get("description", "")).split())})
     return skills
 
 
-def catalog_lines() -> str:
-    return "\n".join(f"- {s['name']}: {s['description']}" for s in catalog())
+def get_skill_memo(name: str) -> dict:
+    for memo in skill_memos():
+        if str(frontmatter(memo.get("content", "")).get("name", "")).strip() == name:
+            return memo
+    raise ValueError(f"unknown skill: {name}")
 
 
 def instructions() -> str:
+    lines = "\n".join(f"- {s['name']}: {s['description']}" for s in catalog())
     return (
         "Agent skills: reusable instructions for specific tasks. Before starting a task "
         "that one of these skills covers, call get_skill with its name and follow its SKILL.md "
         "instead of improvising:\n"
-        f"{catalog_lines()}\n\n"
+        f"{lines}\n\n"
         "To add or change a skill in the shared library, call propose_skill: it is the only "
-        "way in, and local skills do not reach the library. Proposals are reviewed before use."
+        "way in. Proposals are stored as Memos tagged #skill-proposal and are reviewed before use. "
+        "Skills live in Memos, not in local files."
     )
 
 
@@ -104,24 +135,9 @@ def list_skills() -> list[dict]:
 
 @mcp.tool()
 def get_skill(name: str) -> dict:
-    """Return a skill's SKILL.md and the relative paths of its other files."""
-    root = skill_dir(name)
-    files = sorted(
-        str(p.relative_to(root))
-        for p in root.rglob("*")
-        if p.is_file() and p.name != "SKILL.md" and p.resolve().is_relative_to(root)
-    )
-    return {"name": name, "skill_md": read_text(root / "SKILL.md"), "files": files}
-
-
-@mcp.tool()
-def read_skill_file(name: str, path: str) -> str:
-    """Read a text file inside a skill, by the relative path get_skill lists."""
-    root = skill_dir(name)
-    target = (root / path).resolve()
-    if not target.is_relative_to(root) or not target.is_file():
-        raise ValueError(f"no such file in {name}: {path}")
-    return read_text(target)
+    """Return a skill's SKILL.md text from Memos."""
+    memo = get_skill_memo(name)
+    return {"name": name, "skill_md": strip_tags(memo.get("content", ""))}
 
 
 @mcp.tool()
@@ -130,19 +146,26 @@ def propose_skill(name: str, skill_md: str, note: str = "") -> str:
 
     name is a lowercase slug, skill_md the full SKILL.md text (YAML frontmatter
     with name and description, then the instructions), and note explains why.
-    The draft is stored for review and does not change any served skill.
-    Success returns "Saved for review as <name>-<timestamp>"; report that string.
+    The proposal is written to Memos, tagged #skill-proposal, and served only
+    after review. Success returns "Proposed skill <name>"; report that string.
     """
     if not NAME_RE.match(name):
         raise ValueError("name must be a lowercase slug: letters, digits and dashes")
-    if len(skill_md.encode()) + len(note.encode()) > MAX_PROPOSAL_BYTES:
-        raise ValueError(f"proposal is larger than {MAX_PROPOSAL_BYTES} bytes")
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-    draft = args.drafts_dir / f"{name}-{stamp}"
-    draft.mkdir(parents=True, mode=0o700)
-    (draft / "SKILL.md").write_text(skill_md)
-    (draft / "PROPOSAL.md").write_text(f"# Proposal: {name}\n\nSubmitted: {stamp}\n\n{note.strip()}\n")
-    return f"Saved for review as {draft.name}"
+    if len(skill_md.encode()) > MAX_MEMO_BYTES:
+        raise ValueError(f"proposal is larger than {MAX_MEMO_BYTES} bytes")
+    content = skill_md.strip() + f"\n\nProposal: {note.strip()}\n\n#skill-proposal"
+    stored = 0
+    for url, token in endpoints():
+        if not token:
+            continue
+        try:
+            api(url, token, "/api/memos", "POST", {"content": content, "visibility": "PUBLIC"})
+            stored += 1
+        except Exception as err:
+            print(f"[skills-mcp] failed to store proposal at {url}: {err}", file=sys.stderr)
+    if stored == 0:
+        raise ValueError("could not store the proposal in Memos")
+    return f"Proposed skill {name}"
 
 
 class BearerAuth:
@@ -158,10 +181,7 @@ class BearerAuth:
                     {
                         "type": "http.response.start",
                         "status": 401,
-                        "headers": [
-                            (b"content-type", b"text/plain"),
-                            (b"www-authenticate", b"Bearer"),
-                        ],
+                        "headers": [(b"content-type", b"text/plain"), (b"www-authenticate", b"Bearer")],
                     }
                 )
                 await send({"type": "http.response.body", "body": b"Unauthorized\n"})

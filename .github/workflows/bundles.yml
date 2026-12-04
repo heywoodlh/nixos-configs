@@ -170,12 +170,46 @@ jobs:
             ./nix-cart/*.tar.gz
           if-no-files-found: error
 
+  build-nix-installers:
+    name: nix ${{ matrix.system }} installer
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: x86_64-linux
+            os: ubuntu-24.04
+          - system: aarch64-linux
+            os: ubuntu-24.04-arm
+    runs-on: ${{ matrix.os }}
+    env:
+      NIX_VERSION: "2.36.0"
+    steps:
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+        with:
+          determinate: true
+
+      - name: Fetch offline Nix installer
+        env:
+          SYSTEM: ${{ matrix.system }}
+        run: |
+          mkdir -p nix-installer
+          out="$(nix build --no-link --print-out-paths "github:NixOS/nix/${NIX_VERSION}#hydraJobs.binaryTarball.${SYSTEM}")"
+          cp "${out}"/*.tar.xz nix-installer/
+
+      - name: Upload nix installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: nix-installer-${{ matrix.system }}
+          path: ./nix-installer/*.tar.xz
+          if-no-files-found: error
+
   push-releases:
     name: Push releases
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    needs: [build-linux-bundles, build-macos-bundles]
+    needs: [build-linux-bundles, build-macos-bundles, build-nix-installers]
     steps:
       - name: Download bundles
         uses: actions/download-artifact@v5
@@ -201,8 +235,16 @@ jobs:
               echo "::error::No bundles found for release ${tag}"
               return 1
             fi
+            case "${tag}" in
+              nix-installer)
+                notes="Offline Nix installer tarballs. Extract, then run ./install --no-daemon as a normal user with a writable /nix (or ./install --daemon for a multi-user install on a systemd host). No network is needed: the tarball carries the Nix store closure. Enable flakes with 'experimental-features = nix-command flakes' in ~/.config/nix/nix.conf, then install bundles with nix-cart import <archive.tar.gz>."
+                ;;
+              *)
+                notes="Self-contained bundle executables (${tag})."
+                ;;
+            esac
             gh release view "${tag}" > /dev/null 2>&1 ||
-              gh release create "${tag}" --title "${tag}" --notes "Self-contained bundle executables (${tag})." --latest=false
+              gh release create "${tag}" --title "${tag}" --notes "${notes}" --latest=false
             gh release upload "${tag}" "${files[@]}" --clobber
           }
 
@@ -210,3 +252,4 @@ jobs:
           publish packages artifacts/*/deb/*.deb
           publish macos artifacts/*/macos/*.tar.gz
           publish nix-cart artifacts/*/nix-cart/*.tar.gz
+          publish nix-installer artifacts/nix-installer-*/*.tar.xz

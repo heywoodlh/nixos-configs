@@ -67,6 +67,17 @@ with lib.types; let
     /usr/bin/defaults write com.apple.CloudSubscriptionFeatures.optIn "545129924" -bool "true"
     exec ${pkgs.apfel-llm}/bin/apfel --serve
   '';
+  unslothApiKey = "${homeDir}/.config/unsloth/api-key";
+  unslothModelsPlugin = pkgs.writeText "unsloth-models.js" (replaceStrings ["__UNSLOTH_URL__" "__UNSLOTH_API_KEY_FILE__"] ["http://127.0.0.1:8888/v1" unslothApiKey] (builtins.readFile ./unsloth-models-plugin.js));
+  unslothKey = pkgs.writeShellScriptBin "unsloth-key" ''
+    set -euo pipefail
+    ${pkgs.coreutils}/bin/mkdir -p "$(${pkgs.coreutils}/bin/dirname "${unslothApiKey}")"
+    ${pkgs.coreutils}/bin/printf 'Unsloth API key: ' >&2
+    IFS= read -r key
+    ${pkgs.coreutils}/bin/printf '%s\n' "$key" > "${unslothApiKey}"
+    ${pkgs.coreutils}/bin/chmod 600 "${unslothApiKey}"
+    echo "Wrote ${unslothApiKey}"
+  '';
   codexType = submodule {
     options = {
       enable = mkOption {
@@ -158,6 +169,9 @@ in {
       ]
       ++ lib.optionals (cfg.unsloth.enable && stdenv.hostPlatform.isLinux) [
         unsloth-desktop
+      ]
+      ++ lib.optionals (cfg.unsloth.enable) [
+        unslothKey
       ]
       ++ lib.optionals (cfg.apfel) [
         apfel-llm
@@ -260,6 +274,10 @@ in {
     programs.opencode = optionalAttrs (cfg.opencode.enable) {
       enable = cfg.opencode.enable;
       settings = cfg.opencode.extraConf;
+    };
+
+    home.file.".config/opencode/plugins/unsloth-models.js" = mkIf cfg.unsloth.enable {
+      source = unslothModelsPlugin;
     };
   };
 }

@@ -42,7 +42,7 @@ jobs:
       linux: ${{ steps.filter.outputs.linux == 'true' || github.event_name == 'workflow_dispatch' }}
       darwin: ${{ steps.filter.outputs.darwin == 'true' || github.event_name == 'workflow_dispatch' }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: dorny/paths-filter@v3
@@ -108,7 +108,7 @@ jobs:
               .#nixosConfigurations.nixos-server.config.system.build.toplevel
               .#nixosConfigurations.nixos-desktop.config.system.build.toplevel
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -234,7 +234,7 @@ jobs:
     name: build-darwin-arm64
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 

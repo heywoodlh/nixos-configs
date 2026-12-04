@@ -78,6 +78,28 @@ with lib.types; let
     ${pkgs.coreutils}/bin/chmod 600 "${unslothApiKey}"
     echo "Wrote ${unslothApiKey}"
   '';
+  unslothCheck = pkgs.writeShellScriptBin "unsloth-models-check" ''
+    set -uo pipefail
+    key=""
+    [[ -s "${unslothApiKey}" ]] && key="$(${pkgs.coreutils}/bin/cat "${unslothApiKey}")"
+    [[ -n "''${UNSLOTH_API_TOKEN:-}" ]] && key="$UNSLOTH_API_TOKEN"
+    if [[ -z "$key" ]]
+    then
+      echo "No Unsloth API key. Run unsloth-key with a key from Unsloth Settings -> API." >&2
+    fi
+    bases=("''${1:-http://127.0.0.1:8888/v1}")
+    [[ -z "''${1:-}" ]] && bases+=(http://127.0.0.1:8000/v1)
+    for base in "''${bases[@]}"
+    do
+      echo "== ''${base%/}/models"
+      body="$(${pkgs.curl}/bin/curl -sS -m 5 -w '\n%{http_code}' -H "Authorization: Bearer $key" "''${base%/}/models")"
+      code="''${body##*$'\n'}"
+      json="''${body%$'\n'*}"
+      echo "HTTP $code"
+      [[ "$code" == "200" ]] || continue
+      printf '%s' "$json" | ${pkgs.jq}/bin/jq -r '.data[]? | "\(.id)  \(.display_name // "")"'
+    done
+  '';
   codexType = submodule {
     options = {
       enable = mkOption {
@@ -172,6 +194,7 @@ in {
       ]
       ++ lib.optionals (cfg.unsloth.enable) [
         unslothKey
+        unslothCheck
       ]
       ++ lib.optionals (cfg.apfel) [
         apfel-llm

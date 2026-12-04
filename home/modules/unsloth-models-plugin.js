@@ -9,16 +9,20 @@ const REFRESH_MS = 60_000
 
 function apiKey() {
   try {
-    return readFileSync(API_KEY_FILE.replace(/^~(?=\/)/, process.env.HOME ?? "~"), "utf8").trim()
-  } catch {
-    return process.env.UNSLOTH_API_TOKEN ?? ""
-  }
+    const key = readFileSync(API_KEY_FILE.replace(/^~(?=\/)/, process.env.HOME ?? "~"), "utf8").trim()
+    if (key) return key
+  } catch {}
+  return process.env.UNSLOTH_API_TOKEN ?? process.env.UNSLOTH_API_KEY ?? ""
 }
 
-async function discover(key) {
+function candidates() {
+  return [...new Set([process.env.UNSLOTH_MODELS_URL, URL, "http://127.0.0.1:8000/v1"].filter(Boolean))]
+}
+
+async function discoverFrom(base, key) {
   const headers = key ? { Authorization: `Bearer ${key}` } : {}
-  const res = await fetch(`${URL}/models`, { signal: AbortSignal.timeout(TIMEOUT), headers })
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const res = await fetch(`${base.replace(/\/$/, "")}/models`, { signal: AbortSignal.timeout(TIMEOUT), headers })
+  if (!res.ok) throw new Error(`${base} returned HTTP ${res.status}`)
   const body = await res.json()
   const models = {}
   for (const model of body?.data ?? []) {
@@ -44,16 +48,22 @@ function toModelInfos(models) {
 export default Plugin.define({
   id: "unsloth.models",
   async setup(ctx) {
-    const source = { models: [] }
+    const key = apiKey()
+    if (!key) console.error(`[unsloth-models] no API key at ${API_KEY_FILE}; run unsloth-key`)
+    const source = { models: [], baseURL: URL }
 
     const load = async () => {
-      const key = apiKey()
-      try {
-        source.models = toModelInfos(await discover(key))
-      } catch {
-        source.models = []
+      for (const base of candidates()) {
+        try {
+          source.models = toModelInfos(await discoverFrom(base, key))
+          source.baseURL = base
+          if (source.models.length === 0) console.error(`[unsloth-models] ${base} reachable but no models loaded`)
+          return
+        } catch (err) {
+          console.error(`[unsloth-models] ${err?.message ?? err}`)
+        }
       }
-      return key
+      source.models = []
     }
 
     await load()
@@ -67,7 +77,7 @@ export default Plugin.define({
           name: "Unsloth Studio",
           activation: "enabled",
           package: "@opencode/ai/providers/openai-compatible",
-          settings: { baseURL: URL, apiKey: apiKey() },
+          settings: { baseURL: source.baseURL, apiKey: key },
         },
         models: source.models,
       })

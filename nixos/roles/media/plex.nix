@@ -1,12 +1,4 @@
-{ config, pkgs, ... }:
-
-let
-  system = pkgs.stdenv.hostPlatform.system;
-  resolv-conf = pkgs.writeText "resolv.conf" ''
-    nameserver 1.1.1.1
-    nameserver 1.0.0.1
-  '';
-in {
+{pkgs, ...}: {
   networking.firewall.allowedTCPPorts = [
     8081
     8181
@@ -20,7 +12,7 @@ in {
   ];
 
   # Mountpoint configured via: `sudo zfs set mountpoint=/media/config services_pool/config`
-  boot.zfs.extraPools = [ "services_pool" ];
+  boot.zfs.extraPools = ["services_pool"];
   #fileSystems."/media/config" = {
   #  device = "services_pool/config";
   #  fsType = "zfs";
@@ -33,6 +25,9 @@ in {
       "defaults"
       "space_cache=v2"
       "nofail"
+      # the enclosure enumerates its LUNs late; the default 90s gives up early
+      "x-systemd.device-timeout=300"
+      "x-systemd.mount-timeout=300"
     ];
   };
 
@@ -43,6 +38,9 @@ in {
       "defaults"
       "space_cache=v2"
       "nofail"
+      # the enclosure enumerates its LUNs late; the default 90s gives up early
+      "x-systemd.device-timeout=300"
+      "x-systemd.mount-timeout=300"
     ];
   };
 
@@ -53,6 +51,9 @@ in {
       "defaults"
       "space_cache=v2"
       "nofail"
+      # the enclosure enumerates its LUNs late; the default 90s gives up early
+      "x-systemd.device-timeout=300"
+      "x-systemd.mount-timeout=300"
     ];
   };
 
@@ -64,22 +65,25 @@ in {
   };
 
   # TODO remove after nixpkgs merges plex security update into unstable
-  nixpkgs.overlays = [ (final: prev: {
-    customplex = prev.plex.override {
-      plexRaw = prev.plexRaw.overrideAttrs (old: rec {
-        pname = "plexmediaserver";
-        version = "1.42.1.10060-4e8b05daf";
-        src = prev.fetchurl {
-          url = "https://downloads.plex.tv/plex-media-server-new/${version}/debian/plexmediaserver_${version}_amd64.deb";
-          sha256 = "sha256:1x4ph6m519y0xj2x153b4svqqsnrvhq9n2cxjl50b9h8dny2v0is";
-        };
-        passthru = old.passthru // {
-          inherit version;
-        };
-      });
-    };})
+  nixpkgs.overlays = [
+    (_final: prev: {
+      customplex = prev.plex.override {
+        plexRaw = prev.plexRaw.overrideAttrs (old: rec {
+          pname = "plexmediaserver";
+          version = "1.42.1.10060-4e8b05daf";
+          src = prev.fetchurl {
+            url = "https://downloads.plex.tv/plex-media-server-new/${version}/debian/plexmediaserver_${version}_amd64.deb";
+            sha256 = "sha256:1x4ph6m519y0xj2x153b4svqqsnrvhq9n2cxjl50b9h8dny2v0is";
+          };
+          passthru =
+            old.passthru
+            // {
+              inherit version;
+            };
+        });
+      };
+    })
   ];
-
 
   services.plex = let
   in {

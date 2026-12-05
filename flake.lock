@@ -1448,17 +1448,17 @@
     },
     "nixpkgs-jovian-nixos": {
       "locked": {
-        "lastModified": 1787498568,
-        "narHash": "sha256-9i/VTdusq/+NM/tz+J1Re+ojkMB8MBf0QshnYfzHz30=",
+        "lastModified": 1796478671,
+        "narHash": "sha256-Gi6xhvbopfoC5YQVjEgIYezcq86/45O09o2QZVAJ1Jk=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "56c02bc00adcf003215cc4bd996d6efaf4cff188",
+        "rev": "388aede8c35952eb2efab95064cb1ad276105822",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "56c02bc00adcf003215cc4bd996d6efaf4cff188",
+        "rev": "388aede8c35952eb2efab95064cb1ad276105822",
         "type": "github"
       }
     },

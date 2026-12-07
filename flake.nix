@@ -386,6 +386,7 @@
       type ? "workstation",
       flake ? nixpkgs,
       bare ? false,
+      extraModules ? [],
     }:
       flake.lib.nixosSystem {
         inherit system;
@@ -400,28 +401,30 @@
         modules =
           if bare
           then [./nixos/hosts/${name}.nix]
-          else [
-            nixosModule
-            ./nixos/machine-types/${type}.nix
-            ./nixos/roles/virtualization/multiarch.nix
-            ./nixos/roles/nixos/attic.nix
-            {
-              heywoodlh.defaults = {
-                enable = true;
-                hostname = name;
-                user = {
-                  name = "heywoodlh";
-                  description = "Spencer Heywood";
-                  uid = 1000;
-                  homeDir = "/home/heywoodlh";
+          else
+            [
+              nixosModule
+              ./nixos/machine-types/${type}.nix
+              ./nixos/roles/virtualization/multiarch.nix
+              ./nixos/roles/nixos/attic.nix
+              {
+                heywoodlh.defaults = {
+                  enable = true;
+                  hostname = name;
+                  user = {
+                    name = "heywoodlh";
+                    description = "Spencer Heywood";
+                    uid = 1000;
+                    homeDir = "/home/heywoodlh";
+                  };
                 };
-              };
-              home-manager.extraSpecialArgs = inputs // {myPkgs = mkMyPkgs system;};
-              home-manager.sharedModules = [homeModule];
-              heywoodlh.stylix.enable = true;
-            }
-            ./nixos/hosts/${name}.nix
-          ];
+                home-manager.extraSpecialArgs = inputs // {myPkgs = mkMyPkgs system;};
+                home-manager.sharedModules = [homeModule];
+                heywoodlh.stylix.enable = true;
+              }
+              ./nixos/hosts/${name}.nix
+            ]
+            ++ extraModules;
       };
     mkDarwin = name: let
       system = "aarch64-darwin";
@@ -510,6 +513,21 @@
           }
         ];
       };
+    mkVm = hostSystem: let
+      hostPkgs = mkPkgs nixpkgs hostSystem;
+      guestSystem =
+        if lib.hasPrefix "aarch64" hostSystem
+        then "aarch64-linux"
+        else "x86_64-linux";
+      guest = mkNixos "nixos-vm" {
+        system = guestSystem;
+        type = "vm-desktop";
+        extraModules = [{virtualisation.host.pkgs = hostPkgs;}];
+      };
+    in
+      hostPkgs.callPackage ./pkgs/nixos-vm.nix {
+        vm = guest.config.system.build.vm;
+      };
   in {
     nixosConfigurations = lib.mapAttrs mkNixos {
       homelab = {
@@ -571,6 +589,10 @@
       nixos-utm = {
         system = "x86_64-linux";
         type = "vm";
+      };
+      nixos-vm = {
+        system = "x86_64-linux";
+        type = "vm-desktop";
       };
       nixos-vmware = {
         system = "x86_64-linux";
@@ -639,6 +661,7 @@
       }
       // {
         inherit (myPkgs) fish tmux helix op-wrapper vim;
+        nixos = mkVm system;
         tangled-sync = pkgs.callPackage ./pkgs/tangled-sync.nix {};
         spindle-run = inputs.spindle-run.packages.${system}.spindle-run;
         iso = self.nixosConfigurations.nixos-iso.config.system.build.isoImage;

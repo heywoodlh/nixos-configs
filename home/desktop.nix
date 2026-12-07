@@ -1,24 +1,35 @@
-{ pkgs, lib, helium, ... }:
-
-with lib;
-
-let
-  vscodeSettingsDir = if pkgs.stdenv.hostPlatform.isDarwin then
-    "Library/Application Support/Code/User"
-  else
-    ".config/Code/User";
+{
+  pkgs,
+  lib,
+  self,
+  helium,
+  ...
+}:
+with lib; let
+  vscodeSettingsDir =
+    if pkgs.stdenv.hostPlatform.isDarwin
+    then "Library/Application Support/Code/User"
+    else ".config/Code/User";
   code-reset = pkgs.writeShellScriptBin "code-reset" ''
     rm -rf ~/.vscode ~/Documents/Code ${vscodeSettingsDir}
   '';
+  nixos-desktop = pkgs.writeShellScriptBin "nixos-desktop" ''
+    exec ${pkgs.nix}/bin/nix \
+      --extra-experimental-features "nix-command flakes" \
+      run --accept-flake-config "${self}#nixos" -- "$@"
+  '';
   system = pkgs.stdenv.hostPlatform.system;
 in {
-  home.packages = with pkgs; [
-    android-tools
-    code-reset
-    pkgs.mdp
-  ] ++ optionals (pkgs.stdenv.hostPlatform.isLinux && pkgs.stdenv.hostPlatform.isx86_64) [
-    helium.packages.${system}.helium
-  ];
+  home.packages = with pkgs;
+    [
+      android-tools
+      code-reset
+      nixos-desktop
+      pkgs.mdp
+    ]
+    ++ optionals (pkgs.stdenv.hostPlatform.isLinux && pkgs.stdenv.hostPlatform.isx86_64) [
+      helium.packages.${system}.helium
+    ];
 
   # Logbash wrapper
   home.file.".config/fish/config.fish" = {
@@ -35,7 +46,10 @@ in {
     ghostty.enable = true;
     cava = pkgs.stdenv.hostPlatform.isLinux;
     applications = let
-      browser = if pkgs.stdenv.hostPlatform.isDarwin then "/Applications/Helium.app/Contents/MacOS/Helium" else "${pkgs.chromium}/bin/chromium";
+      browser =
+        if pkgs.stdenv.hostPlatform.isDarwin
+        then "/Applications/Helium.app/Contents/MacOS/Helium"
+        else "${pkgs.chromium}/bin/chromium";
     in [
       {
         name = "Hermes";

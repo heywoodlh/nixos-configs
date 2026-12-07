@@ -107,6 +107,30 @@ sudo nixos-rebuild switch --accept-flake-config --flake "git+https://tangled.org
 
 <details>
 
+#### Local desktop VM:
+
+Run a desktop NixOS VM (the same workstation configuration as the physical hosts) straight from the flake on Apple Silicon macOS, x86_64 Linux, or aarch64 Linux:
+
+```
+nix run .#nixos
+```
+
+The guest closure and disk image are built on first run and cached in the store; the disk lives in `$XDG_DATA_HOME/nixos-vm` (`~/.local/share/nixos-vm`) and can be reset with:
+
+```
+nix run .#nixos -- --reset
+```
+
+QEMU arguments are passed through after the flags (`nix run .#nixos -- -display sdl`), and `QEMU_OPTS`, `QEMU_KERNEL_PARAMS`, `NIXOS_VM_STATE_DIR`, and `NIXOS_VM_DISK` are honored. Desktop home-manager profiles also get a `nixos-desktop` command that runs the same VM from the flake they were built from.
+
+The VM uses HVF on macOS and KVM on Linux, auto-logs in as `heywoodlh` with passwordless `sudo`, runs Niri on a 1920x1080 virtio display with audio, and forwards SSH to `127.0.0.1:2222`:
+
+```
+ssh -p 2222 heywoodlh@127.0.0.1
+```
+
+macOS has no native Linux builder, so `nix run .#nixos` there needs a Linux builder configured (e.g. `nix.linux-builder` or a remote builder) to build the `aarch64-linux` guest. Tune memory, cores, and disk size in [vm-desktop.nix](./nixos/machine-types/vm-desktop.nix).
+
 #### VMWare VMs:
 
 Then run the install on the virtual machine:

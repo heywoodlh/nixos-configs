@@ -1,0 +1,109 @@
+{
+  config,
+  lib,
+  pkgs,
+  self,
+  ...
+}:
+with lib; let
+  cfg = config.heywoodlh.darwin.nixos-vm;
+
+  launcher = pkgs.writeShellScript "nixos-vm" ''
+    set -eu
+
+    disk="''${NIXOS_VM_DISK:-''${XDG_DATA_HOME:-$HOME/.local/share}/nixos-vm/disk.qcow2}"
+    if [ ! -e "$disk" ]; then
+      set -- --disk-size ${toString cfg.diskSize} "$@"
+    fi
+
+    exec ${pkgs.nix}/bin/nix \
+      --extra-experimental-features "nix-command flakes" \
+      run --accept-flake-config "${self}#nixos" -- \
+      --memory ${toString (cfg.memory * 1024)} --cores ${toString cfg.cores} "$@"
+  '';
+
+  infoPlist = pkgs.writeText "Info.plist" ''
+    <?xml version="1.0" encoding="UTF-8"?>
+    <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+    <plist version="1.0">
+    <dict>
+      <key>CFBundleName</key>
+      <string>${cfg.appName}</string>
+      <key>CFBundleDisplayName</key>
+      <string>${cfg.appName}</string>
+      <key>CFBundleIdentifier</key>
+      <string>io.heywoodlh.nixos-vm</string>
+      <key>CFBundleExecutable</key>
+      <string>nixos-vm</string>
+      <key>CFBundlePackageType</key>
+      <string>APPL</string>
+      <key>CFBundleShortVersionString</key>
+      <string>1.0</string>
+      <key>LSMinimumSystemVersion</key>
+      <string>11.0</string>
+      <key>NSHighResolutionCapable</key>
+      <true/>
+    </dict>
+    </plist>
+  '';
+
+  vmApp = pkgs.runCommand "nixos-vm-app" {} ''
+    app="$out/Applications/${cfg.appName}.app"
+    install -D -m0644 ${infoPlist} "$app/Contents/Info.plist"
+    install -D -m0755 ${launcher} "$app/Contents/MacOS/nixos-vm"
+  '';
+in {
+  options.heywoodlh.darwin.nixos-vm = {
+    enable = mkOption {
+      default = false;
+      description = ''
+        Enable the desktop NixOS VM launcher application.
+      '';
+      type = types.bool;
+    };
+    user = mkOption {
+      default = config.heywoodlh.defaults.user.name;
+      description = ''
+        Which user gets the launcher application.
+      '';
+      type = types.str;
+    };
+    appName = mkOption {
+      default = "NixOS VM";
+      description = ''
+        Name of the launcher application.
+      '';
+      type = types.str;
+    };
+    memory = mkOption {
+      default = 4;
+      description = ''
+        Guest RAM in GiB (passed to the VM as `NIXOS_VM_MEMORY` in MiB).
+      '';
+      type = types.ints.positive;
+    };
+    cores = mkOption {
+      default = 4;
+      description = ''
+        Guest vCPUs (passed to the VM as `NIXOS_VM_CORES`).
+      '';
+      type = types.ints.positive;
+    };
+    diskSize = mkOption {
+      default = 40;
+      description = ''
+        Disk image size in GiB (passed to the VM as `NIXOS_VM_DISK_SIZE` when the image is first created).
+      '';
+      type = types.ints.positive;
+    };
+  };
+
+  config = mkIf cfg.enable {
+    home-manager.users = optionalAttrs (cfg.user != "") {
+      "${cfg.user}" = {
+        home.packages = [vmApp];
+        targets.darwin.copyApps.enable = mkDefault true;
+      };
+    };
+  };
+}

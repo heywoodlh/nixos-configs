@@ -373,6 +373,7 @@
           ./darwin/modules/yabai.nix
           ./darwin/modules/stage-manager.nix
           ./darwin/modules/choose-launcher.nix
+          ./darwin/modules/nixos-vm.nix
           ./darwin/modules/raycast.nix
           ./darwin/modules/stylix.nix
         ]

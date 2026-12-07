@@ -1,11 +1,15 @@
-{ config, lib, ... }:
-
+{
+  config,
+  lib,
+  ...
+}:
 # For whatever reason, home-manager and nix-darwin modules don't apply defaults settings?
-with lib;
-
-let
+with lib; let
   cfg = config.heywoodlh.home.darwin.defaults;
-  homeDir = if config ? home then config.home.homeDirectory else "~";
+  homeDir =
+    if config ? home
+    then config.home.homeDirectory
+    else "~";
 in {
   options = {
     heywoodlh.home.darwin.defaults = {
@@ -47,6 +51,12 @@ in {
 
   config = mkIf cfg.enable {
     heywoodlh.home.llm.enable = true;
+
+    # copyApps and linkApps are mutually exclusive in home-manager
+    targets.darwin = {
+      copyApps.enable = true;
+      linkApps.enable = false;
+    };
 
     home.activation.screenshots = ''
       # Use PNG for screenshot format
@@ -142,35 +152,37 @@ in {
     '';
     home.activation.defaults-privacy = mkIf cfg.privacy (
       ''
-      echo "Applying MacOS defaults privacy settings"
+        echo "Applying MacOS defaults privacy settings"
 
-      # Disable Apple personalized advertising
-      /usr/bin/defaults -currentHost write com.apple.AdLib forceLimitAdTracking -int 1
-      /usr/bin/defaults -currentHost write com.apple.AdLib allowApplePersonalizedAdvertising -int 0
-      /usr/bin/defaults -currentHost write com.apple.AdLib allowIdentifierForAdvertising -int 0
-      '' + lib.optionalString (config.heywoodlh.home.llm.apfel == false) ''
+        # Disable Apple personalized advertising
+        /usr/bin/defaults -currentHost write com.apple.AdLib forceLimitAdTracking -int 1
+        /usr/bin/defaults -currentHost write com.apple.AdLib allowApplePersonalizedAdvertising -int 0
+        /usr/bin/defaults -currentHost write com.apple.AdLib allowIdentifierForAdvertising -int 0
+      ''
+      + lib.optionalString (config.heywoodlh.home.llm.apfel == false) ''
 
-      # Disable Apple Intelligence (may require restart)
-      /usr/bin/defaults -currentHost write com.apple.CloudSubscriptionFeatures.optIn "545129924" -bool "false"
-      /usr/bin/defaults -currentHost write com.apple.CloudSubscriptionFeatures.optIn "1341174415" -bool "false"
-      /usr/bin/defaults -currentHost write com.apple.CloudSubscriptionFeatures.optIn "device" -bool "false"
-      /usr/bin/defaults -currentHost write com.apple.CloudSubscriptionFeatures.optIn "auto_opt_in" -bool "false"
-      '' + ''
-      # Disable Apple Intelligence Report
-      /usr/bin/defaults -currentHost write com.apple.AppleIntelligenceReport "reportDuration" -int 0
+        # Disable Apple Intelligence (may require restart)
+        /usr/bin/defaults -currentHost write com.apple.CloudSubscriptionFeatures.optIn "545129924" -bool "false"
+        /usr/bin/defaults -currentHost write com.apple.CloudSubscriptionFeatures.optIn "1341174415" -bool "false"
+        /usr/bin/defaults -currentHost write com.apple.CloudSubscriptionFeatures.optIn "device" -bool "false"
+        /usr/bin/defaults -currentHost write com.apple.CloudSubscriptionFeatures.optIn "auto_opt_in" -bool "false"
+      ''
+      + ''
+        # Disable Apple Intelligence Report
+        /usr/bin/defaults -currentHost write com.apple.AppleIntelligenceReport "reportDuration" -int 0
 
-      # Disable Siri
-      /usr/bin/defaults -currentHost write com.apple.assistant.support "Assistant Enabled" -bool false
-      /usr/bin/defaults -currentHost write com.apple.Siri StatusMenuVisible -bool false
+        # Disable Siri
+        /usr/bin/defaults -currentHost write com.apple.assistant.support "Assistant Enabled" -bool false
+        /usr/bin/defaults -currentHost write com.apple.Siri StatusMenuVisible -bool false
 
-      # Disable Spotlight search reporting
-      /usr/bin/defaults -currentHost write com.apple.assistant.support "Search Queries Data Sharing Status" -int 2
+        # Disable Spotlight search reporting
+        /usr/bin/defaults -currentHost write com.apple.assistant.support "Search Queries Data Sharing Status" -int 2
 
-      # Disable Spotlight universal search (don't send info to Apple)
-      /usr/bin/defaults write com.apple.safari UniversalSearchEnabled -int 0 || true
+        # Disable Spotlight universal search (don't send info to Apple)
+        /usr/bin/defaults write com.apple.safari UniversalSearchEnabled -int 0 || true
 
-      # Disable the crash reporter
-      /usr/bin/defaults -currentHost write com.apple.CrashReporter DialogType -string "none"
+        # Disable the crash reporter
+        /usr/bin/defaults -currentHost write com.apple.CrashReporter DialogType -string "none"
       ''
     );
     home.activation.defaults-security = mkIf cfg.security ''

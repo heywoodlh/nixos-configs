@@ -472,6 +472,150 @@ string
 
 
 
+## heywoodlh\.darwin\.nixos-vm\.enable
+
+
+
+Enable the desktop NixOS VM launcher application\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/nixos-vm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/nixos-vm.nix)
+
+
+
+## heywoodlh\.darwin\.nixos-vm\.appName
+
+
+
+Name of the launcher application\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+"NixOS VM"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/nixos-vm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/nixos-vm.nix)
+
+
+
+## heywoodlh\.darwin\.nixos-vm\.cores
+
+
+
+Guest vCPUs (passed to the VM as ` NIXOS_VM_CORES `)\.
+
+
+
+*Type:*
+positive integer, meaning >0
+
+
+
+*Default:*
+
+```nix
+4
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/nixos-vm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/nixos-vm.nix)
+
+
+
+## heywoodlh\.darwin\.nixos-vm\.diskSize
+
+
+
+Disk image size in GiB (passed to the VM as ` NIXOS_VM_DISK_SIZE ` when the image is first created)\.
+
+
+
+*Type:*
+positive integer, meaning >0
+
+
+
+*Default:*
+
+```nix
+40
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/nixos-vm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/nixos-vm.nix)
+
+
+
+## heywoodlh\.darwin\.nixos-vm\.memory
+
+
+
+Guest RAM in GiB (passed to the VM as ` NIXOS_VM_MEMORY ` in MiB)\.
+
+
+
+*Type:*
+positive integer, meaning >0
+
+
+
+*Default:*
+
+```nix
+4
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/nixos-vm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/nixos-vm.nix)
+
+
+
+## heywoodlh\.darwin\.nixos-vm\.user
+
+
+
+Which user gets the launcher application\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+"heywoodlh"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/nixos-vm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/nixos-vm.nix)
+
+
+
 ## heywoodlh\.darwin\.raycast\.enable
 
 

@@ -5,6 +5,13 @@
 }: {
   imports = [../roles/workstation.nix];
 
+  heywoodlh.darwin.nixos-vm = {
+    enable = true;
+    memory = 16;
+    cores = 4;
+    diskSize = 256;
+  };
+
   heywoodlh.nix-llama = {
     enable = false;
     contextSize = 65536;

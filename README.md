@@ -141,6 +141,8 @@ NIXOS_VM_MEMORY=2048 NIXOS_VM_CORES=2 nixos-desktop
 
 The flags map to `NIXOS_VM_MEMORY` (MiB), `NIXOS_VM_CORES`, and `NIXOS_VM_DISK_SIZE` (GiB); the packaged defaults live in [vm-desktop.nix](./nixos/machine-types/vm-desktop.nix).
 
+On nix-darwin hosts, `heywoodlh.darwin.nixos-vm` installs a `NixOS VM` app (copied into `~/Applications/Home Manager Apps`) that boots the VM with its own `memory`, `cores`, and `diskSize` settings.
+
 #### VMWare VMs:
 
 Then run the install on the virtual machine:

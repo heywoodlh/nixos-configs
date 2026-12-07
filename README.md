@@ -129,7 +129,17 @@ The VM uses HVF on macOS and KVM on Linux, auto-logs in as `heywoodlh` with pass
 ssh -p 2222 heywoodlh@127.0.0.1
 ```
 
-macOS has no native Linux builder, so `nix run .#nixos` there needs a Linux builder configured (e.g. `nix.linux-builder` or a remote builder) to build the `aarch64-linux` guest. Tune memory, cores, and disk size in [vm-desktop.nix](./nixos/machine-types/vm-desktop.nix).
+macOS has no native Linux builder, so `nix run .#nixos` there needs a Linux builder (e.g. `nix.linux-builder` or a remote builder) to build the `aarch64-linux` guest.
+
+It defaults to 4 GiB of RAM, 4 vCPUs, and a 40 GiB sparse disk image. Change that per run with flags or environment variables:
+
+```
+nix run .#nixos -- --memory 8192 --cores 8
+nix run .#nixos -- --reset --disk-size 100 # disk size only applies to a new image
+NIXOS_VM_MEMORY=2048 NIXOS_VM_CORES=2 nixos-desktop
+```
+
+The flags map to `NIXOS_VM_MEMORY` (MiB), `NIXOS_VM_CORES`, and `NIXOS_VM_DISK_SIZE` (GiB); the packaged defaults live in [vm-desktop.nix](./nixos/machine-types/vm-desktop.nix).
 
 #### VMWare VMs:
 

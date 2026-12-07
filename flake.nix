@@ -527,6 +527,7 @@
     in
       hostPkgs.callPackage ./pkgs/nixos-vm.nix {
         vm = guest.config.system.build.vm;
+        inherit (hostPkgs) qemu e2fsprogs;
       };
   in {
     nixosConfigurations = lib.mapAttrs mkNixos {

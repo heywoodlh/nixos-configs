@@ -1,5 +1,7 @@
 {
   writeShellScriptBin,
+  qemu,
+  e2fsprogs,
   vm,
   ...
 }: let
@@ -10,45 +12,101 @@ in
 
     state_dir="''${NIXOS_VM_STATE_DIR:-''${XDG_DATA_HOME:-$HOME/.local/share}/nixos-vm}"
     disk="''${NIXOS_VM_DISK:-$state_dir/disk.qcow2}"
+    memory="''${NIXOS_VM_MEMORY:-}"
+    cores="''${NIXOS_VM_CORES:-}"
+    disk_size="''${NIXOS_VM_DISK_SIZE:-}"
 
     usage() {
-      echo "usage: nixos [--reset] [--help] [qemu arguments...]"
+      echo "usage: nixos [--reset] [--memory MB] [--cores N] [--disk-size GB] [qemu arguments...]"
       echo
       echo "Boot the desktop NixOS VM from the Nix store with QEMU."
       echo
-      echo "  --reset   delete the disk image and boot a fresh system"
-      echo "  --help    show this message"
+      echo "  --reset          delete the disk image and boot a fresh system"
+      echo "  --memory MB      guest RAM in MiB (default: 4096)"
+      echo "  --cores N        guest vCPUs (default: 4)"
+      echo "  --disk-size GB   size of a newly created disk image (default: 40)"
+      echo "  --help           show this message"
       echo
-      echo "Arguments after the flags are passed to QEMU."
+      echo "Other arguments are passed to QEMU."
       echo
       echo "Environment:"
-      echo "  NIXOS_VM_STATE_DIR  state directory (current: $state_dir)"
-      echo "  NIXOS_VM_DISK       disk image (current: $disk)"
-      echo "  QEMU_OPTS           extra QEMU arguments"
-      echo "  QEMU_KERNEL_PARAMS  extra kernel parameters"
+      echo "  NIXOS_VM_STATE_DIR   state directory (current: $state_dir)"
+      echo "  NIXOS_VM_DISK        disk image (current: $disk)"
+      echo "  NIXOS_VM_MEMORY      guest RAM in MiB"
+      echo "  NIXOS_VM_CORES       guest vCPUs"
+      echo "  NIXOS_VM_DISK_SIZE   size of a new disk image in GiB"
+      echo "  QEMU_OPTS            extra QEMU arguments"
+      echo "  QEMU_KERNEL_PARAMS   extra kernel parameters"
       echo
       echo "SSH is forwarded on 127.0.0.1:2222."
     }
 
-    case "''${1:-}" in
-      -h | --help)
-        usage
-        exit 0
-        ;;
-      --reset)
-        shift
-        echo "Removing disk image: $disk"
-        rm -f "$disk"
-        ;;
-    esac
+    reset=""
+    qemu_args=()
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        -h | --help)
+          usage
+          exit 0
+          ;;
+        --reset)
+          reset=1
+          shift
+          ;;
+        --memory | --cores | --disk-size)
+          if [ "$#" -lt 2 ]; then
+            echo "$1 needs a value" >&2
+            exit 2
+          fi
+          case "$1" in
+            --memory) memory="$2" ;;
+            --cores) cores="$2" ;;
+            --disk-size) disk_size="$2" ;;
+          esac
+          shift 2
+          ;;
+        *)
+          qemu_args+=("$1")
+          shift
+          ;;
+      esac
+    done
+
+    if [ -n "$reset" ]; then
+      echo "Removing disk image: $disk"
+      rm -f "$disk"
+    fi
 
     disk_dir="''${disk%/*}"
     mkdir -p "$disk_dir"
+
+    if [ -n "$disk_size" ] && [ -e "$disk" ]; then
+      echo "note: --disk-size only applies to new images, use --reset to recreate $disk" >&2
+      disk_size=""
+    fi
+
+    if [ -n "$disk_size" ]; then
+      echo "Creating $disk_size GiB disk image: $disk"
+      tmp_dir="$(mktemp -d)"
+      ${qemu}/bin/qemu-img create -q -f raw "$tmp_dir/disk.img" "$disk_size"'G'
+      ${e2fsprogs}/bin/mkfs.ext4 -q -L nixos "$tmp_dir/disk.img"
+      ${qemu}/bin/qemu-img convert -q -f raw -O qcow2 "$tmp_dir/disk.img" "$disk"
+      rm -rf "$tmp_dir"
+    fi
+
     export NIX_DISK_IMAGE="$disk"
 
     if [ ! -e "$disk" ]; then
       echo "Creating disk image from the Nix store: $disk"
     fi
 
-    exec ${runVm} "$@"
+    extra_args=()
+    if [ -n "$memory" ]; then
+      extra_args+=(-m "$memory")
+    fi
+    if [ -n "$cores" ]; then
+      extra_args+=(-smp "$cores")
+    fi
+
+    exec ${runVm} "''${extra_args[@]}" "''${qemu_args[@]}"
   ''

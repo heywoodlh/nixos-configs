@@ -771,7 +771,7 @@
           tautulli_hostfolder = "/media/config/services/tautulli/config";
           qbittorrent_image = "docker.io/linuxserver/qbittorrent:5.2.3_v2.0.14-ls475";
           qbittorrent_hostfolder = "/media/config/services/qbittorrent";
-          libation_image = "docker.io/rmcrackan/libation:14.2.0";
+          libation_image = "docker.io/rmcrackan/libation:14.3.0-rc.3";
           libation_hostfolder = "/media/config/services/libation";
           seerr_image = "ghcr.io/seerr-team/seerr:v3.4.1";
           seerr_hostfolder = "/media/config/services/seerr";

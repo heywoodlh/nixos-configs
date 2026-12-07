@@ -662,7 +662,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults.nix)
+ - [/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/defaults\.nix](/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/defaults.nix)
 
 
 
@@ -1038,7 +1038,7 @@ User for heywoodlh configuration\.
 submodule
 
 *Declared by:*
- - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults.nix)
+ - [/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/defaults\.nix](/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/defaults.nix)
 
 
 
@@ -1062,7 +1062,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults.nix)
+ - [/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/defaults\.nix](/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/defaults.nix)
 
 
 
@@ -1086,7 +1086,7 @@ absolute path
 ```
 
 *Declared by:*
- - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults.nix)
+ - [/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/defaults\.nix](/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/defaults.nix)
 
 
 
@@ -1110,7 +1110,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults.nix)
+ - [/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/defaults\.nix](/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/defaults.nix)
 
 
 
@@ -1134,7 +1134,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults.nix)
+ - [/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/defaults\.nix](/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/defaults.nix)
 
 
 
@@ -1158,7 +1158,7 @@ signed integer
 ```
 
 *Declared by:*
- - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/defaults.nix)
+ - [/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/defaults\.nix](/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/defaults.nix)
 
 
 
@@ -1776,7 +1776,7 @@ string
 *Default:*
 
 ```nix
-"/nix/store/s66ia1ib9mwp5yjgk8q4h08j16vbllbg-tmux/bin/tmux"
+"/nix/store/bm8pflc3w60xs97pir90y2vgwrjiqb70-tmux/bin/tmux"
 ```
 
 *Declared by:*
@@ -1824,7 +1824,7 @@ signed integer
 *Default:*
 
 ```nix
-16
+14
 ```
 
 *Declared by:*
@@ -4706,7 +4706,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama.nix)
+ - [/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/nix-llama\.nix](/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/nix-llama.nix)
 
 
 
@@ -4730,7 +4730,7 @@ one of “auto”, “none”, “cuda”, “rocm”, “vulkan”, “metal”
 ```
 
 *Declared by:*
- - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama.nix)
+ - [/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/nix-llama\.nix](/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/nix-llama.nix)
 
 
 
@@ -4754,7 +4754,7 @@ null
 ```
 
 *Declared by:*
- - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama.nix)
+ - [/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/nix-llama\.nix](/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/nix-llama.nix)
 
 
 
@@ -4778,7 +4778,7 @@ attribute set
 ```
 
 *Declared by:*
- - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama.nix)
+ - [/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/nix-llama\.nix](/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/nix-llama.nix)
 
 
 
@@ -4802,7 +4802,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama.nix)
+ - [/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/nix-llama\.nix](/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/nix-llama.nix)
 
 
 
@@ -4826,7 +4826,7 @@ null
 ```
 
 *Declared by:*
- - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama.nix)
+ - [/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/nix-llama\.nix](/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/nix-llama.nix)
 
 
 
@@ -4850,7 +4850,7 @@ true
 ```
 
 *Declared by:*
- - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama.nix)
+ - [/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/nix-llama\.nix](/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/nix-llama.nix)
 
 
 
@@ -4874,7 +4874,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama.nix)
+ - [/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/nix-llama\.nix](/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/nix-llama.nix)
 
 
 
@@ -4896,7 +4896,7 @@ positive integer, meaning >0
 ```
 
 *Declared by:*
- - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama.nix)
+ - [/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/nix-llama\.nix](/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/nix-llama.nix)
 
 
 
@@ -4920,7 +4920,7 @@ Port nix-llama listens on\.
 ```
 
 *Declared by:*
- - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/nix-llama.nix)
+ - [/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/nix-llama\.nix](/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/nix-llama.nix)
 
 
 
@@ -7405,7 +7405,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/sshd\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/sshd.nix)
+ - [/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/sshd\.nix](/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/sshd.nix)
 
 
 
@@ -7501,7 +7501,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/stylix\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/stylix.nix)
+ - [/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/stylix\.nix](/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/stylix.nix)
 
 
 
@@ -7525,7 +7525,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/stylix\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/stylix.nix)
+ - [/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/stylix\.nix](/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/stylix.nix)
 
 
 
@@ -7549,7 +7549,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/stylix\.nix](/nix/store/r1wic3msh8r426adhi9ssqc2fgadvijj-source/base/stylix.nix)
+ - [/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/stylix\.nix](/nix/store/8hwzz8rkgc02lplsc1fi7dmqx1cjia23-source/base/stylix.nix)
 
 
 

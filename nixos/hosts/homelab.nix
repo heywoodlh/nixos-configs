@@ -114,6 +114,7 @@ in {
   };
 
   systemd.tmpfiles.rules = [
+    "d /media/data-ssd/tdarr-temp 0775 995 995 -"
     "d /media/data-ssd/harbor 0755 root root -"
     "d /media/data-ssd/harbor/registry 0750 10000 10000 -"
     "d /media/data-ssd/harbor/database 0750 999 999 -"

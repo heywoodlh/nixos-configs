@@ -778,6 +778,7 @@
           tdarr_server_image = "ghcr.io/haveagitgat/tdarr:3.08.00";
           tdarr_node_image = "ghcr.io/haveagitgat/tdarr_node:3.08.00";
           tdarr_hostfolder = "/media/config/services/tdarr";
+          tdarr_temp_hostfolder = "/media/data-ssd/tdarr-temp";
           media_hostfolder = "/media/home-media";
           nodename = "homelab";
         };

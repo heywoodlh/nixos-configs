@@ -190,8 +190,8 @@ in {
       ++ lib.optionals (stdenv.hostPlatform.isLinux) [
         bubblewrap
       ]
-      ++ lib.optionals (cfg.unsloth.enable && stdenv.hostPlatform.isLinux) [
-        unsloth-desktop
+      ++ lib.optionals (cfg.unsloth.enable && pkgs.stdenv.hostPlatform.isLinux && pkgs.stdenv.hostPlatform.isx86_64 && pkgs ? unsloth-desktop) [
+        pkgs.unsloth-desktop
       ]
       ++ lib.optionals (cfg.unsloth.enable) [
         unslothKey

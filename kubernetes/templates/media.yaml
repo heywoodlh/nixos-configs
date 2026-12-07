@@ -1046,11 +1046,11 @@ spec:
             value: "false"
         resources:
           requests:
-            cpu: 250m
-            memory: 512Mi
+            cpu: 500m
+            memory: 1Gi
             gpu.intel.com/i915: "1"
           limits:
-            memory: 4Gi
+            memory: 8Gi
             gpu.intel.com/i915: "1"
       volumes:
       - name: tdarr-server
@@ -1067,7 +1067,7 @@ spec:
           type: DirectoryOrCreate
       - name: tdarr-temp
         hostPath:
-          path: @tdarr_hostfolder@/temp
+          path: @tdarr_temp_hostfolder@
           type: DirectoryOrCreate
       - name: media
         hostPath:

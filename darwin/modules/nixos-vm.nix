@@ -99,6 +99,9 @@ in {
   };
 
   config = mkIf cfg.enable {
+    # The guest is aarch64-linux; the local VM builder keeps builds off external hosts
+    nix.linux-builder.enable = true;
+
     home-manager.users = optionalAttrs (cfg.user != "") {
       "${cfg.user}" = {
         home.packages = [vmApp];

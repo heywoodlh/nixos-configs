@@ -129,7 +129,7 @@ The VM uses HVF on macOS and KVM on Linux, auto-logs in as `heywoodlh` with pass
 ssh -p 2222 heywoodlh@127.0.0.1
 ```
 
-macOS has no native Linux builder, so `nix run .#nixos` there needs a Linux builder (e.g. `nix.linux-builder` or a remote builder) to build the `aarch64-linux` guest.
+macOS has no native Linux builder, so the guest (`aarch64-linux`) has to be built by a Linux machine. `heywoodlh.darwin.nixos-vm` enables nix-darwin's local `nix.linux-builder`, a Virtualization.framework VM (1 vCPU / 3 GiB by default) reachable as `builder@linux-builder`, so no external builder is needed. Raise its size with `nix.linux-builder.config.virtualisation.{cores,memorySize}` only after the builder has booted once, since changing it rebuilds the builder image.
 
 It defaults to 4 GiB of RAM, 4 vCPUs, and a 40 GiB sparse disk image. Change that per run with flags or environment variables:
 

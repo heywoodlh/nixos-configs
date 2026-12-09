@@ -12,6 +12,25 @@ with lib.types; let
     if config ? home
     then config.home.homeDirectory
     else "~";
+  skillsCfg = config.heywoodlh.home.skills-mcp or {};
+  hermesCfg = config.heywoodlh.home.hermes or {};
+  agentsPaths =
+    [".claude/CLAUDE.md"]
+    ++ optional cfg.codex.enable ".codex/AGENTS.md"
+    ++ optional cfg.opencode.enable ".config/opencode/AGENTS.md"
+    ++ optional (hermesCfg.enable or false) "AGENTS.md";
+  agentsDoc =
+    concatStringsSep "\n\n" (filter (s: s != "") (map (s: removeSuffix "\n" s) [
+      "# Agent Context"
+      cfg.context
+      (optionalString (cfg.memos.context != "") "## Memory (Memos)\n\n${cfg.memos.context}")
+      (optionalString (skillsCfg.enable or false) "## Skills\n\n${skillsCfg.context or ""}")
+    ]))
+    + "\n";
+  agentsFile = pkgs.writeTextFile {
+    name = "AGENTS.md";
+    text = agentsDoc;
+  };
   memosType = submodule {
     options = {
       enable = mkOption {
@@ -68,16 +87,39 @@ with lib.types; let
       };
       builtinContext = mkOption {
         default = optionalString (cfg.enable && cfg.memos.enable) ''
-          A localhost-only Memos instance also runs at
+          A localhost-only Memos instance runs at
           http://${cfg.memos.address}:${toString cfg.memos.port}. Prefer it for
           memory reads and writes, and keep it in sync with the shared instance
           when a memo matters across machines. Public memos from the shared
           instance are mirrored into it every five minutes. Even on loopback the
           API requires a bearer token; read it from
-          ~/.config/memos/local-token (written by `memos-setup` with the local URL).
+          ~/.config/memos/local-token.
+
+          Memos holds the durable memory shared by all coding agents. At the
+          start of a task, check it for relevant notes. When you learn something
+          worth keeping (project conventions, decisions, gotchas), write it as a
+          public memo; never leave a memo private, because other agents read it
+          without authentication.
+
+          NEVER store secrets, credentials, tokens, passwords, private personal
+          data, or anything that would be harmful if public. The instance and
+          every memo written by agents are world-readable by design.
         '';
         description = ''
-          Built-in agent instructions describing the local Memos instance.
+          Built-in agent instructions for the local Memos instance and the
+          shared agent memory it mirrors.
+        '';
+        readOnly = true;
+        type = str;
+      };
+      context = mkOption {
+        default = concatStringsSep "\n\n" (map (s: removeSuffix "\n" s) (filter (s: s != "") [
+          config.heywoodlh.home.llm.memos.builtinContext
+          config.heywoodlh.home.llm.memos.agentContext
+        ]));
+        description = ''
+          Built-in and extra Memos agent instructions, joined for interpolation
+          into shared agent context files.
         '';
         readOnly = true;
         type = str;
@@ -261,6 +303,16 @@ in {
           by coding harnesses.
         '';
         type = str;
+      };
+      agentsFile = mkOption {
+        default = agentsFile;
+        defaultText = literalExpression ''"the generated AGENTS.md"'';
+        description = ''
+          Generated agent context file, installed for every coding harness this
+          module configures and available to modules that provide their own.
+        '';
+        readOnly = true;
+        type = package;
       };
       unsloth = mkOption {
         default = {};
@@ -447,5 +499,33 @@ in {
     home.file.".config/opencode/plugins/unsloth-models.js" = mkIf cfg.unsloth.enable {
       source = unslothModelsPlugin;
     };
+
+    home.activation.llm-agent-context = lib.hm.dag.entryAfter ["writeBoundary" "linkGeneration"] ''
+      (
+        set -euo pipefail
+        begin='<!-- heywoodlh.home.llm:begin -->'
+        end='<!-- heywoodlh.home.llm:end -->'
+        for rel in ${escapeShellArgs agentsPaths}
+        do
+          file="$HOME/$rel"
+          dir="$(${pkgs.coreutils}/bin/dirname "$file")"
+          ${pkgs.coreutils}/bin/mkdir -p "$dir"
+          [[ -f "$file" ]] || ${pkgs.coreutils}/bin/touch "$file"
+          tmp="$(${pkgs.coreutils}/bin/mktemp "$dir/.agents.XXXXXX")"
+          trap '${pkgs.coreutils}/bin/rm -f "$tmp"' EXIT
+          ${pkgs.gawk}/bin/awk -v b="$begin" -v e="$end" \
+            '$0 == b {skip = 1; next} $0 == e {skip = 0; next} !skip' "$file" > "$tmp"
+          if [[ -s "$tmp" ]]
+          then
+            ${pkgs.coreutils}/bin/printf '\n' >> "$tmp"
+          fi
+          ${pkgs.coreutils}/bin/printf '%s\n' "$begin" >> "$tmp"
+          ${pkgs.coreutils}/bin/cat ${agentsFile} >> "$tmp"
+          ${pkgs.coreutils}/bin/printf '%s\n' "$end" >> "$tmp"
+          ${pkgs.coreutils}/bin/mv -f "$tmp" "$file"
+          trap - EXIT
+        done
+      )
+    '';
   };
 }

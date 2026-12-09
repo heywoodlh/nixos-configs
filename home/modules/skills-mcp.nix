@@ -250,6 +250,20 @@ in {
       '';
       type = str;
     };
+    context = mkOption {
+      default = optionalString cfg.enable ''
+        Shared skills live in Memos as public memos tagged `#skill`. The
+        `skills` MCP server (`get_skill`, `list_skills`) serves them from
+        Memos, with the local instance as a fallback. To save a reusable
+        procedure, call `propose_skill`; it writes a `#skill-proposal` memo to
+        both Memos instances and I approve it by changing the tag.
+      '';
+      description = ''
+        Agent instructions describing the shared skill library.
+      '';
+      readOnly = true;
+      type = str;
+    };
   };
 
   config = mkIf cfg.enable {

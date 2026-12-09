@@ -3175,6 +3175,31 @@ false
 
 
 
+## heywoodlh\.home\.llm\.agentsFile
+
+
+
+Generated agent context file, installed for every coding harness this
+module configures and available to modules that provide their own\.
+
+
+
+*Type:*
+package *(read only)*
+
+
+
+*Default:*
+
+```nix
+"the generated AGENTS.md"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
+
+
+
 ## heywoodlh\.home\.llm\.apfel
 
 
@@ -3421,7 +3446,33 @@ string
 
 
 
-Built-in agent instructions describing the local Memos instance\.
+Built-in agent instructions for the local Memos instance and the
+shared agent memory it mirrors\.
+
+
+
+*Type:*
+string *(read only)*
+
+
+
+*Default:*
+
+```nix
+""
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
+
+
+
+## heywoodlh\.home\.llm\.memos\.context
+
+
+
+Built-in and extra Memos agent instructions, joined for interpolation
+into shared agent context files\.
 
 
 
@@ -3959,6 +4010,30 @@ boolean
 
 ```nix
 false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/skills-mcp\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/skills-mcp.nix)
+
+
+
+## heywoodlh\.home\.skills-mcp\.context
+
+
+
+Agent instructions describing the shared skill library\.
+
+
+
+*Type:*
+string *(read only)*
+
+
+
+*Default:*
+
+```nix
+""
 ```
 
 *Declared by:*

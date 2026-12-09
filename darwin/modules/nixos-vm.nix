@@ -127,6 +127,8 @@ in {
       config = {
         virtualisation.memorySize = mkForce cfg.linuxBuilderMemory;
         virtualisation.cores = mkForce cfg.linuxBuilderCores;
+        # one build at a time keeps peak memory inside the VM
+        nix.settings.max-jobs = mkForce 1;
       };
     };
 

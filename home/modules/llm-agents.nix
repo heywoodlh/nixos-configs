@@ -229,7 +229,7 @@ in {
         clickTarget = mkOption {
           default = "web";
           description = "Where notification clicks open the thread: the T3 Code web UI or the T3 Code iOS app.";
-          type = enum [ "web" "ios" ];
+          type = enum ["web" "ios"];
         };
       };
       hermes = {

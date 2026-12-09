@@ -8,44 +8,6 @@
 with lib; let
   homeDir = config.home.homeDirectory;
   op-wrapper = "${myPkgs.op-wrapper}/bin/op-wrapper";
-  llmContext = config.heywoodlh.home.llm.context;
-  memosContext = concatStringsSep "\n\n" (map (s: removeSuffix "\n" s) (filter (s: s != "") [
-    config.heywoodlh.home.llm.memos.builtinContext
-    config.heywoodlh.home.llm.memos.agentContext
-  ]));
-  memoryContext = ''
-    ${optionalString (llmContext != "") ''
-      ## Agent Instructions
-
-      ${llmContext}
-    ''}
-    ## Memory (Memos)
-
-    Durable memory shared by all of my coding agents lives in Memos at
-    ${memosRemoteUrl}. At the start of a task, check it for relevant notes.
-    When you learn something worth keeping (project conventions, decisions,
-    gotchas), write a memo there with `memo "..."` (or POST with
-    `"visibility": "PUBLIC"`); never leave a memo private, because other agents
-    read it without authentication.
-
-    NEVER store secrets, credentials, tokens, passwords, private personal data,
-    or anything that would be harmful if public. The instance and every memo
-    written by agents are world-readable by design.
-
-    Memos requires authentication for writes. Credentials live in the
-    `agents` 1Password vault (item `memos`); run `memos-setup [URL]` to mint a
-    token and write the local token file. Never print the token.
-
-    ${memosContext}
-
-    ## Skills
-
-    Shared skills live in Memos as public memos tagged `#skill`. The `skills`
-    MCP server (`get_skill`, `list_skills`) serves them from remote Memos, with
-    the local instance as a fallback. To save a reusable procedure, call
-    `propose_skill`; it writes a `#skill-proposal` memo to both Memos instances
-    and I approve it by changing the tag.
-  '';
   memosRemoteUrl = "http://memos.barn-banana.ts.net";
   opAgentsTokenFile = "${homeDir}/.config/op-agents/service-account-token";
   opAgents = pkgs.writeShellScript "op-agents" ''
@@ -149,64 +111,65 @@ with lib; let
     ${pkgs.coreutils}/bin/chmod 600 "$config_dir/$token_name"
     echo "Memos token for $url stored in 1Password item '$item' and $config_dir/$token_name"
   '';
-  sharedAgentsFile = pkgs.writeTextFile {
-    name = "AGENTS.md";
-    text = ''
-      # Agent Context
+  agentContext = ''
+    This file gives coding agents context about how this user's systems and
+    projects are organized. Every coding harness this repo configures (Codex,
+    Claude Code, OpenCode, Hermes) reads it from its own agent-context path.
 
-      This file gives coding agents context about how this user's systems and
-      projects are organized. It is installed to both `~/.pi/agent/AGENTS.md`
-      and `~/.claude/CLAUDE.md`.
+    ## Projects
 
-      ## Projects
+    All projects live in `~/opt`. Notable ones:
 
-      All projects live in `~/opt`. Notable ones:
+    - `~/opt/nixos-configs`: NixOS, nix-darwin, and home-manager
+      configuration for all machines. See `~/opt/nixos-configs/AGENTS.md`
+      for its internal layout.
+      - `~/opt/nixos-configs/kubernetes`: Kubernetes manifests deployed
+        via ArgoCD to the homelab cluster. See
+        `~/opt/nixos-configs/kubernetes/AGENTS.md` for its internal
+        layout.
+    - `~/opt/dockerfiles`: Dockerfile collection for custom container
+      images.
+    - `~/opt/infrastructure`: infrastructure-as-code, separate from the
+      NixOS/Kubernetes configs above.
+    - `~/opt/tailscale-acl`: Tailscale ACL policy for the tailnet.
+    - `~/opt/cart` / `~/opt/nix-cart`: the "cart" project and its Nix
+      packaging.
+    - `~/opt/actions`: shared GitHub Actions workflows/definitions.
+    - `~/opt/heywoodlh.io`, `~/opt/deconstructingdogma.org`: personal
+      websites.
+    - `~/opt/forks`: forked upstream repos (e.g. nixpkgs).
+    - `~/opt/hermes`, `~/opt/logbash`, `~/opt/spindle-run`: smaller
+      personal projects.
 
-      - `~/opt/nixos-configs`: NixOS, nix-darwin, and home-manager
-        configuration for all machines. See `~/opt/nixos-configs/AGENTS.md`
-        for its internal layout.
-        - `~/opt/nixos-configs/kubernetes`: Kubernetes manifests deployed
-          via ArgoCD to the homelab cluster. See
-          `~/opt/nixos-configs/kubernetes/AGENTS.md` for its internal
-          layout.
-      - `~/opt/dockerfiles`: Dockerfile collection for custom container
-        images.
-      - `~/opt/infrastructure`: infrastructure-as-code, separate from the
-        NixOS/Kubernetes configs above.
-      - `~/opt/tailscale-acl`: Tailscale ACL policy for the tailnet.
-      - `~/opt/cart` / `~/opt/nix-cart`: the "cart" project and its Nix
-        packaging.
-      - `~/opt/actions`: shared GitHub Actions workflows/definitions.
-      - `~/opt/heywoodlh.io`, `~/opt/deconstructingdogma.org`: personal
-        websites.
-      - `~/opt/forks`: forked upstream repos (e.g. nixpkgs).
-      - `~/opt/hermes`, `~/opt/logbash`, `~/opt/spindle-run`: smaller
-        personal projects.
+    Most of `~/opt` is synced across machines via Syncthing.
 
-      Most of `~/opt` is synced across machines via Syncthing.
+    ## Notes
 
-      ## Notes
+    - `~/Documents/notes-pro`: work/professional notes.
+    - `~/Documents/notes-personal`: personal notes.
 
-      - `~/Documents/notes-pro`: work/professional notes.
-      - `~/Documents/notes-personal`: personal notes.
+    Both are synced across machines via Syncthing.
 
-      Both are synced across machines via Syncthing.
+    ## Credentials
 
-      ## Credentials
+    All credentials are stored in 1Password. Never look for or store
+    plaintext secrets in these repos — use the `op` CLI (wrapped as
+    `op-wrapper` in this user's shell) to fetch secrets at runtime.
 
-      All credentials are stored in 1Password. Never look for or store
-      plaintext secrets in these repos — use the `op` CLI (wrapped as
-      `op-wrapper` in this user's shell) to fetch secrets at runtime.
+    ## Networking
 
-      ## Networking
+    All of this user's hosts are connected to each other via Tailscale
+    (tailnet: `barn-banana.ts.net`). Use `<hostname>.barn-banana.ts.net`
+    for cross-host SSH/HTTP access.
+  '';
+  memosAgentContext = ''
+    The shared instance is at ${memosRemoteUrl}; write to it with
+    `memo "..."` or POST with `"visibility": "PUBLIC"`.
 
-      All of this user's hosts are connected to each other via Tailscale
-      (tailnet: `barn-banana.ts.net`). Use `<hostname>.barn-banana.ts.net`
-      for cross-host SSH/HTTP access.
-
-      ${memoryContext}
-    '';
-  };
+    Memos requires authentication for writes. Credentials live in the
+    `agents` 1Password vault (item `memos`); run `memos-setup [URL]` to mint a
+    token and write the local token file. Never print the token.
+  '';
 
   lumoApiKey = "${homeDir}/.config/opencode/lumo-api-key";
   lumoSetup = pkgs.writeShellScriptBin "lumo-setup" ''
@@ -263,15 +226,13 @@ in {
     memoCmd
   ];
 
-  home.file = {
-    ".codex/AGENTS.md".source = sharedAgentsFile;
-    ".claude/CLAUDE.md".source = sharedAgentsFile;
-    ".config/opencode/AGENTS.md".source = sharedAgentsFile;
-  };
-
   heywoodlh.home.llm = {
     enable = true;
-    memos.remoteUrl = memosRemoteUrl;
+    context = agentContext;
+    memos = {
+      remoteUrl = memosRemoteUrl;
+      agentContext = memosAgentContext;
+    };
     opencode.extraConf.provider =
       {
         lumo = {

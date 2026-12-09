@@ -18,7 +18,6 @@ in
     cores="''${NIXOS_VM_CORES:-}"
     disk_size="''${NIXOS_VM_DISK_SIZE:-}"
     full_grab="''${NIXOS_VM_FULL_GRAB:-}"
-    swap_opt_cmd="''${NIXOS_VM_SWAP_OPT_CMD:-}"
     darwin_host=${
       if isDarwin
       then "1"
@@ -35,7 +34,6 @@ in
       echo "  --cores N        guest vCPUs (default: 4)"
       echo "  --disk-size GB   size of a newly created disk image (default: 40)"
       echo "  --full-grab      capture every key, including macOS shortcuts (needs Accessibility)"
-      echo "  --swap-opt-cmd   swap Option and Command in the guest (macOS only)"
       echo "  --help           show this message"
       echo
       echo "Other arguments are passed to QEMU."
@@ -47,7 +45,6 @@ in
       echo "  NIXOS_VM_CORES         guest vCPUs"
       echo "  NIXOS_VM_DISK_SIZE     size of a new disk image in GiB"
       echo "  NIXOS_VM_FULL_GRAB     set to 1 to capture all keys"
-      echo "  NIXOS_VM_SWAP_OPT_CMD  set to 1 to swap Option and Command"
       echo "  QEMU_OPTS              extra QEMU arguments"
       echo "  QEMU_KERNEL_PARAMS     extra kernel parameters"
       echo
@@ -80,10 +77,6 @@ in
           ;;
         --full-grab)
           full_grab=1
-          shift
-          ;;
-        --swap-opt-cmd)
-          swap_opt_cmd=1
           shift
           ;;
         *)
@@ -129,18 +122,11 @@ in
       extra_args+=(-smp "$cores")
     fi
 
-    if [ -n "$full_grab" ] || [ -n "$swap_opt_cmd" ]; then
+    if [ -n "$full_grab" ]; then
       if [ "$darwin_host" = "1" ]; then
-        display="cocoa"
-        if [ -n "$full_grab" ]; then
-          display="$display,full-grab=on"
-        fi
-        if [ -n "$swap_opt_cmd" ]; then
-          display="$display,swap-opt-cmd=on"
-        fi
-        extra_args+=(-display "$display")
+        extra_args+=(-display "cocoa,full-grab=on")
       else
-        echo "note: --full-grab and --swap-opt-cmd only apply to the macOS display" >&2
+        echo "note: --full-grab only applies to the macOS display" >&2
       fi
     fi
 

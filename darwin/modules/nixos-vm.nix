@@ -97,10 +97,10 @@ in {
       type = types.ints.positive;
     };
     linuxBuilder = mkOption {
-      default = false;
+      default = true;
       description = ''
         Enable the local `nix.linux-builder` VM so the guest can be built on this machine.
-        Only needed for guest configurations that are not in the binary cache.
+        Needed whenever the guest configuration is not in the binary cache.
       '';
       type = types.bool;
     };

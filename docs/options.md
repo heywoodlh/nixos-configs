@@ -573,7 +573,7 @@ positive integer, meaning >0
 
 
 Enable the local ` nix.linux-builder ` VM so the guest can be built on this machine\.
-Only needed for guest configurations that are not in the binary cache\.
+Needed whenever the guest configuration is not in the binary cache\.
 
 
 
@@ -585,7 +585,7 @@ boolean
 *Default:*
 
 ```nix
-false
+true
 ```
 
 *Declared by:*

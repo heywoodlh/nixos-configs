@@ -119,6 +119,14 @@ in {
       '';
       type = types.ints.positive;
     };
+    linuxBuilderSwap = mkOption {
+      default = 0;
+      description = ''
+        Extra swap file in MiB for the `nix.linux-builder` VM, in addition to zram.
+        Zero disables it; zram already gives compressed swap worth roughly the guest's RAM.
+      '';
+      type = types.ints.unsigned;
+    };
   };
 
   config = mkIf cfg.enable {
@@ -127,8 +135,19 @@ in {
       config = {
         virtualisation.memorySize = mkForce cfg.linuxBuilderMemory;
         virtualisation.cores = mkForce cfg.linuxBuilderCores;
-        # one build at a time keeps peak memory inside the VM
-        nix.settings.max-jobs = mkForce 1;
+        # serial builds and compressed swap keep a small builder from being OOM killed
+        nix.settings = {
+          max-jobs = mkForce 1;
+          cores = mkForce 1;
+        };
+        zramSwap = {
+          enable = true;
+          memoryPercent = 100;
+        };
+        swapDevices = mkOverride 5 (optional (cfg.linuxBuilderSwap > 0) {
+          device = "/swapfile";
+          size = cfg.linuxBuilderSwap;
+        });
       };
     };
 

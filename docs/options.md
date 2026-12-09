@@ -642,6 +642,31 @@ positive integer, meaning >0
 
 
 
+## heywoodlh\.darwin\.nixos-vm\.linuxBuilderSwap
+
+
+
+Extra swap file in MiB for the ` nix.linux-builder ` VM, in addition to zram\.
+Zero disables it; zram already gives compressed swap worth roughly the guest’s RAM\.
+
+
+
+*Type:*
+unsigned integer, meaning >=0
+
+
+
+*Default:*
+
+```nix
+0
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/nixos-vm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/nixos-vm.nix)
+
+
+
 ## heywoodlh\.darwin\.nixos-vm\.memory
 
 

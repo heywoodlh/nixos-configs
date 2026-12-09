@@ -12,6 +12,12 @@
   heywoodlh.nix-llama.enable = false;
   heywoodlh.sshd.enable = true;
 
+  heywoodlh.darwin.nixos-vm = {
+    enable = true;
+    memory = 8;
+    cores = 3;
+  };
+
   networking.applicationFirewall = {
     enable = lib.mkForce false;
     blockAllIncoming = lib.mkForce false;

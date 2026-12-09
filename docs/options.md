@@ -593,6 +593,55 @@ false
 
 
 
+## heywoodlh\.darwin\.nixos-vm\.linuxBuilderCores
+
+
+
+vCPUs for the ` nix.linux-builder ` VM; also sets the number of concurrent jobs it accepts\.
+
+
+
+*Type:*
+positive integer, meaning >0
+
+
+
+*Default:*
+
+```nix
+2
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/nixos-vm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/nixos-vm.nix)
+
+
+
+## heywoodlh\.darwin\.nixos-vm\.linuxBuilderMemory
+
+
+
+RAM in MiB for the ` nix.linux-builder ` VM, which stays resident while enabled\.
+The default in nix-darwin is 3072, which is too small to build a guest closure without the OOM killer firing\.
+
+
+
+*Type:*
+positive integer, meaning >0
+
+
+
+*Default:*
+
+```nix
+6144
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/nixos-vm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/nixos-vm.nix)
+
+
+
 ## heywoodlh\.darwin\.nixos-vm\.memory
 
 

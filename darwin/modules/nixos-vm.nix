@@ -104,10 +104,31 @@ in {
       '';
       type = types.bool;
     };
+    linuxBuilderMemory = mkOption {
+      default = 6144;
+      description = ''
+        RAM in MiB for the `nix.linux-builder` VM, which stays resident while enabled.
+        The default in nix-darwin is 3072, which is too small to build a guest closure without the OOM killer firing.
+      '';
+      type = types.ints.positive;
+    };
+    linuxBuilderCores = mkOption {
+      default = 2;
+      description = ''
+        vCPUs for the `nix.linux-builder` VM; also sets the number of concurrent jobs it accepts.
+      '';
+      type = types.ints.positive;
+    };
   };
 
   config = mkIf cfg.enable {
-    nix.linux-builder.enable = cfg.linuxBuilder;
+    nix.linux-builder = mkIf cfg.linuxBuilder {
+      enable = true;
+      config = {
+        virtualisation.memorySize = mkForce cfg.linuxBuilderMemory;
+        virtualisation.cores = mkForce cfg.linuxBuilderCores;
+      };
+    };
 
     home-manager.users = optionalAttrs (cfg.user != "") {
       "${cfg.user}" = {

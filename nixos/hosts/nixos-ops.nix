@@ -93,7 +93,10 @@
   };
 
   home-manager.users.ops = {
-    imports = [../../home/modules/skills-mcp.nix];
+    imports = [
+      ../../home/modules/skills-mcp.nix
+      ../../home/roles/llm.nix
+    ];
     home.stateVersion = "25.05";
     systemd.user.enable = true;
     programs.opencode.enable = true;

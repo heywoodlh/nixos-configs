@@ -3271,6 +3271,31 @@ attribute set
 
 
 
+## heywoodlh\.home\.llm\.context
+
+
+
+Extra agent instructions added to the shared agent context files used
+by coding harnesses\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+""
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
+
+
+
 ## heywoodlh\.home\.llm\.memos
 
 
@@ -3367,6 +3392,55 @@ string
 
 
 
+## heywoodlh\.home\.llm\.memos\.agentContext
+
+
+
+Extra agent instructions appended to the built-in local Memos
+guidance\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+""
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
+
+
+
+## heywoodlh\.home\.llm\.memos\.builtinContext
+
+
+
+Built-in agent instructions describing the local Memos instance\.
+
+
+
+*Type:*
+string *(read only)*
+
+
+
+*Default:*
+
+```nix
+""
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
+
+
+
 ## heywoodlh\.home\.llm\.memos\.dataDir
 
 
@@ -3408,6 +3482,31 @@ Port for the local Memos instance\.
 
 ```nix
 5230
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm.nix)
+
+
+
+## heywoodlh\.home\.llm\.memos\.remoteUrl
+
+
+
+Shared Memos instance to mirror public memos from\. Empty disables
+remote mirroring, leaving the local instance standalone\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+""
 ```
 
 *Declared by:*
@@ -3871,7 +3970,9 @@ false
 
 
 
-Memos instance used as the shared skill library\.
+Memos instance used as the shared skill library\. Defaults to the local
+instance; set this to a remote instance to read remote skills first and
+keep the local instance as a fallback\.
 
 
 
@@ -3883,7 +3984,7 @@ string
 *Default:*
 
 ```nix
-"http://memos.barn-banana.ts.net"
+"http://127.0.0.1:5230"
 ```
 
 *Declared by:*

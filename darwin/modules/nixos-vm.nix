@@ -113,6 +113,8 @@ in {
       "${cfg.user}" = {
         home.packages = [vmApp];
         targets.darwin.copyApps.enable = mkDefault true;
+        # nix-darwin owns /etc/nix/machines; a user-level builders string loses the pinned builder host key
+        nix.settings.builders = mkIf cfg.linuxBuilder (mkForce "@/etc/nix/machines");
       };
     };
   };

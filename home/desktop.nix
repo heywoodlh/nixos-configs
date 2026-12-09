@@ -13,10 +13,35 @@ with lib; let
   code-reset = pkgs.writeShellScriptBin "code-reset" ''
     rm -rf ~/.vscode ~/Documents/Code ${vscodeSettingsDir}
   '';
+  notifyCmd =
+    if pkgs.stdenv.hostPlatform.isDarwin
+    then ''/usr/bin/osascript -e "display notification \"$1\" with title \"NixOS VM\"" >/dev/null 2>&1 || true''
+    else ''${pkgs.libnotify}/bin/notify-send "NixOS VM" "$1" >/dev/null 2>&1 || true'';
   nixos-desktop = pkgs.writeShellScriptBin "nixos-desktop" ''
-    exec ${pkgs.nix}/bin/nix \
+    set -eu
+
+    ref="${self}#nixos"
+    nix_bin="${pkgs.nix}/bin/nix"
+    notify() {
+      ${notifyCmd}
+    }
+
+    if ! "$nix_bin" path-info "$ref" >/dev/null 2>&1; then
+      log="''${TMPDIR:-/tmp}/nixos-desktop-build.log"
+      "$nix_bin" build --accept-flake-config --no-link "$ref" >"$log" 2>&1 &
+      pid=$!
+      notify "Building NixOS VM in the background with PID $pid"
+      echo "Building NixOS VM in the background with PID $pid (log: $log)"
+      if ! wait "$pid"; then
+        notify "NixOS VM build failed, see $log"
+        echo "NixOS VM build failed, see $log" >&2
+        exit 1
+      fi
+    fi
+
+    exec "$nix_bin" \
       --extra-experimental-features "nix-command flakes" \
-      run --accept-flake-config "${self}#nixos" -- "$@"
+      run --accept-flake-config "$ref" -- "$@"
   '';
   system = pkgs.stdenv.hostPlatform.system;
 in {

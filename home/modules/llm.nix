@@ -35,6 +35,14 @@ with lib.types; let
         '';
         type = port;
       };
+      remoteUrl = mkOption {
+        default = "";
+        description = ''
+          Shared Memos instance to mirror public memos from. Empty disables
+          remote mirroring, leaving the local instance standalone.
+        '';
+        type = str;
+      };
       dataDir = mkOption {
         default = "${homeDir}/.local/share/memos";
         description = ''
@@ -49,6 +57,30 @@ with lib.types; let
           Memos package to run.
         '';
         type = package;
+      };
+      agentContext = mkOption {
+        default = "";
+        description = ''
+          Extra agent instructions appended to the built-in local Memos
+          guidance.
+        '';
+        type = str;
+      };
+      builtinContext = mkOption {
+        default = optionalString (cfg.enable && cfg.memos.enable) ''
+          A localhost-only Memos instance also runs at
+          http://${cfg.memos.address}:${toString cfg.memos.port}. Prefer it for
+          memory reads and writes, and keep it in sync with the shared instance
+          when a memo matters across machines. Public memos from the shared
+          instance are mirrored into it every five minutes. Even on loopback the
+          API requires a bearer token; read it from
+          ~/.config/memos/local-token (written by `memos-setup` with the local URL).
+        '';
+        description = ''
+          Built-in agent instructions describing the local Memos instance.
+        '';
+        readOnly = true;
+        type = str;
       };
     };
   };
@@ -98,8 +130,83 @@ with lib.types; let
       printf '%s' "$json" | ${pkgs.jq}/bin/jq -r '.data[]? | "\(.id)  \(.display_name // "")"'
     done
   '';
+  memosSyncPy = pkgs.writeText "memos-sync.py" ''
+    import argparse
+    import json
+    import re
+    import sys
+    import urllib.request
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--local-url", required=True)
+    parser.add_argument("--remote-url", default="")
+    args = parser.parse_args()
+
+    cfg = Path.home() / ".config" / "memos"
+    remote = args.remote_url.strip() or (
+        (cfg / "url").read_text().strip() if (cfg / "url").is_file() else ""
+    )
+    local = args.local_url.rstrip("/")
+    marker_re = re.compile(r"memos-sync:(\S+)")
+
+
+    def read(name: str) -> str:
+        path = cfg / name
+        return path.read_text().strip() if path.is_file() else ""
+
+
+    def api(url: str, path: str, token: str = "", body: dict | None = None):
+        data = json.dumps(body).encode() if body is not None else None
+        req = urllib.request.Request(f"{url}{path}", data=data, method="POST" if data else "GET")
+        if token:
+            req.add_header("Authorization", f"Bearer {token}")
+        if data is not None:
+            req.add_header("Content-Type", "application/json")
+        with urllib.request.urlopen(req, timeout=8) as res:
+            return json.loads(res.read().decode())
+
+
+    token = read("local-token")
+    if not token:
+        print("memos-sync: no local token; run memos-setup for the local instance", file=sys.stderr)
+        sys.exit(0)
+
+    if not remote:
+        print("memos-sync: no remote instance configured; nothing to mirror", file=sys.stderr)
+        sys.exit(0)
+
+    try:
+        remote_memos = api(remote, "/api/memos?pageSize=200").get("memos", [])
+        local_memos = api(local, "/api/memos?pageSize=200", token).get("memos", [])
+    except Exception as err:
+        print(f"memos-sync: {err}", file=sys.stderr)
+        sys.exit(0)
+
+    present = set()
+    for memo in local_memos:
+        present.update(marker_re.findall(memo.get("content", "")))
+
+    added = 0
+    for memo in remote_memos:
+        name = memo.get("name", "")
+        content = memo.get("content", "")
+        if not name or memo.get("visibility") != "PUBLIC" or name in present or "memos-sync:" in content:
+            continue
+        body = {
+            "content": f"{content}\n\n<!-- memos-sync:{name} -->",
+            "visibility": "PUBLIC",
+        }
+        try:
+            api(local, "/api/memos", token, body)
+            added += 1
+        except Exception as err:
+            print(f"memos-sync: failed to mirror {name}: {err}", file=sys.stderr)
+
+    print(f"memos-sync: mirrored {added} memo(s)")
+  '';
   memosSync = pkgs.writeShellScript "memos-sync" ''
-    exec ${pkgs.python3}/bin/python ${./memos-sync.py} --local-url "http://${cfg.memos.address}:${toString cfg.memos.port}"
+    exec ${pkgs.python3}/bin/python ${memosSyncPy} --local-url "http://${cfg.memos.address}:${toString cfg.memos.port}" --remote-url "${cfg.memos.remoteUrl}"
   '';
   codexType = submodule {
     options = {
@@ -146,6 +253,14 @@ in {
           Enable heywoodlh llm configuration.
         '';
         type = bool;
+      };
+      context = mkOption {
+        default = "";
+        description = ''
+          Extra agent instructions added to the shared agent context files used
+          by coding harnesses.
+        '';
+        type = str;
       };
       unsloth = mkOption {
         default = {};

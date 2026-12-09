@@ -16,6 +16,7 @@
     enable = true;
     memory = 8;
     cores = 3;
+    linuxBuilderMemory = 2048;
   };
 
   networking.applicationFirewall = {

@@ -10,6 +10,7 @@
     memory = 12;
     cores = 4;
     diskSize = 256;
+    linuxBuilder = true;
   };
 
   heywoodlh.nix-llama = {

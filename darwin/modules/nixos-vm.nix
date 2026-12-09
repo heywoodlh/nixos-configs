@@ -135,6 +135,10 @@ in {
       config = {
         virtualisation.memorySize = mkForce cfg.linuxBuilderMemory;
         virtualisation.cores = mkForce cfg.linuxBuilderCores;
+        # the builder profile turns on auto-allocate-uids, which zeroes nrBuildUsers;
+        # derivations that fall back to build users then fail with
+        # "the build users group 'nixbld' has no members"
+        nix.nrBuildUsers = mkForce 8;
         # serial builds and compressed swap keep a small builder from being OOM killed
         nix.settings = {
           max-jobs = mkForce 1;

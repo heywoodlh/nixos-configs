@@ -7,7 +7,7 @@
 
   heywoodlh.darwin.nixos-vm = {
     enable = true;
-    memory = 16;
+    memory = 12;
     cores = 4;
     diskSize = 256;
   };

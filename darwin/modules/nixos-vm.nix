@@ -19,7 +19,7 @@ with lib; let
     exec ${pkgs.nix}/bin/nix \
       --extra-experimental-features "nix-command flakes" \
       run --accept-flake-config "${self}#nixos" -- \
-      --memory ${toString (cfg.memory * 1024)} --cores ${toString cfg.cores} "$@"
+      --memory ${toString (cfg.memory * 1024)} --cores ${toString cfg.cores} --full-grab "$@"
   '';
 
   infoPlist = pkgs.writeText "Info.plist" ''

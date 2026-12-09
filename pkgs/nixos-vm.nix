@@ -1,4 +1,5 @@
 {
+  stdenv,
   writeShellScriptBin,
   qemu,
   e2fsprogs,
@@ -6,6 +7,7 @@
   ...
 }: let
   runVm = "${vm}/bin/${vm.meta.mainProgram}";
+  isDarwin = stdenv.hostPlatform.isDarwin;
 in
   writeShellScriptBin "nixos" ''
     set -eu
@@ -15,9 +17,16 @@ in
     memory="''${NIXOS_VM_MEMORY:-}"
     cores="''${NIXOS_VM_CORES:-}"
     disk_size="''${NIXOS_VM_DISK_SIZE:-}"
+    full_grab="''${NIXOS_VM_FULL_GRAB:-}"
+    swap_opt_cmd="''${NIXOS_VM_SWAP_OPT_CMD:-}"
+    darwin_host=${
+      if isDarwin
+      then "1"
+      else "0"
+    }
 
     usage() {
-      echo "usage: nixos [--reset] [--memory MB] [--cores N] [--disk-size GB] [qemu arguments...]"
+      echo "usage: nixos [--reset] [--memory MB] [--cores N] [--disk-size GB] [--full-grab] [qemu arguments...]"
       echo
       echo "Boot the desktop NixOS VM from the Nix store with QEMU."
       echo
@@ -25,18 +34,22 @@ in
       echo "  --memory MB      guest RAM in MiB (default: 4096)"
       echo "  --cores N        guest vCPUs (default: 4)"
       echo "  --disk-size GB   size of a newly created disk image (default: 40)"
+      echo "  --full-grab      capture every key, including macOS shortcuts (needs Accessibility)"
+      echo "  --swap-opt-cmd   swap Option and Command in the guest (macOS only)"
       echo "  --help           show this message"
       echo
       echo "Other arguments are passed to QEMU."
       echo
       echo "Environment:"
-      echo "  NIXOS_VM_STATE_DIR   state directory (current: $state_dir)"
-      echo "  NIXOS_VM_DISK        disk image (current: $disk)"
-      echo "  NIXOS_VM_MEMORY      guest RAM in MiB"
-      echo "  NIXOS_VM_CORES       guest vCPUs"
-      echo "  NIXOS_VM_DISK_SIZE   size of a new disk image in GiB"
-      echo "  QEMU_OPTS            extra QEMU arguments"
-      echo "  QEMU_KERNEL_PARAMS   extra kernel parameters"
+      echo "  NIXOS_VM_STATE_DIR     state directory (current: $state_dir)"
+      echo "  NIXOS_VM_DISK          disk image (current: $disk)"
+      echo "  NIXOS_VM_MEMORY        guest RAM in MiB"
+      echo "  NIXOS_VM_CORES         guest vCPUs"
+      echo "  NIXOS_VM_DISK_SIZE     size of a new disk image in GiB"
+      echo "  NIXOS_VM_FULL_GRAB     set to 1 to capture all keys"
+      echo "  NIXOS_VM_SWAP_OPT_CMD  set to 1 to swap Option and Command"
+      echo "  QEMU_OPTS              extra QEMU arguments"
+      echo "  QEMU_KERNEL_PARAMS     extra kernel parameters"
       echo
       echo "SSH is forwarded on 127.0.0.1:2222."
     }
@@ -64,6 +77,14 @@ in
             --disk-size) disk_size="$2" ;;
           esac
           shift 2
+          ;;
+        --full-grab)
+          full_grab=1
+          shift
+          ;;
+        --swap-opt-cmd)
+          swap_opt_cmd=1
+          shift
           ;;
         *)
           qemu_args+=("$1")
@@ -106,6 +127,21 @@ in
     fi
     if [ -n "$cores" ]; then
       extra_args+=(-smp "$cores")
+    fi
+
+    if [ -n "$full_grab" ] || [ -n "$swap_opt_cmd" ]; then
+      if [ "$darwin_host" = "1" ]; then
+        display="cocoa"
+        if [ -n "$full_grab" ]; then
+          display="$display,full-grab=on"
+        fi
+        if [ -n "$swap_opt_cmd" ]; then
+          display="$display,swap-opt-cmd=on"
+        fi
+        extra_args+=(-display "$display")
+      else
+        echo "note: --full-grab and --swap-opt-cmd only apply to the macOS display" >&2
+      fi
     fi
 
     exec ${runVm} "''${extra_args[@]}" "''${qemu_args[@]}"

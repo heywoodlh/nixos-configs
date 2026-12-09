@@ -133,6 +133,8 @@ The guest is `aarch64-linux`, so macOS cannot build it. CI builds both guest arc
 
 The guest mounts its store from an erofs image that is generated at startup, which keeps the guest closure identical on every host platform (so the cache applies) at the cost of roughly a minute of preparation per boot.
 
+On macOS the QEMU window only receives keys macOS does not reserve (`Cmd+Tab`, `Cmd+Space`, `Cmd+Q` and friends go to the host). `--full-grab` (on by default in the `NixOS VM` app) installs a global event tap so every key reaches the guest once the mouse is grabbed (`Ctrl+Alt+G` or clicking into the window); it needs Accessibility permission for the QEMU binary in System Settings → Privacy & Security → Accessibility. Without that permission QEMU warns and falls back to normal input.
+
 It defaults to 4 GiB of RAM, 4 vCPUs, and a 40 GiB sparse disk image. Change that per run with flags or environment variables:
 
 ```

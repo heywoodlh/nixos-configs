@@ -4275,6 +4275,126 @@ Port for the T3 Code web UI\.
 
 
 
+## heywoodlh\.home\.t3\.webSearch
+
+
+
+Local SearXNG service used as T3 Code’s web search engine\.
+
+
+
+*Type:*
+submodule
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm-agents\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm-agents.nix)
+
+
+
+## heywoodlh\.home\.t3\.webSearch\.enable
+
+
+
+Run a local SearXNG instance and make it T3 Code’s browser search engine\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm-agents\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm-agents.nix)
+
+
+
+## heywoodlh\.home\.t3\.webSearch\.address
+
+
+
+Address the SearXNG service binds to and T3 Code searches through\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+"127.0.0.1"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm-agents\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm-agents.nix)
+
+
+
+## heywoodlh\.home\.t3\.webSearch\.image
+
+
+
+SearXNG container image\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+"docker.io/searxng/searxng:2026.12.6-410179429"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm-agents\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm-agents.nix)
+
+
+
+## heywoodlh\.home\.t3\.webSearch\.port
+
+
+
+Host port for the SearXNG service\.
+
+
+
+*Type:*
+16 bit unsigned integer; between 0 and 65535 (both inclusive)
+
+
+
+*Default:*
+
+```nix
+8888
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm-agents\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/llm-agents.nix)
+
+
+
 ## heywoodlh\.home\.vicinae\.enable
 
 

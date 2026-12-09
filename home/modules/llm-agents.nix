@@ -70,6 +70,55 @@ with lib.types; let
   t3NtfyBridge = pkgs.writeShellScriptBin "t3-ntfy-bridge" ''
     exec ${pkgs.nodejs}/bin/node ${./t3-ntfy-bridge.mjs} "$@"
   '';
+  webSearchDir = "${homeDir}/.config/t3/web-search";
+  webSearchSecretFile = "${webSearchDir}/secret";
+  webSearchSettings = pkgs.writeText "t3-web-search-settings.yml" ''
+    use_default_settings: true
+    general:
+      instance_name: "T3 Code"
+      contact_url: "http://${t3Cfg.webSearch.address}:${toString t3Cfg.webSearch.port}/"
+    server:
+      limiter: false
+      image_proxy: false
+    search:
+      formats:
+        - html
+        - json
+  '';
+  webSearchCompose = pkgs.writeText "t3-web-search-compose.yaml" ''
+    services:
+      searxng:
+        image: ${t3Cfg.webSearch.image}
+        ports:
+          - "${t3Cfg.webSearch.address}:${toString t3Cfg.webSearch.port}:8080"
+        env_file:
+          - ${webSearchDir}/searxng.env
+        volumes:
+          - ${webSearchSettings}:/etc/searxng/settings.yml:ro
+        pull_policy: every_12h
+        restart: unless-stopped
+        healthcheck:
+          test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/healthz"]
+          interval: 60s
+          timeout: 10s
+          retries: 3
+          start_period: 30s
+  '';
+  webSearchUp = pkgs.writeShellScriptBin "t3-web-search-up" ''
+    set -euo pipefail
+    secret_file="${webSearchSecretFile}"
+    mkdir -p "${webSearchDir}"
+    if [ ! -s "$secret_file" ]
+    then
+      (umask 077; ${pkgs.openssl}/bin/openssl rand -hex 32 > "$secret_file")
+    fi
+    printf 'SEARXNG_SECRET=%s\n' "$(${pkgs.coreutils}/bin/cat "$secret_file")" > "${webSearchDir}/searxng.env"
+    chmod 600 "$secret_file" "${webSearchDir}/searxng.env"
+    if ${pkgs.docker-client}/bin/docker ps &>/dev/null
+    then
+      ${pkgs.docker-client}/bin/docker compose --project-directory "${webSearchDir}" --file ${webSearchCompose} up -d
+    fi
+  '';
   homeDir =
     if config ? home
     then config.home.homeDirectory
@@ -111,6 +160,30 @@ with lib.types; let
           Example: "nixos-ops.barn-banana.ts.net".
         '';
         type = str;
+      };
+    };
+  };
+  webSearchType = submodule {
+    options = {
+      enable = mkOption {
+        default = true;
+        description = "Run a local SearXNG instance and make it T3 Code's browser search engine.";
+        type = bool;
+      };
+      image = mkOption {
+        default = "docker.io/searxng/searxng:2026.12.6-410179429";
+        description = "SearXNG container image.";
+        type = str;
+      };
+      address = mkOption {
+        default = "127.0.0.1";
+        description = "Address the SearXNG service binds to and T3 Code searches through.";
+        type = str;
+      };
+      port = mkOption {
+        default = 8888;
+        description = "Host port for the SearXNG service.";
+        type = port;
       };
     };
   };
@@ -229,7 +302,7 @@ in {
         clickTarget = mkOption {
           default = "web";
           description = "Where notification clicks open the thread: the T3 Code web UI or the T3 Code iOS app.";
-          type = enum [ "web" "ios" ];
+          type = enum ["web" "ios"];
         };
       };
       hermes = {
@@ -238,6 +311,11 @@ in {
           description = "Enable Hermes ACP as a local T3 Code provider.";
           type = bool;
         };
+      };
+      webSearch = mkOption {
+        default = {};
+        description = "Local SearXNG service used as T3 Code's web search engine.";
+        type = webSearchType;
       };
     };
     heywoodlh.home.hermes = {
@@ -443,6 +521,17 @@ in {
           };
         };
       };
+
+      programs.t3code.clientSettings = mkIf t3Cfg.webSearch.enable {
+        browserSearchEngine = "custom";
+        browserCustomSearchUrl = "http://${t3Cfg.webSearch.address}:${toString t3Cfg.webSearch.port}/search?q=%s";
+      };
+
+      home.packages = lib.optional t3Cfg.webSearch.enable webSearchUp;
+
+      home.activation.t3-web-search = mkIf t3Cfg.webSearch.enable ''
+        ${webSearchUp}/bin/t3-web-search-up
+      '';
 
       systemd.user.services.t3code = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
         Unit.Description = "T3 Code web UI";

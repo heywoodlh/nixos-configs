@@ -96,11 +96,18 @@ in {
       '';
       type = types.ints.positive;
     };
+    linuxBuilder = mkOption {
+      default = false;
+      description = ''
+        Enable the local `nix.linux-builder` VM so the guest can be built on this machine.
+        Only needed for guest configurations that are not in the binary cache.
+      '';
+      type = types.bool;
+    };
   };
 
   config = mkIf cfg.enable {
-    # The guest is aarch64-linux; the local VM builder keeps builds off external hosts
-    nix.linux-builder.enable = true;
+    nix.linux-builder.enable = cfg.linuxBuilder;
 
     home-manager.users = optionalAttrs (cfg.user != "") {
       "${cfg.user}" = {

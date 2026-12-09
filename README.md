@@ -129,7 +129,9 @@ The VM uses HVF on macOS and KVM on Linux, auto-logs in as `heywoodlh` with pass
 ssh -p 2222 heywoodlh@127.0.0.1
 ```
 
-macOS has no native Linux builder, so the guest (`aarch64-linux`) has to be built by a Linux machine. `heywoodlh.darwin.nixos-vm` enables nix-darwin's local `nix.linux-builder`, a Virtualization.framework VM (1 vCPU / 3 GiB by default) reachable as `builder@linux-builder`, so no external builder is needed. Raise its size with `nix.linux-builder.config.virtualisation.{cores,memorySize}` only after the builder has booted once, since changing it rebuilds the builder image.
+The guest is `aarch64-linux`, so macOS cannot build it. CI builds both guest architectures and pushes them to the Attic cache, so `nix run .#nixos` normally only downloads the system and starts the VM. For a revision that is not cached yet, set `heywoodlh.darwin.nixos-vm.linuxBuilder = true` to run nix-darwin's local `nix.linux-builder` VM (1 vCPU / 3 GiB by default) and build it locally — that is the only case where a second VM is needed. Raise that builder with `nix.linux-builder.config.virtualisation.{cores,memorySize}` after it has booted once, since changing it rebuilds the builder image.
+
+The guest mounts its store from an erofs image that is generated at startup, which keeps the guest closure identical on every host platform (so the cache applies) at the cost of roughly a minute of preparation per boot.
 
 It defaults to 4 GiB of RAM, 4 vCPUs, and a 40 GiB sparse disk image. Change that per run with flags or environment variables:
 

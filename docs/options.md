@@ -568,6 +568,31 @@ positive integer, meaning >0
 
 
 
+## heywoodlh\.darwin\.nixos-vm\.linuxBuilder
+
+
+
+Enable the local ` nix.linux-builder ` VM so the guest can be built on this machine\.
+Only needed for guest configurations that are not in the binary cache\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/nixos-vm\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/nixos-vm.nix)
+
+
+
 ## heywoodlh\.darwin\.nixos-vm\.memory
 
 

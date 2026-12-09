@@ -32,6 +32,11 @@ in {
   security.sudo.wheelNeedsPassword = false;
 
   virtualisation = {
+    # A self-contained store keeps the guest closure identical across host platforms so it can be cached
+    sharedDirectories = lib.mkForce {};
+    mountHostNixStore = lib.mkForce false;
+    useNixStoreImage = lib.mkForce true;
+    writableStore = lib.mkForce true;
     memorySize = 4096;
     cores = 4;
     diskSize = 40 * 1024;

@@ -98,6 +98,7 @@ jobs:
               .#nixosConfigurations.nixos-desktop.config.system.build.toplevel
               .#nixosConfigurations.nixos-gaming.config.system.build.toplevel
               .#nixosConfigurations.homelab.config.system.build.toplevel
+              .#packages.x86_64-linux.nixos
               .#homeConfigurations.heywoodlh-server.activationPackage
               .#homeConfigurations.heywoodlh.activationPackage
           - name: build-linux-arm64
@@ -107,6 +108,7 @@ jobs:
             targets: >-
               .#nixosConfigurations.nixos-server.config.system.build.toplevel
               .#nixosConfigurations.nixos-desktop.config.system.build.toplevel
+              .#packages.aarch64-linux.nixos
     steps:
       - uses: actions/checkout@v6
         with:

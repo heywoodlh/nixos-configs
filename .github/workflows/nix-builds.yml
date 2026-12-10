@@ -91,6 +91,7 @@ jobs:
         include:
           - name: build-linux-amd64
             runner: ubuntu-24.04
+            system: x86_64-linux
             validate: true
             parse: true
             targets: >-
@@ -102,6 +103,7 @@ jobs:
               .#homeConfigurations.heywoodlh.activationPackage
           - name: build-linux-arm64
             runner: ubuntu-24.04-arm
+            system: aarch64-linux
             validate: true
             parse: false
             targets: >-
@@ -211,6 +213,16 @@ jobs:
       - name: Build configurations
         if: github.event_name == 'push'
         run: nix build --accept-flake-config --print-out-paths ${{ matrix.targets }} | tee build-paths.txt
+
+      - name: Build the desktop VM package
+        if: github.event_name == 'push'
+        run: |
+          packages=".#packages.${{ matrix.system }}"
+          if [ "$(nix eval --accept-flake-config --json "$packages" --apply 'builtins.hasAttr "nixos"')" = "true" ]; then
+            nix build --accept-flake-config --print-out-paths "$packages.nixos" | tee -a build-paths.txt
+          else
+            echo "Skipping $packages.nixos: not provided by this revision" >&2
+          fi
 
       - name: Build spindle-run
         if: github.event_name == 'push'

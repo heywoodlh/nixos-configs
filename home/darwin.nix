@@ -7,18 +7,43 @@
   homeDir = config.home.homeDirectory;
   myTmux = myPkgs.tmux;
   testing = pkgs.writeShellScript "test" ''
+    set -eu
     verb="$1"
     if [[ "$verb" == "on" ]]
     then
-      launchctl_verb="unload"
+      action="stop"
       tailscale_verb="off"
     else
-      launchctl_verb="load"
+      action="start"
       tailscale_verb="on"
     fi
-    /bin/launchctl $launchctl_verb $HOME/Library/LaunchAgents/org.nixos.skhd.plist
-    /bin/launchctl $launchctl_verb $HOME/Library/LaunchAgents/org.nixos.yabai.plist
-    /bin/launchctl $launchctl_verb $HOME/Library/LaunchAgents/org.nixos.sketchybar.plist
+    # nix-darwin bootstraps user agents into the gui domain; legacy load/unload guess the wrong one
+    domain="gui/$(/usr/bin/id -u)"
+    for label in org.nixos.skhd org.nixos.yabai org.nixos.sketchybar
+    do
+      plist="$HOME/Library/LaunchAgents/$label.plist"
+      if [[ "$action" == "stop" ]]
+      then
+        /bin/launchctl bootout "$domain/$label" 2>/dev/null || true
+      elif [[ -f "$plist" ]]
+      then
+        /bin/launchctl enable "$domain/$label" 2>/dev/null || true
+        /bin/launchctl bootout "$domain/$label" 2>/dev/null || true
+        tries=0
+        until /bin/launchctl bootstrap "$domain" "$plist" 2>/dev/null
+        do
+          tries=$((tries + 1))
+          if [[ "$tries" -ge 3 ]]
+          then
+            echo "Failed to load $label" >&2
+            exit 1
+          fi
+          sleep 1
+        done
+      else
+        echo "Skipping $label: $plist not found" >&2
+      fi
+    done
     echo "Reminder: toggle Tailscale $tailscale_verb"
   '';
   testing-on = pkgs.writeShellScriptBin "testing-enable" "${testing} on";

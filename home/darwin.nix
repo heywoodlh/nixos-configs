@@ -12,10 +12,10 @@
     if [[ "$verb" == "on" ]]
     then
       action="stop"
-      tailscale_verb="off"
+      tailscale_verb="down"
     else
       action="start"
-      tailscale_verb="on"
+      tailscale_verb="up"
     fi
     # nix-darwin bootstraps user agents into the gui domain; legacy load/unload guess the wrong one
     domain="gui/$(/usr/bin/id -u)"
@@ -44,7 +44,7 @@
         echo "Skipping $label: $plist not found" >&2
       fi
     done
-    echo "Reminder: toggle Tailscale $tailscale_verb"
+    /usr/bin/sudo ${pkgs.tailscale}/bin/tailscale $tailscale_verb
   '';
   testing-on = pkgs.writeShellScriptBin "testing-enable" "${testing} on";
   testing-off = pkgs.writeShellScriptBin "testing-disable" "${testing} off";

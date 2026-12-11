@@ -30,16 +30,49 @@
       - firefox-esr
   when: ansible_distribution == 'Debian'
 
-- name: install gnome and gdm
+- name: install niri and gdm
   community.general.pacman:
     name:
+      - firefox
+      - foot
       - gdm
       - gnome-control-center
+      - gnome-keyring
       - gnome-shell
-      - gnome-terminal
-      - firefox
       - networkmanager
+      - niri
+      - noto-fonts
+      - noto-fonts-emoji
+      - pipewire
+      - pipewire-alsa
+      - pipewire-pulse
+      - polkit
+      - ttf-jetbrains-mono
+      - wireplumber
+      - xdg-desktop-portal-gtk
+      - xwayland-satellite
     update_cache: yes
+  when: ansible_os_family == 'Archlinux'
+
+- name: create AccountsService user directory
+  ansible.builtin.file:
+    path: /var/lib/AccountsService/users
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  when: ansible_os_family == 'Archlinux'
+
+- name: set niri as the default GDM session
+  community.general.ini_file:
+    path: /var/lib/AccountsService/users/heywoodlh
+    section: User
+    option: XSession
+    value: niri
+    create: true
+    owner: root
+    group: root
+    mode: "0600"
   when: ansible_os_family == 'Archlinux'
 
 - name: enable gdm
@@ -52,7 +85,9 @@
   ansible.builtin.systemd:
     name: NetworkManager.service
     enabled: yes
-  when: ansible_os_family == 'Archlinux'
+  when:
+    - ansible_os_family == 'Archlinux'
+    - not (underlay_vm | default(false))
 
 - name: disable error reporting in ubuntu
   ansible.builtin.replace:

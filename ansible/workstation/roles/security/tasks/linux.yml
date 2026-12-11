@@ -5,11 +5,13 @@
     name: ufw
     state: started
     enabled: yes
+  when: not (underlay_vm | default(false))
 
 - name: activate ufw
   ignore_errors: true # archlinux container doesn't like this
   community.general.ufw:
     state: enabled
+  when: not (underlay_vm | default(false))
 
 - name: allow ssh
   ignore_errors: true # archlinux container doesn't like this
@@ -17,3 +19,4 @@
     rule: allow
     port: 22
     proto: tcp
+  when: not (underlay_vm | default(false))

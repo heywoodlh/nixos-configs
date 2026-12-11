@@ -26,6 +26,13 @@ in {
     tailscale
   ];
 
+  cart.applications = [
+    {
+      url = "https://github.com/seg6/underlay/releases/download/v0.1.4/Underlay.dmg";
+      hash = "1fc6a096fb5a345ea682b13f4f9a2398f682ee2eb08ade95c44e3efa7dfe156b";
+    }
+  ];
+
   #homebrew packages
   homebrew = {
     brews = [

@@ -109,9 +109,9 @@ sudo nixos-rebuild switch --accept-flake-config --flake "git+https://tangled.org
 
 #### Underlay:
 
-Underlay installs Arch Linux ARM on Apple Silicon. After its first-run setup,
-choose `heywoodlh` as the user and Niri as the desktop, then open a terminal in
-the VM and bootstrap the playbooks:
+Underlay installs Arch Linux ARM on Apple Silicon. During its first-run setup,
+choose `heywoodlh` as the user and the console (no desktop) option. After it
+boots, log in and bootstrap the playbooks:
 
 ```bash
 sudo pacman -Syu --noconfirm --needed git
@@ -123,8 +123,8 @@ sudo ansible-playbook --connection=local ansible/workstation/workstation.yml
 ```
 
 The playbook detects the Underlay guest tools, applies the `underlay`
-Home Manager profile, and installs Niri with GDM. It leaves networking and the
-firewall to Underlay. Reboot when it completes.
+Home Manager profile, and installs Niri with GDM itself. It leaves networking
+and the firewall to Underlay. Reboot when it completes.
 
 After the first run installs Nix, update with:
 

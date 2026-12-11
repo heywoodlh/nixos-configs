@@ -26,7 +26,8 @@ export PATH="/root/.local/bin:$PATH"
 
 ## Underlay
 
-Underlay runs Arch Linux ARM (`aarch64`) on Apple Silicon. Inside the VM the
+Underlay runs Arch Linux ARM (`aarch64`) on Apple Silicon. Set the VM up with
+the console (no desktop) option in Underlay's first run. Inside the VM the
 workstation playbook detects the guest tools and applies the `underlay` Home
 Manager profile, installs Niri with GDM, and leaves networking and the firewall
 to Underlay. Every Arch package it installs exists in the Arch Linux ARM

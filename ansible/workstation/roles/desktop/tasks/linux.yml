@@ -47,11 +47,19 @@
       - pipewire-alsa
       - pipewire-pulse
       - polkit
+      - rtkit
       - ttf-jetbrains-mono
       - wireplumber
       - xdg-desktop-portal-gtk
+      - xdg-user-dirs
       - xwayland-satellite
     update_cache: yes
+  when: ansible_os_family == 'Archlinux'
+
+- name: enable pipewire user services
+  ansible.builtin.command:
+    cmd: systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service
+    creates: /etc/systemd/user/sockets.target.wants/pipewire.socket
   when: ansible_os_family == 'Archlinux'
 
 - name: create AccountsService user directory

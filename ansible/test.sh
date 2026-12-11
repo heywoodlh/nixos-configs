@@ -11,7 +11,13 @@ operating_systems=("ubuntu" "debian" "unifi" "alpine")
 # If argument provided, test single OS
 if [[ -n "$1" ]]
 then
-  printf '%s\0' "${operating_systems[@]}" | grep -q -F -x -z -- "$1" && operating_systems=("$1")
+  if printf '%s\0' "${operating_systems[@]}" | grep -q -F -x -z -- "$1"
+  then
+    operating_systems=("$1")
+  else
+    printf "Operating system not available on %s: %s\n" "$(arch)" "$1"
+    exit 3
+  fi
 fi
 
 targets=("server" "workstation")

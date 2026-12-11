@@ -26,10 +26,26 @@ export PATH="/root/.local/bin:$PATH"
 
 ## Underlay
 
-Inside an Underlay VM the workstation playbook detects the guest tools and
-applies the `underlay` Home Manager profile instead of `heywoodlh`, then
-installs Niri with GDM. Networking and the firewall are left to Underlay.
+Underlay runs Arch Linux ARM (`aarch64`) on Apple Silicon. Inside the VM the
+workstation playbook detects the guest tools and applies the `underlay` Home
+Manager profile, installs Niri with GDM, and leaves networking and the firewall
+to Underlay. Every Arch package it installs exists in the Arch Linux ARM
+repositories, and the keyring step adds `archlinuxarm-keyring` on `aarch64`.
+
+Bootstrap Ansible inside the VM first; Nix is not available until the playbook
+installs it:
 
 ```bash
-nix run git+https://tangled.org/heywoodlh.io/nixos-configs#ansible-workstation
+sudo pacman -Syu --noconfirm --needed git
+git clone https://tangled.org/heywoodlh.io/nixos-configs ~/opt/nixos-configs
+sudo bash ~/opt/nixos-configs/ansible/server/files/scripts/install-ansible.sh
+cd ~/opt/nixos-configs
+sudo ansible-galaxy install -r ansible/requirements.yml
+sudo ansible-playbook --connection=local ansible/workstation/workstation.yml
+```
+
+Reboot when it finishes. After the first run installs Nix, reapply with:
+
+```bash
+nix run ~/opt/nixos-configs#ansible-workstation
 ```

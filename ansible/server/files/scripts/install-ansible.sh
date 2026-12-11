@@ -28,6 +28,12 @@ then
   pipx install --force --include-deps "${ANSIBLE_CORE_SPEC}"
 fi
 
+if grep -q 'Alpine' /etc/os-release
+then
+  apk add --no-cache python3 py3-pip pipx git curl bash grep
+  pipx install --force --include-deps "${ANSIBLE_CORE_SPEC}"
+fi
+
 # systemd-started containers do not inherit the pipx PATH
 if [[ -x "$HOME/.local/bin/ansible" ]]
 then

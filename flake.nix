@@ -155,7 +155,7 @@
       flake = false;
     };
     nixtop-source = {
-      url = "git+https://codeberg.org/kylesferrazza/nix-configs?ref=main&rev=289467371d81111509567e9d5199ab0c74f72317";
+      url = "git+https://codeberg.org/kylesferrazza/nix-configs?ref=main&rev=e3872bd94b2a5161a8073cbe8728b26094867429";
       flake = false;
     };
     youtube-htpc = {

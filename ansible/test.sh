@@ -34,11 +34,29 @@ fi
 
 echo "Operating systems that will be tested: ${operating_systems[*]}"
 echo "Targets that will be tested: ${targets[*]}"
+
+retry() {
+  local attempt=1
+  until "$@"
+  do
+    if (( attempt >= 3 ))
+    then
+      return 1
+    fi
+    attempt=$((attempt + 1))
+    echo "retrying ($attempt/3): $*" >&2
+    sleep 10
+  done
+}
+
 for os in "${operating_systems[@]}"
 do
   echo "Testing: ${os}"
   set -ex
-  docker build -q -t ansible-${os}-test -f ${dir}/Dockerfile --target ${os}-test ${repo_dir} || printf "Error occurred on operating system: ${os}"
+  retry docker build -q -t ansible-${os}-test -f ${dir}/Dockerfile --target ${os}-test ${repo_dir} || {
+    printf "Error occurred on operating system: %s\n" "${os}"
+    exit 1
+  }
   mkdir -p /tmp/ansible
   echo "" > ${dir}/.ansible.log
   for target in "${targets[@]}"

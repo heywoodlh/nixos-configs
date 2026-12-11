@@ -15,7 +15,7 @@
 - name: Install Home Manager profile
   ansible.builtin.shell: |
     set -e
-    activation="$("{{ nix_binary_path }}" build --no-link --print-out-paths --max-jobs 1 --option cores 1 --extra-experimental-features 'nix-command flakes' "{{ nixos_configs_root }}#packages.{{ ansible_facts.architecture }}-{{ ansible_facts.system | lower }}.homeConfigurations.{{ home_manager_configuration }}.activationPackage")"
+    activation="$("{{ nix_binary_path }}" build --accept-flake-config --no-link --print-out-paths --max-jobs 1 --option cores 1 --extra-experimental-features 'nix-command flakes' "{{ nixos_configs_root }}#packages.{{ ansible_facts.architecture }}-{{ ansible_facts.system | lower }}.homeConfigurations.{{ home_manager_configuration }}.activationPackage")"
     exec /usr/bin/dbus-run-session -- "$activation/activate"
   become: true
   become_user: heywoodlh
@@ -30,7 +30,7 @@
 - name: Update Home Manager profile
   ansible.builtin.shell: |
     set -e
-    activation="$("{{ nix_binary_path }}" build --no-link --print-out-paths --max-jobs 1 --option cores 1 --extra-experimental-features 'nix-command flakes' "{{ nixos_configs_root }}#packages.{{ ansible_facts.architecture }}-{{ ansible_facts.system | lower }}.homeConfigurations.{{ home_manager_configuration }}.activationPackage")"
+    activation="$("{{ nix_binary_path }}" build --accept-flake-config --no-link --print-out-paths --max-jobs 1 --option cores 1 --extra-experimental-features 'nix-command flakes' "{{ nixos_configs_root }}#packages.{{ ansible_facts.architecture }}-{{ ansible_facts.system | lower }}.homeConfigurations.{{ home_manager_configuration }}.activationPackage")"
     exec /usr/bin/dbus-run-session -- "$activation/activate"
   become: true
   become_user: heywoodlh

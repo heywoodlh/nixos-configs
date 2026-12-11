@@ -13,50 +13,30 @@
   register: home_manager_profile
 
 - name: Install Home Manager profile
-  ansible.builtin.command:
-    argv:
-      - /usr/bin/dbus-run-session
-      - --
-      - "{{ nix_binary_path }}"
-      - --max-jobs
-      - "1"
-      - --option
-      - cores
-      - "1"
-      - --extra-experimental-features
-      - nix-command flakes
-      - run
-      - "{{ nixos_configs_root }}#homeConfigurations.{{ home_manager_configuration }}.activationPackage"
+  ansible.builtin.shell: |
+    set -e
+    activation="$("{{ nix_binary_path }}" build --no-link --print-out-paths --max-jobs 1 --option cores 1 --extra-experimental-features 'nix-command flakes' "{{ nixos_configs_root }}#packages.{{ ansible_facts.architecture }}-{{ ansible_facts.system | lower }}.homeConfigurations.{{ home_manager_configuration }}.activationPackage")"
+    exec /usr/bin/dbus-run-session -- "$activation/activate"
   become: true
   become_user: heywoodlh
   environment:
     HOME: /home/heywoodlh
-    XDG_RUNTIME_DIR: "{{ '/tmp/xdg-runtime-heywoodlh' if ansible_os_family == 'Alpine' else ansible_env.XDG_RUNTIME_DIR | default(omit) }}"
+    XDG_RUNTIME_DIR: "{{ '/tmp/xdg-runtime-heywoodlh' if ansible_os_family == 'Alpine' else ansible_facts.env.XDG_RUNTIME_DIR | default(omit) }}"
   vars:
     ansible_python_interpreter: /usr/bin/python3
     ansible_remote_tmp: /tmp/ansible-heywoodlh
   when: not home_manager_profile.stat.exists
 
 - name: Update Home Manager profile
-  ansible.builtin.command:
-    argv:
-      - /usr/bin/dbus-run-session
-      - --
-      - "{{ nix_binary_path }}"
-      - --max-jobs
-      - "1"
-      - --option
-      - cores
-      - "1"
-      - --extra-experimental-features
-      - nix-command flakes
-      - run
-      - "{{ nixos_configs_root }}#homeConfigurations.{{ home_manager_configuration }}.activationPackage"
+  ansible.builtin.shell: |
+    set -e
+    activation="$("{{ nix_binary_path }}" build --no-link --print-out-paths --max-jobs 1 --option cores 1 --extra-experimental-features 'nix-command flakes' "{{ nixos_configs_root }}#packages.{{ ansible_facts.architecture }}-{{ ansible_facts.system | lower }}.homeConfigurations.{{ home_manager_configuration }}.activationPackage")"
+    exec /usr/bin/dbus-run-session -- "$activation/activate"
   become: true
   become_user: heywoodlh
   environment:
     HOME: /home/heywoodlh
-    XDG_RUNTIME_DIR: "{{ '/tmp/xdg-runtime-heywoodlh' if ansible_os_family == 'Alpine' else ansible_env.XDG_RUNTIME_DIR | default(omit) }}"
+    XDG_RUNTIME_DIR: "{{ '/tmp/xdg-runtime-heywoodlh' if ansible_os_family == 'Alpine' else ansible_facts.env.XDG_RUNTIME_DIR | default(omit) }}"
   vars:
     ansible_python_interpreter: /usr/bin/python3
     ansible_remote_tmp: /tmp/ansible-heywoodlh

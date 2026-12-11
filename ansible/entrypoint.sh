@@ -32,13 +32,18 @@ verify_profiles() {
         return
     fi
 
-    NIX_BIN=/nix/var/nix/profiles/default/bin/nix
-    if [[ ! -x "$NIX_BIN" ]]
-    then
-        NIX_BIN=/home/heywoodlh/.nix-profile/bin/nix
-    fi
+    NIX_BIN="$(command -v nix 2>/dev/null || true)"
+    for candidate in /nix/var/nix/profiles/default/bin/nix /run/current-system/sw/bin/nix /usr/local/bin/nix /usr/bin/nix /home/heywoodlh/.nix-profile/bin/nix
+    do
+        if [[ -x "${candidate}" ]]
+        then
+            NIX_BIN="${candidate}"
+            break
+        fi
+    done
 
-    test -x "$NIX_BIN"
+    test -n "${NIX_BIN}"
+    test -x "${NIX_BIN}"
     "$NIX_BIN" --extra-experimental-features 'nix-command flakes' flake --help >/dev/null
     test -L /home/heywoodlh/.local/state/nix/profiles/home-manager
     test -x /home/heywoodlh/.local/state/nix/profiles/home-manager/activate

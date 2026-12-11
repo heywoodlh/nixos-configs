@@ -3,6 +3,16 @@
 # Source nix
 [ -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ] && . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
 
+NIX_BIN="$(command -v nix 2>/dev/null || true)"
+for candidate in /nix/var/nix/profiles/default/bin/nix /run/current-system/sw/bin/nix /usr/local/bin/nix /usr/bin/nix /home/heywoodlh/.nix-profile/bin/nix
+do
+  if [ -x "${candidate}" ]
+  then
+    NIX_BIN="${candidate}"
+    break
+  fi
+done
+
 # Add to path for pipx
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -27,9 +37,9 @@ else
   exit 1
 fi
 
-if command -v nix &>/dev/null
+if [ -n "${NIX_BIN}" ]
 then
-  nix run "git+https://tangled.org/heywoodlh.io/nixos-configs/$(git ls-remote https://tangled.org/heywoodlh.io/nixos-configs | head -1 | awk '{print $1}')#ansible-server"
+  "${NIX_BIN}" run "git+https://tangled.org/heywoodlh.io/nixos-configs/$(git ls-remote https://tangled.org/heywoodlh.io/nixos-configs | head -1 | awk '{print $1}')#ansible-server"
 else
   mkdir -p ${ansible_dir}
   [[ -e "${ansible_dir}/install-ansible.sh" ]] || curl -L 'https://tangled.org/heywoodlh.io/nixos-configs/raw/main/ansible/server/files/scripts/install-ansible.sh' -o ${ansible_dir}/install-ansible.sh

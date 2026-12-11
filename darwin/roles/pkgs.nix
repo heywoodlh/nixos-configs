@@ -28,8 +28,8 @@ in {
 
   cart.applications = [
     {
-      url = "https://github.com/seg6/underlay/releases/download/v0.1.4/Underlay.dmg";
-      hash = "1fc6a096fb5a345ea682b13f4f9a2398f682ee2eb08ade95c44e3efa7dfe156b";
+      url = "https://files.heywoodlh.io/misc/Underlay.dmg";
+      hash = "918d18c4ed9ffbd7c8f0b1e801e9db76ea3ff7a58fd380bfe9769fd87bf40b9e";
     }
   ];
 

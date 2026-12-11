@@ -31,6 +31,8 @@ fi
 if grep -q 'Alpine' /etc/os-release
 then
   apk add --no-cache python3 py3-pip pipx git curl bash grep
+  export PIPX_HOME=/opt/pipx
+  export PIPX_BIN_DIR=/usr/local/bin
   pipx install --force --include-deps "${ANSIBLE_CORE_SPEC}"
 fi
 

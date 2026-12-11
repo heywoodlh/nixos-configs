@@ -1162,6 +1162,38 @@ signed integer
 
 
 
+## heywoodlh\.desktop\.enable
+
+
+
+Whether to enable common desktop system services\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/desktop.nix)
+
+
+
 ## heywoodlh\.fprintLid\.enable
 
 
@@ -2343,6 +2375,8 @@ submodule
 
 ## heywoodlh\.home\.hermes\.remote\.enable
 
+
+
 Expose the Hermes dashboard and API server to remote Tailscale clients\.
 
 
@@ -2412,8 +2446,6 @@ string
 
 
 ## heywoodlh\.home\.hermes\.remote\.dashboardPort
-
-
 
 Port for the remote Hermes dashboard\.
 
@@ -3789,6 +3821,78 @@ true
 
 
 
+## heywoodlh\.home\.noctalia\.batteryWidget
+
+
+
+Show the battery widget in the Noctalia bar\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia.nix)
+
+
+
+## heywoodlh\.home\.noctalia\.fingerprint
+
+
+
+Show fingerprint unlock on the Noctalia lock screen\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia.nix)
+
+
+
+## heywoodlh\.home\.noctalia\.lockLabel
+
+
+
+Label shown under the Noctalia lock screen clock\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+"heywoodlh"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia.nix)
+
+
+
 ## heywoodlh\.home\.onepassword\.enable
 
 
@@ -4781,8 +4885,6 @@ string
 
 ## heywoodlh\.luks\.tpm2
 
-
-
 Use TPM2 decryption (requires Secure Boot so PCR 7 is meaningful)\.
 Setup with: ` sudo systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrs=7 /dev/nvme0n1p2 `
 Falls back to the passphrase if the TPM refuses to unseal\.
@@ -4911,6 +5013,8 @@ one of “auto”, “none”, “cuda”, “rocm”, “vulkan”, “metal”
 
 
 ## heywoodlh\.nix-llama\.contextSize
+
+
 
 Context window in tokens\. ` null ` lets nix-llama size it (capped at 32768)\.
 
@@ -7147,8 +7251,6 @@ string
 
 ## heywoodlh\.nixos\.tether\.enable
 
-
-
 Enable Tether iPhone integration, reachable only over Tailscale\.
 
 
@@ -7300,6 +7402,8 @@ string
 
 
 ## heywoodlh\.nixos\.tor\.exitNodes
+
+
 
 Exit node countries\. Set to US for speed (but less privacy)\.
 

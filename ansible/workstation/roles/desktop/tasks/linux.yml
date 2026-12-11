@@ -50,6 +50,7 @@
       - rtkit
       - ttf-jetbrains-mono
       - wireplumber
+      - xdg-desktop-portal-gnome
       - xdg-desktop-portal-gtk
       - xdg-user-dirs
       - xwayland-satellite
@@ -60,6 +61,26 @@
   ansible.builtin.command:
     cmd: systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service
     creates: /etc/systemd/user/sockets.target.wants/pipewire.socket
+  when: ansible_os_family == 'Archlinux'
+
+- name: create xdg-desktop-portal config directory
+  ansible.builtin.file:
+    path: /etc/xdg/xdg-desktop-portal
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: ansible_os_family == 'Archlinux'
+
+- name: configure niri xdg-desktop-portal
+  ansible.builtin.copy:
+    dest: /etc/xdg/xdg-desktop-portal/niri-portals.conf
+    content: |
+      [preferred]
+      default=gnome;gtk;
+    owner: root
+    group: root
+    mode: "0644"
   when: ansible_os_family == 'Archlinux'
 
 - name: create AccountsService user directory

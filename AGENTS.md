@@ -65,6 +65,13 @@ All custom options live under the `heywoodlh` option namespace:
 - `heywoodlh.home.*`: home-manager options, defined by modules in
   `home/modules`.
 
+### Layering
+
+Prefer home-manager for anything a user owns: application and desktop settings,
+shell configuration, environment variables, packages and user services. Use a
+NixOS or nix-darwin module only for what home-manager cannot manage: system
+services, PAM, udev, display managers, ports and hardware permissions.
+
 ### How modules get composed
 
 Everything is wired in the root `flake.nix`:

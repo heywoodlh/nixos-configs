@@ -290,6 +290,7 @@
       ./home/modules/cosmic.nix
       ./home/modules/guake.nix
       ./home/modules/niri.nix
+      ./home/modules/noctalia.nix
       ./home/modules/hyprland.nix
       ./home/modules/hyprland-windows-mode.nix
       ./home/modules/vicinae.nix
@@ -319,6 +320,7 @@
         ./nixos/modules/defaults.nix
         ./nixos/modules/gnome.nix
         ./nixos/modules/niri.nix
+        ./nixos/modules/desktop.nix
         ./nixos/modules/hyprland.nix
         ./nixos/modules/intel-mac.nix
         ./nixos/modules/workstation.nix

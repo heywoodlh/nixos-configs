@@ -1,9 +1,11 @@
-{ config, lib, pkgs, ... }:
-
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with lib;
-with lib.types;
-
-let
+with lib.types; let
   cfg = config.heywoodlh.home.lima;
   homeDir = config.home.homeDirectory;
   nixosLimaVersion = "0.0.5";
@@ -163,7 +165,7 @@ in {
       start-lima-docker = {
         enable = cfg.docker.enable;
         config = {
-          ProgramArguments = [ "${startDocker}/bin/lima-docker.sh" ];
+          ProgramArguments = ["${startDocker}/bin/lima-docker.sh"];
           RunAtLoad = true;
           StartInterval = 60; # Re-run every minute
           AbandonProcessGroup = true;
@@ -172,7 +174,7 @@ in {
       start-lima-nixos = {
         enable = cfg.nixos.enable;
         config = {
-          ProgramArguments = [ "${startNixos}/bin/lima-nixos.sh" ];
+          ProgramArguments = ["${startNixos}/bin/lima-nixos.sh"];
           RunAtLoad = true;
           StartInterval = 60; # Re-run every minute
           AbandonProcessGroup = true;
@@ -183,8 +185,10 @@ in {
         config = {
           ProgramArguments = [
             "${pkgs.sleepwatcher}/bin/sleepwatcher"
-            "--sleep" "${limaSleepScript}"
-            "--wakeup" "${limaWakeScript}"
+            "--sleep"
+            "${limaSleepScript}"
+            "--wakeup"
+            "${limaWakeScript}"
           ];
           RunAtLoad = true;
           KeepAlive = true;
@@ -200,7 +204,7 @@ in {
             Description = "Run Lima Docker VM in background.";
           };
           Install = {
-            WantedBy = [ "default.target" ];
+            WantedBy = ["default.target"];
           };
           Service = {
             ExecStart = "${startDocker}/bin/lima-docker.sh";
@@ -212,7 +216,7 @@ in {
             Description = "Run Lima NixOS VM in background.";
           };
           Install = {
-            WantedBy = [ "default.target" ];
+            WantedBy = ["default.target"];
           };
           Service = {
             ExecStart = "${startNixos}/bin/lima-nixos.sh";
@@ -238,21 +242,25 @@ in {
       };
     };
 
-    home.packages = with pkgs; [
-      lima
-      # Include docker and nixos starters for dev/testing
-      # (will not be enabled by default if docker.enable or nixos.enable are false)
-      startDocker
-      startNixos
-      enterNixos
-      socat
-    ] ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
-      sleepwatcher
-    ] ++ lib.optionals cfg.docker.enable [
-      docker-client
-    ] ++ lib.optionals cfg.nixos.nixos-rebuild [
-      limaNixosRebuild
-    ];
+    home.packages = with pkgs;
+      [
+        lima
+        # Include docker and nixos starters for dev/testing
+        # (will not be enabled by default if docker.enable or nixos.enable are false)
+        startDocker
+        startNixos
+        enterNixos
+        socat
+      ]
+      ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+        sleepwatcher
+      ]
+      ++ lib.optionals cfg.docker.enable [
+        docker-client
+      ]
+      ++ lib.optionals cfg.nixos.nixos-rebuild [
+        limaNixosRebuild
+      ];
 
     home.activation = {
       docker-context = mkIf (cfg.docker.enable && cfg.docker.context) ''
@@ -268,6 +276,11 @@ in {
       nixos-config = mkIf (cfg.nixos.enable) ''
         mkdir -p ${homeDir}/.lima/nixos
         cp -f ${nixosYaml} ${homeDir}/.lima/nixos/lima.yaml
+      '';
+      nixos-stop = mkIf (!cfg.nixos.enable) ''
+        if [ -d "${homeDir}/.lima/nixos" ]; then
+          ${pkgs.lima}/bin/limactl stop nixos &>/dev/null || true
+        fi
       '';
     };
   };

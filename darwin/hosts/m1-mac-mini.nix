@@ -37,7 +37,6 @@
   home-manager.users.heywoodlh = {
     imports = [../../home/roles/kiwix.nix];
     heywoodlh.home = {
-      lima.nixos.memory = 12;
       t3 = {
         enable = true;
         address = "100.125.243.118";

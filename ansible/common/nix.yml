@@ -155,6 +155,10 @@
   register: tailscale_server_check
   ignore_errors: true
 
+- name: Set Nix flake configuration flag
+  ansible.builtin.set_fact:
+    nix_flake_config_arg: "{{ '--accept-flake-config' if (tailscale_server_check.status | default(0)) == 200 else '' }}"
+
 - name: Configure Nix with Tailscale cache
   ansible.builtin.copy:
     src: etc/nix/nix.tailscale.conf

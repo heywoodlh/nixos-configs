@@ -100,9 +100,36 @@
         path: /etc/sudoers.d/nix-installer-heywoodlh
         state: absent
 
+- name: Find the Nix binary
+  ansible.builtin.shell:
+    cmd: |
+      for candidate in \
+        "$(command -v nix 2>/dev/null)" \
+        /nix/var/nix/profiles/default/bin/nix \
+        /run/current-system/sw/bin/nix \
+        /usr/local/bin/nix \
+        /usr/bin/nix \
+        /home/heywoodlh/.nix-profile/bin/nix \
+        /root/.nix-profile/bin/nix
+      do
+        if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+          printf '%s\n' "$candidate"
+          exit 0
+        fi
+      done
+      exit 1
+  register: nix_binary_lookup
+  changed_when: false
+  failed_when: false
+
 - name: Set Nix binary path
   ansible.builtin.set_fact:
-    nix_binary_path: "{{ '/home/heywoodlh/.nix-profile/bin/nix' if ansible_os_family == 'Alpine' else '/nix/var/nix/profiles/default/bin/nix' }}"
+    nix_binary_path: "{{ nix_binary_lookup.stdout | trim }}"
+
+- name: Require a Nix binary
+  ansible.builtin.assert:
+    that: nix_binary_path | length > 0
+    fail_msg: No nix binary found in PATH or a standard location
 
 - name: Create Nix configuration directory
   ansible.builtin.file:
@@ -113,7 +140,12 @@
 - name: Add Nix to login PATH
   ansible.builtin.copy:
     dest: /etc/profile.d/nix-path.sh
-    content: PATH=$PATH:/nix/var/nix/profiles/default/bin
+    content: |
+      [ -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ] && . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+      case ":$PATH:" in
+        *":{{ nix_binary_path | dirname }}:"*) ;;
+        *) export PATH="$PATH:{{ nix_binary_path | dirname }}" ;;
+      esac
     mode: "0644"
   when: ansible_os_family != "Alpine"
 
@@ -122,6 +154,10 @@
     url: http://attic.barn-banana.ts.net
   register: tailscale_server_check
   ignore_errors: true
+
+- name: Set Nix flake configuration flag
+  ansible.builtin.set_fact:
+    nix_flake_config_arg: "{{ '--accept-flake-config' if (tailscale_server_check.status | default(0)) == 200 else '' }}"
 
 - name: Configure Nix with Tailscale cache
   ansible.builtin.copy:

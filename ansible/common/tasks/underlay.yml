@@ -1,0 +1,12 @@
+---
+- name: check for Underlay guest tools
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop:
+    - /usr/lib/underlay/underlay-agent
+    - /usr/lib/underlay/setup-desktop
+  register: underlay_guest_tools
+
+- name: record Underlay VM detection
+  ansible.builtin.set_fact:
+    underlay_vm: "{{ underlay_guest_tools.results | selectattr('stat.exists') | list | length > 0 }}"

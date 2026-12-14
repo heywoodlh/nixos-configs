@@ -363,6 +363,8 @@ with lib; let
     pkill -9 iamb &>/dev/null || true
     rm -rf "$HOME/.cache/iamb/profiles/heywoodlh/sqlite"
     rm -f "$HOME/.local/share/iamb/profiles/heywoodlh/sqlite/matrix-sdk-state.sqlite3"*
+    rm -rf "$HOME/Library/Caches/iamb/profiles/heywoodlh/sqlite"
+    rm -f "$HOME/Library/Application Support/iamb/profiles/heywoodlh/sqlite/matrix-sdk-state.sqlite3"*
   '';
 in {
   imports = [./roles/llm.nix];

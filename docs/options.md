@@ -472,6 +472,126 @@ string
 
 
 
+## heywoodlh\.darwin\.linux-builder\.enable
+
+
+
+Enable the nix-darwin Linux builder VM\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/linux-builder\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/linux-builder.nix)
+
+
+
+## heywoodlh\.darwin\.linux-builder\.cores
+
+
+
+vCPUs for the builder VM and the number of concurrent jobs it accepts\.
+
+
+
+*Type:*
+positive integer, meaning >0
+
+
+
+*Default:*
+
+```nix
+2
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/linux-builder\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/linux-builder.nix)
+
+
+
+## heywoodlh\.darwin\.linux-builder\.diskSize
+
+
+
+Disk size in MiB for the builder VM\. Changing it recreates the image\.
+
+
+
+*Type:*
+positive integer, meaning >0
+
+
+
+*Default:*
+
+```nix
+40960
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/linux-builder\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/linux-builder.nix)
+
+
+
+## heywoodlh\.darwin\.linux-builder\.ephemeral
+
+
+
+Wipe the builder’s filesystem on every restart instead of keeping its store\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/linux-builder\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/linux-builder.nix)
+
+
+
+## heywoodlh\.darwin\.linux-builder\.memory
+
+
+
+RAM in MiB for the builder VM\. The nix-darwin default of 3072 is too small for many Linux closures\.
+
+
+
+*Type:*
+positive integer, meaning >0
+
+
+
+*Default:*
+
+```nix
+6144
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/linux-builder\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/darwin/modules/linux-builder.nix)
+
+
+
 ## heywoodlh\.darwin\.raycast\.enable
 
 

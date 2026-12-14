@@ -61,6 +61,7 @@ in {
       username = cfg.user.name;
     };
     heywoodlh.darwin = {
+      linux-builder.enable = true;
       sketchybar.enable = true;
       yabai.enable = true;
       choose-launcher = {

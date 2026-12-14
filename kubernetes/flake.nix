@@ -453,7 +453,7 @@
         davmail = mkKubeDrv "davmail" {
           src = ./templates/davmail.yaml;
           namespace = "default";
-          image = "docker.io/heywoodlh/davmail:7.1.0";
+          image = "docker.io/heywoodlh/davmail:7.2.0";
           hostfolder = "/media/data-ssd/davmail";
           nodename = "homelab";
         };

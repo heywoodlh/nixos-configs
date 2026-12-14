@@ -18,7 +18,7 @@ false
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/asahi\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/asahi.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon.nix)
 
 
 
@@ -40,7 +40,7 @@ unspecified value
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/asahi\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/asahi.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon.nix)
 
 
 
@@ -64,7 +64,130 @@ unspecified value
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/asahi\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/asahi.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon.nix)
+
+
+
+## heywoodlh\.apple-silicon\.gravity
+
+
+
+Gravity Linux configuration for M4-class Apple Silicon\. Gravity replaces
+the Asahi kernel and boot chain, so the Asahi-only settings below are
+skipped when it is enabled\.
+
+
+
+*Type:*
+submodule
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon.nix)
+
+
+
+## heywoodlh\.apple-silicon\.gravity\.enable
+
+
+
+Boot the Gravity Linux kernel through m1n1 instead of Asahi U-Boot\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon.nix)
+
+
+
+## heywoodlh\.apple-silicon\.gravity\.bootArgs
+
+
+
+Extra kernel arguments appended to ` boot.kernelParams ` and written
+as ` chosen.bootargs ` into the m1n1 payload\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+""
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon.nix)
+
+
+
+## heywoodlh\.apple-silicon\.gravity\.extractPeripheralFirmware
+
+
+
+Copy the installer-provided vendor firmware off the ESP in the initrd\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon.nix)
+
+
+
+## heywoodlh\.apple-silicon\.gravity\.useGravityMesa
+
+
+
+Replace Mesa with Gravity’s M4 AGX fork\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon.nix)
 
 
 
@@ -88,7 +211,7 @@ submodule
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/asahi\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/asahi.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon.nix)
 
 
 
@@ -113,7 +236,7 @@ string
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/asahi\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/asahi.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon.nix)
 
 
 
@@ -138,7 +261,7 @@ string
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/asahi\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/asahi.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon.nix)
 
 
 
@@ -154,7 +277,7 @@ Enable Asahi Steam configuration\.
 submodule
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/asahi\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/asahi.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon.nix)
 
 
 
@@ -178,7 +301,7 @@ true
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/asahi\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/asahi.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon.nix)
 
 
 
@@ -202,7 +325,7 @@ signed integer
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/asahi\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/asahi.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon.nix)
 
 
 
@@ -226,7 +349,7 @@ string
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/asahi\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/asahi.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/apple-silicon.nix)
 
 
 
@@ -782,7 +905,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults.nix)
+ - [/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/defaults\.nix](/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/defaults.nix)
 
 
 
@@ -1158,7 +1281,7 @@ User for heywoodlh configuration\.
 submodule
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults.nix)
+ - [/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/defaults\.nix](/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/defaults.nix)
 
 
 
@@ -1182,7 +1305,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults.nix)
+ - [/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/defaults\.nix](/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/defaults.nix)
 
 
 
@@ -1206,7 +1329,7 @@ absolute path
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults.nix)
+ - [/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/defaults\.nix](/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/defaults.nix)
 
 
 
@@ -1230,7 +1353,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults.nix)
+ - [/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/defaults\.nix](/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/defaults.nix)
 
 
 
@@ -1254,7 +1377,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults.nix)
+ - [/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/defaults\.nix](/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/defaults.nix)
 
 
 
@@ -1278,7 +1401,7 @@ signed integer
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults.nix)
+ - [/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/defaults\.nix](/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/defaults.nix)
 
 
 
@@ -1928,7 +2051,7 @@ string
 *Default:*
 
 ```nix
-"/nix/store/bggb8scg6i8k45i5cvqdlw1bljppf0sg-tmux/bin/tmux"
+"/nix/store/bm8pflc3w60xs97pir90y2vgwrjiqb70-tmux/bin/tmux"
 ```
 
 *Declared by:*
@@ -1976,7 +2099,7 @@ signed integer
 *Default:*
 
 ```nix
-16
+14
 ```
 
 *Declared by:*
@@ -2298,8 +2421,6 @@ submodule
 
 ## heywoodlh\.home\.hermes\.dashboard\.enable
 
-
-
 Enable the hermes-agent web dashboard\.
 
 
@@ -2419,6 +2540,8 @@ list of string
 
 
 ## heywoodlh\.home\.hermes\.extraPlugins
+
+
 
 Extra plugins to pass to services\.hermes-agent\.extraPlugins\.
 
@@ -4725,8 +4848,6 @@ false
 
 ## heywoodlh\.intel-mac
 
-
-
 Enable configuration for Intel-based Macs\.
 
 
@@ -4854,6 +4975,8 @@ submodule
 
 
 ## heywoodlh\.luks\.keyfile\.enable
+
+
 
 Enable fully-automatic decryption via a keyfile stored on an
 internal, already-mounted-at-boot partition (e\.g\. the EFI System
@@ -5104,7 +5227,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama.nix)
+ - [/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/nix-llama\.nix](/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/nix-llama.nix)
 
 
 
@@ -5128,7 +5251,7 @@ one of “auto”, “none”, “cuda”, “rocm”, “vulkan”, “metal”
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama.nix)
+ - [/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/nix-llama\.nix](/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/nix-llama.nix)
 
 
 
@@ -5152,7 +5275,7 @@ null
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama.nix)
+ - [/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/nix-llama\.nix](/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/nix-llama.nix)
 
 
 
@@ -5176,7 +5299,7 @@ attribute set
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama.nix)
+ - [/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/nix-llama\.nix](/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/nix-llama.nix)
 
 
 
@@ -5200,7 +5323,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama.nix)
+ - [/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/nix-llama\.nix](/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/nix-llama.nix)
 
 
 
@@ -5224,7 +5347,7 @@ null
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama.nix)
+ - [/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/nix-llama\.nix](/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/nix-llama.nix)
 
 
 
@@ -5248,7 +5371,7 @@ true
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama.nix)
+ - [/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/nix-llama\.nix](/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/nix-llama.nix)
 
 
 
@@ -5272,7 +5395,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama.nix)
+ - [/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/nix-llama\.nix](/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/nix-llama.nix)
 
 
 
@@ -5296,7 +5419,7 @@ positive integer, meaning >0
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama.nix)
+ - [/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/nix-llama\.nix](/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/nix-llama.nix)
 
 
 
@@ -5320,7 +5443,7 @@ Port nix-llama listens on\.
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama.nix)
+ - [/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/nix-llama\.nix](/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/nix-llama.nix)
 
 
 
@@ -7179,8 +7302,6 @@ submodule
 
 ## heywoodlh\.nixos\.spotifyd\.ports\.mdns
 
-
-
 UDP port used for mDNS service advertisement\.
 
 
@@ -7274,6 +7395,8 @@ string
 
 
 ## heywoodlh\.nixos\.sunshine\.enable
+
+
 
 Enable heywoodlh sunshine configuration\.
 
@@ -7805,7 +7928,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/sshd\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/sshd.nix)
+ - [/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/sshd\.nix](/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/sshd.nix)
 
 
 
@@ -7901,7 +8024,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/stylix\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/stylix.nix)
+ - [/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/stylix\.nix](/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/stylix.nix)
 
 
 
@@ -7925,7 +8048,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/stylix\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/stylix.nix)
+ - [/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/stylix\.nix](/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/stylix.nix)
 
 
 
@@ -7949,7 +8072,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/stylix\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/stylix.nix)
+ - [/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/stylix\.nix](/nix/store/cnkc1xqd9bl6i395y815jib0gqwygvz2-source/base/stylix.nix)
 
 
 

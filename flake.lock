@@ -149,24 +149,18 @@
           "kyle",
           "llm-agents",
           "systems"
-        ],
-        "treefmt-nix": [
-          "kyle",
-          "llm-agents",
-          "treefmt-nix"
         ]
       },
       "locked": {
-        "lastModified": 1795172407,
-        "narHash": "sha256-fSkAj71qq1cD7k6+zb8oJbd77feGRO++WX50XOcHBM0=",
+        "lastModified": 1796115573,
+        "narHash": "sha256-WsJzXRbsQNd/p5IKTpVQ0iNlmpqLNLBGm0MOUcigFgE=",
         "owner": "Mic92",
         "repo": "bun2nix",
-        "rev": "b8243c1e7ccacfe66210311884708687c883ae47",
+        "rev": "3dd3c3385f34f20f597bb284916f5691c17e6cc5",
         "type": "github"
       },
       "original": {
         "owner": "Mic92",
-        "ref": "llm-agents",
         "repo": "bun2nix",
         "type": "github"
       }
@@ -982,21 +976,21 @@
         "git-hooks": [
           "git-hooks"
         ],
-        "hermes-agent": [
-          "hermes-agent"
-        ],
         "home-manager": [
           "home-manager"
         ],
         "kdub": "kdub",
         "llm-agents": "llm-agents",
+        "luciole": "luciole",
         "neovim-config": "neovim-config",
         "nix-cachyos-kernel": [
           "nix-cachyos-kernel"
         ],
         "nix-index-database": "nix-index-database",
         "nixos-anywhere": "nixos-anywhere",
-        "nixos-apple-silicon": "nixos-apple-silicon",
+        "nixos-apple-silicon": [
+          "nixos-apple-silicon"
+        ],
         "nixpkgs": [
           "nixpkgs"
         ],
@@ -1021,15 +1015,17 @@
           "tether"
         ],
         "treefmt-nix": [],
+        "tspl-cups-driver": "tspl-cups-driver",
+        "umbriel": "umbriel",
         "vscode-server": [],
         "yattee-web": "yattee-web"
       },
       "locked": {
-        "lastModified": 1795576823,
-        "narHash": "sha256-JIMnpydogt+5DZjFt32XfIbL6wIPB6nUUcS3bqtRmGo=",
+        "lastModified": 1797218070,
+        "narHash": "sha256-MU0ImXq/hP00pwhQUby4NgHkSefQzMmrO2NelEhN6TA=",
         "ref": "refs/heads/main",
-        "rev": "58aa93a4abdc429e62efbfc12b472bd18fbf09eb",
-        "revCount": 2232,
+        "rev": "8ad0ce81a0def81bea889c26227af32620c83397",
+        "revCount": 2327,
         "type": "git",
         "url": "https://codeberg.org/kylesferrazza/nix-configs"
       },
@@ -1106,18 +1102,14 @@
         "systems": [
           "kyle",
           "systems"
-        ],
-        "treefmt-nix": [
-          "kyle",
-          "treefmt-nix"
         ]
       },
       "locked": {
-        "lastModified": 1795416666,
-        "narHash": "sha256-b1GmfrMPoZ2ANkR0we9Q9KQN6n1e+vNyDqt1p4CNEAY=",
+        "lastModified": 1796741889,
+        "narHash": "sha256-47GMbeXoQMzpnc+NGPnngC6sNgTtn6A3cTB7PsDtgs0=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "5330ee115c06d2b43f49e902130125eab579b22f",
+        "rev": "658b3c0a0f2b76e860dd2ba1c5ee6bd5798279c9",
         "type": "github"
       },
       "original": {
@@ -1137,6 +1129,27 @@
       "original": {
         "type": "tarball",
         "url": "https://github.com/lucide-icons/lucide/releases/download/0.536.0/lucide-icons-0.536.0.zip"
+      }
+    },
+    "luciole": {
+      "inputs": {
+        "nixpkgs": [
+          "kyle",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797179572,
+        "narHash": "sha256-75o53DuRrbF3Hs3qiBxJW506fXziW+Cy66MymC0CQUg=",
+        "owner": "noctalia-dev",
+        "repo": "luciole",
+        "rev": "41d7b2ac1aee1fe6e6b40c0bd296c43e4b8864c0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "luciole",
+        "type": "github"
       }
     },
     "mermaid-src": {
@@ -1226,11 +1239,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795345257,
-        "narHash": "sha256-p1dA8lUFQTLJfDI2gaTZQ+CcMKw3nxvyHNbwpVMy2rY=",
+        "lastModified": 1796554698,
+        "narHash": "sha256-HD+gzu9E9NDrh3T5CaZiCwP5JRKhu3PpNLgGcw9EtDk=",
         "owner": "nix-community",
         "repo": "nix-index-database",
-        "rev": "905f3e6f1e78165e79457c0bbe7ec4b885a5fce1",
+        "rev": "8b44a868d76dad6f757029e918541b3803a3539d",
         "type": "github"
       },
       "original": {
@@ -1297,11 +1310,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793171667,
-        "narHash": "sha256-8h9MU32SjnFWIWRdtP9vYVNV5QrVbai8Oo1LW1rAmwc=",
+        "lastModified": 1796468803,
+        "narHash": "sha256-OFtS8OfR9dIQGsXi9+aIKz7QOECQYTSKyGxFBQUuw20=",
         "owner": "nix-community",
         "repo": "nixos-anywhere",
-        "rev": "58132e1d1f813b845382a2aeca4203b18d2ac807",
+        "rev": "58bdb570377fd6e8b6c59132daa649617d19833e",
         "type": "github"
       },
       "original": {
@@ -1317,20 +1330,20 @@
           "flake-compat"
         ],
         "nixpkgs": [
-          "kyle",
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1795385658,
-        "narHash": "sha256-boPmaYTtheIPdmcRIzPCkvdo7OzBdFMPR7RMGVj3us4=",
-        "owner": "nix-community",
+        "lastModified": 1797220523,
+        "narHash": "sha256-pe+YtYlkYc26zf2YQ3pc3rfbP6Qa4Hq/uO1Z5wJydjU=",
+        "owner": "heywoodlh",
         "repo": "nixos-apple-silicon",
-        "rev": "22142b67aff1bf0ada5c384974f05524f3980b14",
+        "rev": "79d27354887ce2f54d0db49b99bd288dca85b7a5",
         "type": "github"
       },
       "original": {
-        "owner": "nix-community",
+        "owner": "heywoodlh",
+        "ref": "gravity-m4",
         "repo": "nixos-apple-silicon",
         "type": "github"
       }
@@ -1480,11 +1493,11 @@
     },
     "nixpkgs-master": {
       "locked": {
-        "lastModified": 1795487169,
-        "narHash": "sha256-xCVeLY7Ordl1YkGJ3G3qH/VxQuAy2hdJ2lI+N6Sk42E=",
+        "lastModified": 1796782800,
+        "narHash": "sha256-bOV6ESqB26lpELAymr4Osic92CqkNezTqcVMsqs+yJk=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "fac896de695396511d2f0cc6cb45347469b824b1",
+        "rev": "7f0bb6efa66df28ccfc23adaf1f13a4587e755c1",
         "type": "github"
       },
       "original": {
@@ -1764,6 +1777,7 @@
         "light-wallpaper": "light-wallpaper",
         "nix-cachyos-kernel": "nix-cachyos-kernel",
         "nix-llama": "nix-llama",
+        "nixos-apple-silicon": "nixos-apple-silicon",
         "nixos-hardware": "nixos-hardware",
         "nixos-lima": "nixos-lima",
         "nixpkgs": "nixpkgs",
@@ -2016,11 +2030,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795014718,
-        "narHash": "sha256-QqPzqJSiKJsyVs7WMNYw4iqGY6DBBoeT1Ypd2KIQzAg=",
+        "lastModified": 1796491376,
+        "narHash": "sha256-Ll+nOIvXDMLC7FHEhbpiACUfn4atGcQBly/UA0tkxGs=",
         "owner": "Daaboulex",
         "repo": "nix-packaging-standard",
-        "rev": "e9c3795f662cf273844c2df0b3bcb2926e06a951",
+        "rev": "78c0c7488151330396378998b0ccb73a90bff9eb",
         "type": "github"
       },
       "original": {
@@ -2047,11 +2061,11 @@
         "std": "std"
       },
       "locked": {
-        "lastModified": 1795352262,
-        "narHash": "sha256-DWAkENdBMADePjLtVCrMyHXWNFNNt7aPV8UcalT9bMc=",
+        "lastModified": 1796564242,
+        "narHash": "sha256-QCDb6sPTpXf7keq1LF7pOnpVJj8sjotBjwfkU855YmY=",
         "owner": "Daaboulex",
         "repo": "steam-arm64-nix",
-        "rev": "4cce24376bd7774e1663ab2af14e9d744cca6477",
+        "rev": "be6766321c4bb37ccd0274496262bad5a4dbe725",
         "type": "github"
       },
       "original": {
@@ -2251,6 +2265,49 @@
         "type": "github"
       }
     },
+    "tspl-cups-driver": {
+      "inputs": {
+        "nixpkgs": [
+          "kyle",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795944827,
+        "narHash": "sha256-BNaY+tP35mOAZf5N64s2eiexSSw2I7ZrlUDADzifVYQ=",
+        "owner": "RunTheWall",
+        "repo": "tspl-cups-driver",
+        "rev": "6848a8cb0ebd70bb7049a477a2a0baed28e8eb0b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "RunTheWall",
+        "repo": "tspl-cups-driver",
+        "type": "github"
+      }
+    },
+    "umbriel": {
+      "inputs": {
+        "nixpkgs": [
+          "kyle",
+          "nixpkgs"
+        ],
+        "xdg-desktop-portal-umbriel": "xdg-desktop-portal-umbriel"
+      },
+      "locked": {
+        "lastModified": 1797179416,
+        "narHash": "sha256-arYuPoA929gQD4YeOr5lTxKWzmhd7AOa47FkAl5NypE=",
+        "owner": "noctalia-dev",
+        "repo": "umbriel",
+        "rev": "473e1bd5517669032385063e26ff5090cc531168",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "umbriel",
+        "type": "github"
+      }
+    },
     "user-icon": {
       "flake": false,
       "locked": {
@@ -2311,6 +2368,28 @@
       "original": {
         "owner": "vicinaehq",
         "repo": "vicinae",
+        "type": "github"
+      }
+    },
+    "xdg-desktop-portal-umbriel": {
+      "inputs": {
+        "nixpkgs": [
+          "kyle",
+          "umbriel",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797162767,
+        "narHash": "sha256-Xld40MYzu69+WE+Ba+tDJ2xqHklXt3U2uS82rjBuv9g=",
+        "owner": "noctalia-dev",
+        "repo": "xdg-desktop-portal-umbriel",
+        "rev": "0cb4d759fd850211409b7b161787336e68b51105",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "xdg-desktop-portal-umbriel",
         "type": "github"
       }
     },
@@ -2375,16 +2454,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1794179325,
+        "lastModified": 1796418101,
         "narHash": "sha256-jDXAh4zhYtdJaDHYDrIhJKK1IeALKXC5HkqYEYZWW0U=",
-        "owner": "kylesferrazza",
+        "owner": "heywoodlh",
         "repo": "yattee-web",
-        "rev": "c2e6b2cd562fbb78a50f20da7ed37e89dedc922b",
+        "rev": "f6aa20c227616aa9b03f636ee57596d04379750f",
         "type": "github"
       },
       "original": {
-        "owner": "kylesferrazza",
-        "ref": "feat/audio-language",
+        "owner": "heywoodlh",
         "repo": "yattee-web",
         "type": "github"
       }

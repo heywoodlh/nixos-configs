@@ -63,6 +63,11 @@
       url = "github:AsahiLinux/widevine-installer";
       flake = false;
     };
+    nixos-apple-silicon = {
+      url = "github:heywoodlh/nixos-apple-silicon/gravity-m4";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-compat.follows = "kyle/flake-compat";
+    };
     lacros = {
       url = "https://commondatastorage.googleapis.com/chromeos-localmirror/distfiles/chromeos-lacros-arm64-squash-zstd-120.0.6098.0";
       flake = false;
@@ -194,12 +199,12 @@
       inputs.home-manager.follows = "home-manager";
       inputs.nix-cachyos-kernel.follows = "nix-cachyos-kernel";
       inputs.nur.follows = "nur";
+      inputs.nixos-apple-silicon.follows = "nixos-apple-silicon";
       inputs.teslamate-src.follows = "";
       inputs.opnix.follows = "";
       inputs.stylix.follows = "";
       inputs.doom-d.follows = "";
       inputs.vscode-server.follows = "";
-      inputs.hermes-agent.follows = "hermes-agent";
       inputs.systems.follows = "flake-utils/systems";
       inputs.flake-parts.follows = "flake-parts";
       inputs.git-hooks.follows = "git-hooks";
@@ -356,7 +361,7 @@
         ./nixos/modules/tv.nix
         ./nixos/modules/moonlight.nix
         ./nixos/modules/sshd.nix
-        ./nixos/modules/asahi.nix
+        ./nixos/modules/apple-silicon.nix
       ]
       ++ commonModules;
     extNixOSModules = [
@@ -560,6 +565,10 @@
         type = "lima";
       };
       nixos-m1-mac-mini.system = "aarch64-linux";
+      nixos-macbook-air = {
+        system = "aarch64-linux";
+        type = "laptop";
+      };
       nixos-nuc.system = "x86_64-linux";
       nixos-ops.system = "x86_64-linux";
       nixos-server = {

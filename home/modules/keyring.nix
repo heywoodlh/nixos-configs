@@ -64,6 +64,17 @@ in {
       description = "Prompt for the login keyring passphrase and unlock it at login.";
       type = types.bool;
     };
+    autostartCommand = mkOption {
+      default =
+        if config.heywoodlh.home.keyring.autoUnlock
+        then "${keyringAutostart}"
+        else null;
+      readOnly = true;
+      description = ''
+        Session autostart command for the keyring prompt, when auto-unlock is enabled.
+      '';
+      type = types.nullOr types.str;
+    };
   };
 
   config = mkIf cfg.autoUnlock {

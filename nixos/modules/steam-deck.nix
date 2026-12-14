@@ -86,7 +86,7 @@ in {
     };
 
     # No need for extra stuff on Deck
-    heywoodlh.niri.enable = mkForce false;
+    heywoodlh.umbriel.enable = mkForce false;
     heywoodlh.cosmic = mkForce false;
     heywoodlh.nixos.portmaster.enable = lib.mkForce false;
 

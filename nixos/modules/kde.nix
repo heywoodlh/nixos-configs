@@ -56,7 +56,7 @@ in {
     # if enabling KDE, assume all other desktops not desired
     heywoodlh = {
       gnome = lib.mkForce false;
-      niri.enable = lib.mkForce false;
+      umbriel.enable = lib.mkForce false;
       cosmic = lib.mkForce false;
     };
 

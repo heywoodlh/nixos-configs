@@ -11,11 +11,17 @@ with lib; let
   homeDir = config.users.users.${user}.home;
   runtimeDir = "/run/user/${toString cfg.uid}";
   hostname = "${config.networking.hostName}.barn-banana.ts.net";
-  headlessService = "${user}-niri";
-  # Selkies' pixelflux creates a virtual Wayland compositor here; niri runs
-  # nested inside it and publishes its own socket on the next index.
+  headlessService = "${user}-umbriel";
+  # Selkies' pixelflux creates a virtual Wayland compositor here; Umbriel runs
+  # nested inside it and publishes its own socket on the next free index.
   selkiesDisplay = "wayland-1";
-  niriDisplay = "wayland-2";
+  displayFile = "${runtimeDir}/umbriel-display";
+  umbrielPackage = config.programs.umbriel.package.override {
+    wlroots_0_20 = pkgs.wlroots_0_20.overrideAttrs (old: {
+      patches = (old.patches or []) ++ [./patches/wlroots-wayland-shm-without-dmabuf.patch];
+    });
+  };
+  umbriel = "${umbrielPackage}/bin/umbriel";
   sessionUnits = ["display-manager.service"] ++ optional cfg.headless.enable "${headlessService}.service";
   selkies = pkgs.callPackage "${nixtop-source}/pkgs/selkies/package.nix" {};
   wayvnc = pkgs.wayvnc.overrideAttrs (old: {
@@ -40,15 +46,17 @@ with lib; let
       fi
     done
   '';
-  waitForDisplay = display: ''
+  waitForUmbriel = ''
     for _ in {1..300}; do
-      [ -S "$XDG_RUNTIME_DIR/${display}" ] && break
+      [ -s "${displayFile}" ] && break
       ${pkgs.coreutils}/bin/sleep 0.1
     done
-    if [ ! -S "$XDG_RUNTIME_DIR/${display}" ]; then
-      echo "Wayland socket ${display} in $XDG_RUNTIME_DIR never appeared" >&2
+    if [ ! -s "${displayFile}" ]; then
+      echo "Umbriel never published its Wayland socket" >&2
       exit 1
     fi
+    WAYLAND_DISPLAY="$(${pkgs.coreutils}/bin/cat "${displayFile}")"
+    export WAYLAND_DISPLAY
   '';
   waitForDesktop = ''
     WAYLAND_DISPLAY=
@@ -68,7 +76,7 @@ in {
     enable = mkOption {
       default = false;
       description = ''
-        Stream a user's Niri session over VNC and Selkies.
+        Stream a user's Umbriel session over VNC and Selkies.
         The password is read from `passwordFile`; services are skipped until it exists.
       '';
       type = types.bool;
@@ -77,7 +85,7 @@ in {
       default = config.heywoodlh.defaults.user.name;
       defaultText = literalExpression "config.heywoodlh.defaults.user.name";
       description = ''
-        User whose Niri session is streamed.
+        User whose Umbriel session is streamed.
       '';
       type = types.str;
     };
@@ -128,7 +136,7 @@ in {
       enable = mkOption {
         default = false;
         description = ''
-          Run Niri nested in Selkies' virtual Wayland compositor as a system service, without a display manager or physical output.
+          Run Umbriel nested in Selkies' virtual Wayland compositor as a system service, without a display manager or physical output.
         '';
         type = types.bool;
       };
@@ -148,7 +156,7 @@ in {
 
       systemd.services = {
         selkies = {
-          description = "Selkies stream of the ${config.networking.hostName} Niri session";
+          description = "Selkies stream of the ${config.networking.hostName} Umbriel session";
           wantedBy = ["multi-user.target"];
           after =
             if cfg.headless.enable
@@ -193,7 +201,7 @@ in {
         };
 
         wayvnc = {
-          description = "VNC access to the ${config.networking.hostName} Niri session";
+          description = "VNC access to the ${config.networking.hostName} Umbriel session";
           wantedBy = ["multi-user.target"];
           after =
             if cfg.headless.enable
@@ -201,15 +209,11 @@ in {
             else sessionUnits;
           requires = optional cfg.headless.enable "${headlessService}.service";
           unitConfig.ConditionPathExists = cfg.passwordFile;
-          environment =
-            {
-              XDG_RUNTIME_DIR = runtimeDir;
-              SELKIES_PORT = toString cfg.selkiesPort;
-              SELKIES_USER = user;
-            }
-            // optionalAttrs cfg.headless.enable {
-              WAYLAND_DISPLAY = niriDisplay;
-            };
+          environment = {
+            XDG_RUNTIME_DIR = runtimeDir;
+            SELKIES_PORT = toString cfg.selkiesPort;
+            SELKIES_USER = user;
+          };
           serviceConfig = {
             User = user;
             PAMName = "login";
@@ -234,7 +238,7 @@ in {
                 -keyout "$tlsKey" -out "$cert"
               ${
                 if cfg.headless.enable
-                then waitForDisplay niriDisplay
+                then waitForUmbriel
                 else waitForDesktop
               }
               ${pkgs.coreutils}/bin/cat >"$RUNTIME_DIRECTORY/config" <<EOF
@@ -259,10 +263,10 @@ in {
     (mkIf cfg.headless.enable {
       users.users.${user}.extraGroups = ["render" "video"];
 
-      heywoodlh.niri.enable = true;
+      heywoodlh.umbriel.enable = true;
 
       systemd.services.${headlessService} = {
-        description = "niri session for ${user} inside the Selkies virtual display";
+        description = "Umbriel session for ${user} inside the Selkies virtual display";
         wantedBy = ["multi-user.target"];
         after = [
           "selkies.service"
@@ -277,19 +281,38 @@ in {
           DBUS_SESSION_BUS_ADDRESS = "unix:path=${runtimeDir}/bus";
           WAYLAND_DISPLAY = selkiesDisplay;
           XDG_SESSION_TYPE = "wayland";
-          XDG_CURRENT_DESKTOP = "niri";
+          XDG_CURRENT_DESKTOP = "umbriel";
+          WLR_RENDERER_FORCE_SOFTWARE = "1";
         };
         serviceConfig = {
           User = user;
           PAMName = "login";
           WorkingDirectory = homeDir;
-          ExecStart = pkgs.writeShellScript "${user}-niri" ''
+          ExecStart = pkgs.writeShellScript "${user}-umbriel" ''
             for _ in {1..300}; do
-              [ -S "$XDG_RUNTIME_DIR/${selkiesDisplay}" ] && exec ${pkgs.niri}/bin/niri
+              [ -S "$XDG_RUNTIME_DIR/${selkiesDisplay}" ] && break
               ${pkgs.coreutils}/bin/sleep 0.1
             done
-            echo "Selkies Wayland socket ${selkiesDisplay} never appeared" >&2
-            exit 1
+            if [ ! -S "$XDG_RUNTIME_DIR/${selkiesDisplay}" ]; then
+              echo "Selkies Wayland socket ${selkiesDisplay} never appeared" >&2
+              exit 1
+            fi
+            before="$(ls "$XDG_RUNTIME_DIR"/wayland-* 2>/dev/null)"
+            rm -f "${displayFile}"
+            ${umbriel} &
+            pid=$!
+            for _ in {1..300}; do
+              for socket in "$XDG_RUNTIME_DIR"/wayland-*; do
+                [ -S "$socket" ] || continue
+                case " $before " in
+                  *" $socket "*) continue ;;
+                esac
+                echo "''${socket##*/}" > "${displayFile}"
+                break 2
+              done
+              ${pkgs.coreutils}/bin/sleep 0.1
+            done
+            wait "$pid"
           '';
           Restart = "always";
           RestartSec = "5s";
@@ -297,9 +320,11 @@ in {
       };
 
       home-manager.users.${user} = {
-        heywoodlh.home.niri.enable = true;
-        heywoodlh.home.niri.lockScreen = false;
-        heywoodlh.home.niri.idleScreenOff = false;
+        heywoodlh.home.umbriel.enable = true;
+        heywoodlh.home.noctalia = {
+          lockScreen = false;
+          idleScreenOff = false;
+        };
         heywoodlh.home.keyring.autoUnlock = true;
       };
     })

@@ -371,6 +371,7 @@
       imports =
         [
           ./darwin/modules/defaults.nix
+          ./darwin/modules/linux-builder.nix
           ./darwin/modules/sketchybar.nix
           ./darwin/modules/yabai.nix
           ./darwin/modules/stage-manager.nix

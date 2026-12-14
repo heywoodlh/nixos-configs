@@ -917,6 +917,7 @@ in {
           copy-to = "Sent";
           from = "LaMar S. Heywood <lheywo3@wgu.edu>";
           signature-file = "${pkgs.writeText "signature.txt" "- LaMar Heywood"}";
+          cache-bodies = true;
         };
       };
     };

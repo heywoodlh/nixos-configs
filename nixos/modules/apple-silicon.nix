@@ -2,7 +2,6 @@
   config,
   pkgs,
   lib,
-  inputs,
   ...
 }:
 with lib;
@@ -139,16 +138,9 @@ in {
       hardware.asahi.enable = false;
       hardware.gravity = {
         enable = true;
-        inherit (cfg.gravity) bootArgs extractPeripheralFirmware;
-        # Gravity's own Mesa override recurses; this module applies it instead.
-        useGravityMesa = false;
+        inherit (cfg.gravity) bootArgs extractPeripheralFirmware useGravityMesa;
       };
       boot.loader.systemd-boot.enable = mkDefault true;
-      nixpkgs.overlays = optional cfg.gravity.useGravityMesa (
-        _final: prev: {
-          mesa = prev.callPackage "${inputs.nixos-apple-silicon}/apple-silicon-support/packages/mesa-gravity" {inherit (prev) mesa;};
-        }
-      );
     })
     (mkIf (!cfg.gravity.enable) {
       kyle.appleSilicon = {

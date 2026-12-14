@@ -107,29 +107,30 @@ sudo nixos-rebuild switch --accept-flake-config --flake "git+https://tangled.org
 
 <details>
 
-#### VMWare VMs:
+#### Underlay:
 
-Then run the install on the virtual machine:
+Underlay installs Arch Linux ARM on Apple Silicon. During its first-run setup,
+choose `heywoodlh` as the user and the console (no desktop) option. After it
+boots, log in and bootstrap the playbooks:
 
+```bash
+sudo pacman -Syu --noconfirm --needed git
+git clone https://tangled.org/heywoodlh.io/nixos-configs ~/opt/nixos-configs
+sudo bash ~/opt/nixos-configs/ansible/server/files/scripts/install-ansible.sh
+cd ~/opt/nixos-configs
+sudo ansible-galaxy install -r ansible/requirements.yml
+sudo ansible-playbook --connection=local ansible/workstation/workstation.yml
 ```
-sudo nixos-rebuild switch --flake "git+https://tangled.org/heywoodlh.io/nixos-configs#nixos-vmware" --impure
+
+The playbook detects the Underlay guest tools, applies the `underlay`
+Home Manager profile, and installs Niri with GDM itself. It leaves networking
+and the firewall to Underlay. Reboot when it completes.
+
+After the first run installs Nix, update with:
+
+```bash
+nix run ~/opt/nixos-configs#ansible-workstation
 ```
-
-Make the following settings changes to the VM in VMWare Fusion:
-
-Display:
-  - [x] Accelerate 3D Graphics
-    - Shared graphics memory => maximum
-  - [x] Use full resolution for Retina display
-
-Keyboard and Mouse:
-  - Disable all host keybindings
-
-> Note to self: the below is required or else the VM will fail to start
-
-Sharing:
-  - [x] Enable Shared Folders
-    - Add MacOS `$HOME`
 
 
 #### UTM VMs:

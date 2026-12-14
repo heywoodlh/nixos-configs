@@ -26,6 +26,13 @@ in {
     tailscale
   ];
 
+  cart.applications = [
+    {
+      url = "https://files.heywoodlh.io/misc/Underlay.dmg";
+      hash = "918d18c4ed9ffbd7c8f0b1e801e9db76ea3ff7a58fd380bfe9769fd87bf40b9e";
+    }
+  ];
+
   #homebrew packages
   homebrew = {
     brews = [

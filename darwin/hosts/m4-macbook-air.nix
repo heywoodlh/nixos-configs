@@ -36,6 +36,5 @@
 
   home-manager.users.heywoodlh = {
     imports = [../../home/roles/kiwix.nix];
-    heywoodlh.home.lima.nixos.memory = 12;
   };
 }

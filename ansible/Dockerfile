@@ -73,7 +73,9 @@ ENTRYPOINT [ "/docker-entrypoint.sh", "/bin/bash", "/nixos-configs/ansible/entry
 # Alpine target
 FROM docker.io/heywoodlh/openrc AS alpine-test
 
-RUN apk --no-cache add ansible python3 bash grep \
+COPY ansible/server/files/scripts/install-ansible.sh /install-ansible.sh
+RUN apk --no-cache add bash grep pipx python3 py3-pip git curl \
+    && /install-ansible.sh \
     && mkdir -p /etc/ansible \
     && printf "[defaults]\nlog_path: /ansible.log\n" > /etc/ansible/ansible.cfg
 

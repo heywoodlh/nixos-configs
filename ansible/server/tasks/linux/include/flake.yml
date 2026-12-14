@@ -10,19 +10,24 @@
   register: home_flake_check
   ignore_errors: true
 
-- name: "check if /nix/var/nix/profiles/default/bin/{{ item }} exists"
-  ansible.builtin.command: "ls -l /nix/var/nix/profiles/default/bin/tmux/{{ item }}"
+- name: "check if {{ nix_binary_path | dirname }}/{{ item }} exists"
+  ansible.builtin.command: "ls -l {{ nix_binary_path | dirname }}/{{ item }}"
   register: system_flake_check
   ignore_errors: true
 
 - name: install flake if it doesn't exist
-  ansible.builtin.shell: >
-    /nix/var/nix/profiles/default/bin/nix --extra-experimental-features 'nix-command flakes' profile install "git+https://tangled.org/heywoodlh.io/nixos-configs?dir=flakes#{{ item }}" --no-write-lock-file
+  ansible.builtin.command:
+    argv:
+      - "{{ nix_binary_path }}"
+      - --extra-experimental-features
+      - nix-command flakes
+      - profile
+      - install
+      - "git+https://tangled.org/heywoodlh.io/nixos-configs?dir=flakes#{{ item }}"
+      - --no-write-lock-file
   when:
     - home_flake_check.rc != 0
     - system_flake_check.rc != 0
-  args:
-    executable: /bin/bash
   become_user: heywoodlh
   become: true
   ignore_errors: true

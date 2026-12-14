@@ -19,8 +19,7 @@
 
     - name: install archlinux-keyring
       community.general.pacman:
-        name:
-          - archlinux-keyring
+        name: "{{ ['archlinux-keyring'] + (['archlinuxarm-keyring'] if ansible_architecture == 'aarch64' else []) }}"
         update_cache: yes
 
     - name: populate archlinux keyring

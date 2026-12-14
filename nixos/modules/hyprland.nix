@@ -1,8 +1,9 @@
-{ config, lib, pkgs, ... }:
-
-with lib;
-
-let
+{
+  config,
+  lib,
+  ...
+}:
+with lib; let
   cfg = config.heywoodlh.hyprland;
   username = config.heywoodlh.defaults.user.name;
 in {
@@ -36,7 +37,7 @@ in {
     environment.sessionVariables.WLR_NO_HARDWARE_CURSORS = "1";
 
     services.upower.enable = true;
-    services.tailscale.extraSetFlags = [ "--operator=${username}" ];
+    heywoodlh.desktop.enable = mkDefault true;
 
     home-manager.users.${username} = {
       heywoodlh.home.hyprland = true;
@@ -46,24 +47,10 @@ in {
         '';
         systemd.enable = false;
       };
-      programs.noctalia.settings.lockscreen.fingerprint = config.services.fprintd.enable;
-      programs.noctalia.settings.widget.battery.enabled = config.heywoodlh.laptop;
-      programs.noctalia.settings.lockscreen_widgets.widget.name = {
-        type = "label";
-        output = "";
-        cx = 960.0;
-        cy = 805.0;
-        placement_width = 1920.0;
-        placement_height = 1080.0;
-        box_width = 300.0;
-        box_height = 26.0;
-        settings = {
-          title = config.users.users.${username}.description;
-          background = false;
-          color = "#ffffff";
-          font_family = "Noto Sans";
-          shadow = false;
-        };
+      heywoodlh.home.noctalia = {
+        fingerprint = config.services.fprintd.enable;
+        batteryWidget = config.heywoodlh.laptop;
+        lockLabel = config.users.users.${username}.description;
       };
     };
   };

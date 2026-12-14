@@ -13,6 +13,7 @@ with lib; let
   };
   niri = "${config.wayland.windowManager.niri.package}/bin/niri";
   onepasswordCfg = config.heywoodlh.home.onepassword;
+  noctaliaCfg = config.heywoodlh.home.noctalia;
   homeDir = config.home.homeDirectory;
   noctaliaBin = "${config.programs.noctalia.package}/bin/noctalia";
   noctaliaMsg = "${noctaliaBin} msg";
@@ -187,6 +188,11 @@ in {
 
   config = mkIf cfg.enable {
     heywoodlh.home.onepassword.package = mkDefault pkgs._1password-gui;
+    home.sessionVariables = {
+      NIXOS_OZONE_WL = "1";
+      XCURSOR_THEME = "Adwaita";
+      XCURSOR_SIZE = "24";
+    };
     home.packages = with pkgs;
       [
         acpi
@@ -254,6 +260,7 @@ in {
         lockscreen = {
           enabled = cfg.lockScreen;
           lock_before_suspend = cfg.lockScreen;
+          fingerprint = noctaliaCfg.fingerprint;
           transition = [];
           blur_intensity = 0.5;
           tint_intensity = 0.1;
@@ -272,6 +279,7 @@ in {
                   format = "{:%-I:%M}";
                   center_text = true;
                 });
+              name = lockWidget "label" 960.0 805.0 300.0 26.0 (lockText // {title = noctaliaCfg.lockLabel;});
             }
             // optionalAttrs (config.home.file ? ".face") {
               avatar = lockWidget "sticker" 960.0 713.0 72.0 72.0 {
@@ -348,7 +356,7 @@ in {
             stat = "ram_used";
             visualization = "none";
           };
-          battery.enabled = mkDefault false;
+          battery.enabled = noctaliaCfg.batteryWidget;
         };
         bar.main = {
           position = "top";

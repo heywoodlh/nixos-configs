@@ -30,16 +30,78 @@
       - firefox-esr
   when: ansible_distribution == 'Debian'
 
-- name: install gnome and gdm
+- name: install niri and gdm
   community.general.pacman:
     name:
+      - firefox
+      - foot
       - gdm
       - gnome-control-center
+      - gnome-keyring
       - gnome-shell
-      - gnome-terminal
-      - firefox
       - networkmanager
+      - niri
+      - noto-fonts
+      - noto-fonts-emoji
+      - pipewire
+      - pipewire-alsa
+      - pipewire-pulse
+      - polkit
+      - rtkit
+      - ttf-jetbrains-mono
+      - wireplumber
+      - xdg-desktop-portal-gnome
+      - xdg-desktop-portal-gtk
+      - xdg-user-dirs
+      - xwayland-satellite
     update_cache: yes
+  when: ansible_os_family == 'Archlinux'
+
+- name: enable pipewire user services
+  ansible.builtin.command:
+    cmd: systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service
+    creates: /etc/systemd/user/sockets.target.wants/pipewire.socket
+  when: ansible_os_family == 'Archlinux'
+
+- name: create xdg-desktop-portal config directory
+  ansible.builtin.file:
+    path: /etc/xdg/xdg-desktop-portal
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: ansible_os_family == 'Archlinux'
+
+- name: configure niri xdg-desktop-portal
+  ansible.builtin.copy:
+    dest: /etc/xdg/xdg-desktop-portal/niri-portals.conf
+    content: |
+      [preferred]
+      default=gnome;gtk;
+    owner: root
+    group: root
+    mode: "0644"
+  when: ansible_os_family == 'Archlinux'
+
+- name: create AccountsService user directory
+  ansible.builtin.file:
+    path: /var/lib/AccountsService/users
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  when: ansible_os_family == 'Archlinux'
+
+- name: set niri as the default GDM session
+  community.general.ini_file:
+    path: /var/lib/AccountsService/users/heywoodlh
+    section: User
+    option: XSession
+    value: niri
+    create: true
+    owner: root
+    group: root
+    mode: "0600"
   when: ansible_os_family == 'Archlinux'
 
 - name: enable gdm
@@ -52,7 +114,9 @@
   ansible.builtin.systemd:
     name: NetworkManager.service
     enabled: yes
-  when: ansible_os_family == 'Archlinux'
+  when:
+    - ansible_os_family == 'Archlinux'
+    - not (underlay_vm | default(false))
 
 - name: disable error reporting in ubuntu
   ansible.builtin.replace:

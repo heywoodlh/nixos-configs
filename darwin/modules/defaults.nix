@@ -178,7 +178,7 @@ in {
           };
         };
 
-        # Run Lima VM always in background
+        # Run the Lima Docker VM in the background
         lima = {
           enable = true;
           docker = {
@@ -186,8 +186,8 @@ in {
             context = true;
           };
           nixos = {
-            enable = true;
-            nixos-rebuild = true;
+            enable = false;
+            nixos-rebuild = false;
           };
         };
       };

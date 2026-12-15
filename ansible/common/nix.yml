@@ -9,6 +9,11 @@
       - xz-utils
   when: ansible_os_family == "Debian"
 
+- name: Install Nix installer prerequisites on Fedora systems
+  ansible.builtin.command:
+    cmd: dnf install -y coreutils curl dbus git xz
+  when: ansible_os_family == "RedHat"
+
 - name: Install Nix installer prerequisites on other systems
   ansible.builtin.package:
     name:
@@ -17,7 +22,9 @@
       - dbus
       - git
       - xz
-  when: ansible_os_family != "Debian"
+  when:
+    - ansible_os_family != "Debian"
+    - ansible_os_family != "RedHat"
 
 - name: Install Alpine Home Manager DBus prerequisites
   ansible.builtin.package:

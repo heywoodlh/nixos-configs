@@ -1,0 +1,117 @@
+---
+- name: check whether the Terra repository is installed
+  ansible.builtin.command: rpm -q terra-release
+  register: terra_release
+  changed_when: false
+  failed_when: false
+
+- name: add the Terra repository
+  ansible.builtin.command:
+    argv:
+      - dnf
+      - install
+      - -y
+      - --nogpgcheck
+      - --repofrompath
+      - terra,https://repos.fyralabs.com/terra$releasever
+      - terra-release
+      - terra-gpg-keys
+  when: terra_release.rc != 0
+
+- name: install umbriel and desktop session packages
+  ansible.builtin.command:
+    cmd: >-
+      dnf install -y
+      default-fonts foot google-noto-color-emoji-fonts google-noto-sans-fonts
+      gnome-control-center gnome-keyring jetbrains-mono-fonts-all
+      pipewire pipewire-alsa pipewire-pulseaudio polkit rtkit
+      umbriel-nightly wireplumber xdg-desktop-portal-gnome
+      xdg-desktop-portal-gtk xdg-desktop-portal-umbriel-nightly
+      xdg-user-dirs xwayland-satellite
+  register: fedora_desktop_packages
+  changed_when: "'Nothing to do' not in (fedora_desktop_packages.stdout ~ fedora_desktop_packages.stderr)"
+
+- name: enable pipewire user services
+  ansible.builtin.command:
+    cmd: systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service
+    creates: /etc/systemd/user/sockets.target.wants/pipewire.socket
+
+- name: create xdg-desktop-portal config directory
+  ansible.builtin.file:
+    path: /etc/xdg/xdg-desktop-portal
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: configure umbriel xdg-desktop-portal
+  ansible.builtin.copy:
+    dest: /etc/xdg/xdg-desktop-portal/umbriel-portals.conf
+    content: |
+      [preferred]
+      default=umbriel;gtk;
+      org.freedesktop.impl.portal.Secret=gnome-keyring;
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: detect installed display manager
+  ansible.builtin.shell: |
+    for dm in gdm sddm lightdm ly greetd cosmic-greeter
+    do
+      rpm -q "$dm" >/dev/null 2>&1 && printf '%s\n' "$dm" && exit 0
+    done
+  register: display_manager
+  changed_when: false
+  failed_when: false
+
+- name: install gdm when no display manager is installed
+  ansible.builtin.command: dnf install -y gdm
+  register: fedora_gdm
+  changed_when: "'Nothing to do' not in (fedora_gdm.stdout ~ fedora_gdm.stderr)"
+  when: display_manager.stdout | default('') | trim == ''
+
+- name: record the display manager to enable
+  ansible.builtin.set_fact:
+    display_manager_name: "{{ display_manager.stdout | default('') | trim or 'gdm' }}"
+
+- name: create AccountsService user directory
+  ansible.builtin.file:
+    path: /var/lib/AccountsService/users
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: set umbriel as the default display manager session
+  community.general.ini_file:
+    path: /var/lib/AccountsService/users/heywoodlh
+    section: User
+    option: XSession
+    value: umbriel
+    create: true
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: record display manager unit names
+  ansible.builtin.set_fact:
+    display_manager_units:
+      gdm: gdm.service
+      sddm: sddm.service
+      lightdm: lightdm.service
+      ly: ly@tty2.service
+      greetd: greetd.service
+      cosmic-greeter: cosmic-greeter.service
+
+- name: enable the display manager
+  ansible.builtin.systemd:
+    name: "{{ item.value }}"
+    enabled: true
+  loop: "{{ display_manager_units | dict2items }}"
+  when: item.key == display_manager_name
+
+- name: report display managers that need manual session selection
+  ansible.builtin.debug:
+    msg: "Umbriel is installed; select it in {{ display_manager_name }} to use it."
+  when: display_manager_name not in display_manager_units

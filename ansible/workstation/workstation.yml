@@ -6,11 +6,15 @@
   pre_tasks:
     - name: detect whether this is an Underlay VM
       ansible.builtin.include_tasks: ../common/tasks/underlay.yml
+
+    - name: detect Gravity Linux on Apple Silicon
+      ansible.builtin.include_tasks: ../common/tasks/gravity.yml
   roles:
     - role: deps
     - role: users
     - role: desktop
     - role: security
+    - role: portmaster
   tasks:
     - name: install Nix
       ansible.builtin.include_tasks: ../common/nix.yml
@@ -18,7 +22,7 @@
     - name: apply workstation Home Manager profile
       ansible.builtin.include_tasks: ../common/home-manager.yml
       vars:
-        home_manager_configuration: "{{ 'underlay' if underlay_vm | default(false) else 'heywoodlh' }}"
+        home_manager_configuration: "{{ 'underlay' if underlay_vm | default(false) else ('gravity-macbook' if gravity_macbook | default(false) else 'heywoodlh') }}"
         nixos_configs_root: "path:{{ playbook_dir }}/../.."
 
     - name: import archlinux tasks

@@ -170,10 +170,6 @@
       url = "github:noctalia-dev/noctalia";
       inputs.nixpkgs.follows = "nixpkgs-edge";
     };
-    umbriel = {
-      url = "github:noctalia-dev/umbriel";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     tether = {
       url = "github:zackb/tether";
       inputs.nixpkgs.follows = "nixpkgs-edge";
@@ -208,7 +204,6 @@
       inputs.flake-parts.follows = "flake-parts";
       inputs.git-hooks.follows = "git-hooks";
       inputs.tether.follows = "tether";
-      inputs.umbriel.follows = "umbriel";
       inputs.disko.follows = "disko";
       inputs.flake-compat.follows = "";
       inputs.rust-overlay.follows = "rust-overlay";
@@ -318,7 +313,7 @@
       imports =
         commonHomeModules
         ++ extHomeModules
-        ++ lib.optionals (osClass == "nixos") (linuxHomeModules ++ [inputs.noctalia.homeModules.default inputs.umbriel.homeModules.default])
+        ++ lib.optionals (osClass == "nixos") (linuxHomeModules ++ [inputs.noctalia.homeModules.default])
         ++ lib.optionals (osClass == "darwin") macosHomeModules;
     };
     myNixOSModules =
@@ -373,7 +368,6 @@
       inputs.jovian-nixos.nixosModules.default
       inputs.steam-asahi.nixosModules.default
       inputs.tether.nixosModules.default
-      inputs.umbriel.nixosModules.default
     ];
     darwinModule = {...}: {
       imports =
@@ -646,6 +640,7 @@
           heywoodlh = {};
           heywoodlh-server = {};
           heywoodlh-lima = {};
+          gravity-macbook = {};
           underlay = {};
         };
       }

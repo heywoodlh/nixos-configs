@@ -1,0 +1,16 @@
+---
+- name: read os-release
+  ansible.builtin.slurp:
+    src: /etc/os-release
+  register: gravity_os_release
+
+- name: check for an Apple Silicon device tree
+  ansible.builtin.stat:
+    path: /proc/device-tree/compatible
+  register: gravity_device_tree
+
+- name: record Gravity Linux and Apple Silicon detection
+  ansible.builtin.set_fact:
+    gravity_linux: "{{ 'ID=gravity' in (gravity_os_release.content | b64decode) }}"
+    apple_silicon: "{{ ansible_facts.architecture == 'aarch64' and gravity_device_tree.stat.exists }}"
+    gravity_macbook: "{{ 'ID=gravity' in (gravity_os_release.content | b64decode) and ansible_facts.architecture == 'aarch64' and gravity_device_tree.stat.exists }}"

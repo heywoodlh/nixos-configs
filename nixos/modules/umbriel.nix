@@ -12,6 +12,9 @@ in {
 
   config = mkIf cfg.enable {
     programs.umbriel.enable = true;
+    programs.dconf.enable = mkDefault true;
+    services.graphical-desktop.enable = mkDefault true;
+    security.polkit.enable = mkDefault true;
     heywoodlh.defaults.keyring = mkDefault true;
     heywoodlh.desktop.enable = mkDefault true;
     hardware.brillo.enable = true;

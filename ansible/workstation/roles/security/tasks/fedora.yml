@@ -1,0 +1,18 @@
+---
+- name: check whether firewalld is installed
+  ansible.builtin.command: rpm -q firewalld
+  register: firewalld_installed
+  changed_when: false
+  failed_when: false
+
+- name: stop and disable firewalld
+  ansible.builtin.systemd:
+    name: firewalld
+    state: stopped
+    enabled: false
+    masked: true
+  when: firewalld_installed.rc == 0
+
+- name: remove firewalld in favor of ufw
+  ansible.builtin.command: dnf remove -y firewalld
+  when: firewalld_installed.rc == 0

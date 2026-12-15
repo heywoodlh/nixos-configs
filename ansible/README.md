@@ -50,3 +50,31 @@ Reboot when it finishes. After the first run installs Nix, reapply with:
 ```bash
 nix run ~/opt/nixos-configs#ansible-workstation
 ```
+
+## Gravity Linux
+
+Gravity Linux is the Fedora remix for Apple Silicon. The workstation playbook
+detects Gravity Linux on an Apple Silicon device tree, installs Umbriel from the
+Terra repository with GDM and its XDG portal, replaces firewalld with ufw, and
+applies the `gravity-macbook` Home Manager profile instead of `heywoodlh`.
+Portmaster publishes x86_64 Linux packages only, so the playbook skips it on
+`aarch64` with a message instead of failing.
+
+Bootstrap Ansible first; Nix is installed by the playbook. `ansible-switch`
+installs Nix itself when `/nix` is missing:
+
+```bash
+sudo dnf install -y git
+git clone https://tangled.org/heywoodlh.io/nixos-configs ~/opt/nixos-configs
+sudo bash ~/opt/nixos-configs/ansible/server/files/scripts/install-ansible.sh
+cd ~/opt/nixos-configs
+sudo ansible-galaxy install -r ansible/requirements.yml
+sudo ansible-playbook --connection=local ansible/workstation/workstation.yml
+```
+
+Reboot when it finishes and pick Umbriel at the login screen. After the first
+run installs Nix, reapply with:
+
+```bash
+nix run ~/opt/nixos-configs#ansible-workstation
+```

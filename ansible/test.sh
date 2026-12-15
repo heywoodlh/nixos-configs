@@ -4,7 +4,7 @@
 export LC_ALL="C.UTF-8"
 dir=$(dirname -- "$( readlink -f -- "$0"; )";)
 repo_dir=$(dirname -- "${dir}")
-operating_systems=("ubuntu" "debian" "unifi" "alpine")
+operating_systems=("ubuntu" "debian" "unifi" "alpine" "fedora")
 # If AMD64, also test Arch Linux
 [[ $(arch) == "x86_64" ]] && operating_systems+=("archlinux")
 
@@ -65,6 +65,9 @@ do
     if [[ "${os}" == "unifi" && "${target}" == "workstation" ]]
     then
       echo "Skipping unifi+workstation"
+    elif [[ "${os}" == "fedora" && "${target}" == "server" ]]
+    then
+      echo "Skipping fedora+server"
     else
       echo "Testing: ${target}"
       if [[ "${os}" == "unifi" ]]
@@ -73,6 +76,9 @@ do
       elif [[ "${os}" == "ubuntu" ]]
       then
         docker run -it -e ANSIBLE_INJECT_FACT_VARS=True --hostname="cloud" --rm -v "${dir}/.ansible.log:/ansible.log" -v /tmp/.ansible:/root/.ansible --privileged ansible-${os}-test ${target}
+      elif [[ "${os}" == "fedora" ]]
+      then
+        docker run -it -e ANSIBLE_INJECT_FACT_VARS=True --hostname="gravity" --rm -v "${dir}/.ansible.log:/ansible.log" -v /tmp/.ansible:/root/.ansible --privileged ansible-${os}-test ${target}
       else
         docker run -it -e ANSIBLE_INJECT_FACT_VARS=True --hostname="server" --rm -v "${dir}/.ansible.log:/ansible.log" -v /tmp/.ansible:/root/.ansible --privileged ansible-${os}-test ${target}
       fi

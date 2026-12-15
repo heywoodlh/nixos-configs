@@ -15,9 +15,19 @@
 - name: Install Home Manager profile
   ansible.builtin.shell: |
     set -e
+    retry() {
+      local attempt=1
+      until "$@"; do
+        if [ "$attempt" -ge 3 ]; then
+          return 1
+        fi
+        attempt=$((attempt + 1))
+        sleep 30
+      done
+    }
     installable="{{ nixos_configs_root }}#packages.{{ ansible_facts.architecture }}-{{ ansible_facts.system | lower }}.homeConfigurations.{{ home_manager_configuration }}.activationPackage"
-    activation="$("{{ nix_binary_path }}" eval --raw {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --extra-experimental-features 'nix-command flakes' "$installable")"
-    "{{ nix_binary_path }}" build {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --no-link --max-jobs 1 --option cores 1 --extra-experimental-features 'nix-command flakes' "$installable"
+    activation="$(retry "{{ nix_binary_path }}" eval --raw {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --extra-experimental-features 'nix-command flakes' "$installable")"
+    retry "{{ nix_binary_path }}" build {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --no-link --max-jobs 1 --option cores 1 --extra-experimental-features 'nix-command flakes' "$installable"
     if [ ! -x "$activation/activate" ]; then
       printf 'unexpected Home Manager activation path: %s\n' "$activation" >&2
       exit 1
@@ -29,16 +39,27 @@
     HOME: /home/heywoodlh
     XDG_RUNTIME_DIR: "{{ '/tmp/xdg-runtime-heywoodlh' if ansible_os_family == 'Alpine' else ansible_facts.env.XDG_RUNTIME_DIR | default(omit) }}"
   vars:
-    ansible_python_interpreter: /usr/bin/python3
+    # Fedora's system python can be newer than ansible-core supports; run modules on ansible's own interpreter.
+    ansible_python_interpreter: "{{ ansible_playbook_python if ansible_os_family == 'RedHat' else '/usr/bin/python3' }}"
     ansible_remote_tmp: /tmp/ansible-heywoodlh
   when: not home_manager_profile.stat.exists
 
 - name: Update Home Manager profile
   ansible.builtin.shell: |
     set -e
+    retry() {
+      local attempt=1
+      until "$@"; do
+        if [ "$attempt" -ge 3 ]; then
+          return 1
+        fi
+        attempt=$((attempt + 1))
+        sleep 30
+      done
+    }
     installable="{{ nixos_configs_root }}#packages.{{ ansible_facts.architecture }}-{{ ansible_facts.system | lower }}.homeConfigurations.{{ home_manager_configuration }}.activationPackage"
-    activation="$("{{ nix_binary_path }}" eval --raw {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --extra-experimental-features 'nix-command flakes' "$installable")"
-    "{{ nix_binary_path }}" build {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --no-link --max-jobs 1 --option cores 1 --extra-experimental-features 'nix-command flakes' "$installable"
+    activation="$(retry "{{ nix_binary_path }}" eval --raw {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --extra-experimental-features 'nix-command flakes' "$installable")"
+    retry "{{ nix_binary_path }}" build {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --no-link --max-jobs 1 --option cores 1 --extra-experimental-features 'nix-command flakes' "$installable"
     if [ ! -x "$activation/activate" ]; then
       printf 'unexpected Home Manager activation path: %s\n' "$activation" >&2
       exit 1
@@ -50,6 +71,7 @@
     HOME: /home/heywoodlh
     XDG_RUNTIME_DIR: "{{ '/tmp/xdg-runtime-heywoodlh' if ansible_os_family == 'Alpine' else ansible_facts.env.XDG_RUNTIME_DIR | default(omit) }}"
   vars:
-    ansible_python_interpreter: /usr/bin/python3
+    # Fedora's system python can be newer than ansible-core supports; run modules on ansible's own interpreter.
+    ansible_python_interpreter: "{{ ansible_playbook_python if ansible_os_family == 'RedHat' else '/usr/bin/python3' }}"
     ansible_remote_tmp: /tmp/ansible-heywoodlh
   when: home_manager_profile.stat.exists

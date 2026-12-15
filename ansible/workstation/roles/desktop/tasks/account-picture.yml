@@ -1,0 +1,27 @@
+---
+- name: create the AccountsService icon directory
+  ansible.builtin.file:
+    path: /var/lib/AccountsService/icons
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: install the heywoodlh profile picture
+  ansible.builtin.copy:
+    src: "{{ role_path }}/../../../../assets/heywoodlh-face.png"
+    dest: /var/lib/AccountsService/icons/heywoodlh
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: set the heywoodlh profile picture
+  community.general.ini_file:
+    path: /var/lib/AccountsService/users/heywoodlh
+    section: User
+    option: Icon
+    value: /var/lib/AccountsService/icons/heywoodlh
+    create: true
+    owner: root
+    group: root
+    mode: "0600"

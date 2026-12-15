@@ -4851,6 +4851,30 @@ true
 
 
 
+## heywoodlh\.home\.umbriel\.package
+
+
+
+Umbriel package to install and configure\.
+
+
+
+*Type:*
+package
+
+
+
+*Default:*
+
+```nix
+pkgs.umbriel
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/umbriel\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/umbriel.nix)
+
+
+
 ## heywoodlh\.home\.umbriel\.outputs
 
 Umbriel ` [output.<name>] ` sections, keyed by connector or monitor identity\.

@@ -34,9 +34,22 @@
     lock_timeout: 600
   when: ansible_os_family == 'Debian'
 
+- name: install fedora packages
+  ansible.builtin.command:
+    cmd: >-
+      dnf install -y
+      cronie curl dbus-daemon dnf-plugins-core git python3-pip sudo ufw
+  register: fedora_packages
+  changed_when: "'Nothing to do' not in (fedora_packages.stdout ~ fedora_packages.stderr)"
+  when: ansible_os_family == 'RedHat'
+
 - name: install tailscale
   ansible.builtin.shell: |
     curl https://tailscale.com/install.sh | bash
+  register: tailscale_install
+  retries: 3
+  delay: 10
+  until: tailscale_install is succeeded
   when:
     - ansible_os_family != 'Archlinux'
     - ansible_os_family != 'Alpine'
@@ -49,7 +62,7 @@
 
 - name: enable cronie service
   ansible.builtin.service:
-    name: cronie
+    name: "{{ 'crond' if ansible_os_family == 'RedHat' else 'cronie' }}"
     enabled: yes
     state: started
   when: ansible_os_family != 'Debian'

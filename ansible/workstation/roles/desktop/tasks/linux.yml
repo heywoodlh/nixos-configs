@@ -130,3 +130,6 @@
   ansible.builtin.shell: "killall system-crash-notification"
   when: ansible_distribution == 'Ubuntu'
   ignore_errors: true
+
+- name: import account picture tasks
+  import_tasks: account-picture.yml

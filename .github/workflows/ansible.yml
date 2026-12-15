@@ -18,7 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         arch: [amd64, arm64]
-        os: [archlinux, alpine, ubuntu, debian, unifi]
+        os: [archlinux, alpine, ubuntu, debian, unifi, fedora]
         # archlinux is only tested on amd64 (test.sh only auto-selects it on x86_64,
         # and explicitly requesting it on another arch falls through to testing all OSes)
         exclude:

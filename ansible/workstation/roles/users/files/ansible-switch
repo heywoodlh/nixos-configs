@@ -1,3 +1,9 @@
 #!/usr/bin/env bash
 
+if [[ ! -e /nix ]]
+then
+  curl -fsSL https://nixos.org/nix/install | sudo sh -s -- --daemon --yes
+  . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+fi
+
 nix run "git+https://tangled.org/heywoodlh.io/nixos-configs/$(git ls-remote https://tangled.org/heywoodlh.io/nixos-configs | head -1 | awk '{print $1}')#ansible-workstation"

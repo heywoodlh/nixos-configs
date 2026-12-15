@@ -79,6 +79,10 @@
         - ansible.builtin.get_url:
             url: https://tailscale.com/install.sh
             dest: /tmp/tailscale.sh
+          retries: 3
+          delay: 10
+          register: tailscale_installer
+          until: tailscale_installer is succeeded
         - ansible.builtin.command: bash /tmp/tailscale.sh
 
 - name: alpine linux tasks

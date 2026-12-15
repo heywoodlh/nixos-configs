@@ -89,7 +89,9 @@ ENTRYPOINT [ "/openrc.sh", "/bin/bash", "/nixos-configs/ansible/entrypoint.sh" ]
 # Fedora target
 FROM docker.io/heywoodlh/systemd:fedora AS fedora-test
 
-RUN dnf install -y ansible python3 bash grep \
+COPY ansible/server/files/scripts/install-ansible.sh /install-ansible.sh
+RUN dnf install -y bash grep python3 \
+    && /install-ansible.sh \
     && mkdir -p /etc/ansible \
     && printf "[defaults]\nlog_path: /ansible.log\n" > /etc/ansible/ansible.cfg
 

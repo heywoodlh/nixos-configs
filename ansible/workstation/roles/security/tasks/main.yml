@@ -1,3 +1,7 @@
 ---
+- name: import fedora tasks
+  import_tasks: fedora.yml
+  when: ansible_os_family == 'RedHat'
+
 - name: import linux tasks
   import_tasks: linux.yml

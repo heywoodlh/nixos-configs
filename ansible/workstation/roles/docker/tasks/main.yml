@@ -1,0 +1,147 @@
+---
+- name: install rootless docker
+  when: ansible_os_family == 'RedHat'
+  vars:
+    docker_arch: "{{ 'aarch64' if ansible_facts.architecture == 'aarch64' else 'x86_64' }}"
+  block:
+    - name: check whether docker packages exist for this Fedora release
+      ansible.builtin.uri:
+        url: "https://download.docker.com/linux/fedora/{{ ansible_facts.distribution_major_version }}/{{ docker_arch }}/stable/repodata/repomd.xml"
+        status_code: 200
+      register: docker_repo
+      failed_when: false
+
+    - name: add the docker repository
+      ansible.builtin.get_url:
+        url: https://download.docker.com/linux/fedora/docker-ce.repo
+        dest: /etc/yum.repos.d/docker-ce.repo
+        owner: root
+        group: root
+        mode: "0644"
+      when: docker_repo.status | default(0) == 200
+
+    - name: install rootless docker packages
+      ansible.builtin.command:
+        cmd: >-
+          dnf install -y
+          docker-ce docker-ce-cli containerd.io docker-buildx-plugin
+          docker-compose-plugin docker-ce-rootless-extras fuse-overlayfs
+          slirp4netns shadow-utils-subid
+      register: docker_packages
+      changed_when: "'Nothing to do' not in (docker_packages.stdout ~ docker_packages.stderr)"
+      when: docker_repo.status | default(0) == 200
+
+    - name: enable lingering for heywoodlh
+      ansible.builtin.command: loginctl enable-linger heywoodlh
+      changed_when: false
+      when: docker_repo.status | default(0) == 200
+
+    - name: check for a heywoodlh subuid range
+      ansible.builtin.command: grep -q '^heywoodlh:' /etc/subuid
+      register: subuid_range
+      changed_when: false
+      failed_when: false
+      when: docker_repo.status | default(0) == 200
+
+    - name: add a heywoodlh subuid range
+      ansible.builtin.lineinfile:
+        path: /etc/subuid
+        line: "heywoodlh:524288:65536"
+        create: true
+        owner: root
+        group: root
+        mode: "0644"
+      when:
+        - docker_repo.status | default(0) == 200
+        - subuid_range.rc != 0
+
+    - name: check for a heywoodlh subgid range
+      ansible.builtin.command: grep -q '^heywoodlh:' /etc/subgid
+      register: subgid_range
+      changed_when: false
+      failed_when: false
+      when: docker_repo.status | default(0) == 200
+
+    - name: add a heywoodlh subgid range
+      ansible.builtin.lineinfile:
+        path: /etc/subgid
+        line: "heywoodlh:524288:65536"
+        create: true
+        owner: root
+        group: root
+        mode: "0644"
+      when:
+        - docker_repo.status | default(0) == 200
+        - subgid_range.rc != 0
+
+    - name: check for the rootless docker service
+      ansible.builtin.stat:
+        path: /home/heywoodlh/.config/systemd/user/docker.service
+      register: rootless_docker_unit
+      when: docker_repo.status | default(0) == 200
+
+    - name: install the rootless docker service
+      ansible.builtin.command:
+        cmd: dockerd-rootless-setuptool.sh install --force
+      become: true
+      become_user: heywoodlh
+      environment:
+        HOME: /home/heywoodlh
+        XDG_RUNTIME_DIR: /run/user/1000
+        PATH: /usr/bin:/bin:/usr/sbin:/sbin
+      vars:
+        ansible_remote_tmp: /tmp/ansible-heywoodlh
+      when:
+        - docker_repo.status | default(0) == 200
+        - not rootless_docker_unit.stat.exists
+
+    - name: start rootless docker
+      ansible.builtin.systemd_service:
+        name: docker
+        scope: user
+        enabled: true
+        state: started
+      become: true
+      become_user: heywoodlh
+      environment:
+        HOME: /home/heywoodlh
+        XDG_RUNTIME_DIR: /run/user/1000
+      when: docker_repo.status | default(0) == 200
+
+    - name: create the rootless docker context
+      ansible.builtin.command:
+        cmd: >-
+          docker context create rootless
+          --description "Rootless Docker"
+          --docker "host=unix:///run/user/1000/docker.sock"
+      become: true
+      become_user: heywoodlh
+      environment:
+        HOME: /home/heywoodlh
+        XDG_RUNTIME_DIR: /run/user/1000
+        DOCKER_HOST: unix:///run/user/1000/docker.sock
+      register: docker_context
+      changed_when: docker_context.rc == 0
+      failed_when:
+        - docker_context.rc != 0
+        - "'already exists' not in docker_context.stderr"
+      when: docker_repo.status | default(0) == 200
+
+    - name: use the rootless docker context
+      ansible.builtin.command: docker context use rootless
+      become: true
+      become_user: heywoodlh
+      environment:
+        HOME: /home/heywoodlh
+        XDG_RUNTIME_DIR: /run/user/1000
+      changed_when: false
+      when: docker_repo.status | default(0) == 200
+
+- name: report docker releases without packages for this system
+  ansible.builtin.debug:
+    msg: >-
+      Docker does not publish packages for Fedora
+      {{ ansible_facts.distribution_major_version }}; skipping rootless docker.
+  when:
+    - ansible_os_family == 'RedHat'
+    - docker_repo.status | default(0) != 200

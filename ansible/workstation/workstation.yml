@@ -15,6 +15,7 @@
     - role: desktop
     - role: security
     - role: portmaster
+    - role: docker
   tasks:
     - name: install Nix
       ansible.builtin.include_tasks: ../common/nix.yml

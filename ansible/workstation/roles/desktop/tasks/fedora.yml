@@ -115,3 +115,6 @@
   ansible.builtin.debug:
     msg: "Umbriel is installed; select it in {{ display_manager_name }} to use it."
   when: display_manager_name not in display_manager_units
+
+- name: import account picture tasks
+  import_tasks: account-picture.yml

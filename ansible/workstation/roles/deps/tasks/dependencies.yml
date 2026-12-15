@@ -46,6 +46,10 @@
 - name: install tailscale
   ansible.builtin.shell: |
     curl https://tailscale.com/install.sh | bash
+  register: tailscale_install
+  retries: 3
+  delay: 10
+  until: tailscale_install is succeeded
   when:
     - ansible_os_family != 'Archlinux'
     - ansible_os_family != 'Alpine'

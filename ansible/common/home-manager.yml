@@ -29,7 +29,8 @@
     HOME: /home/heywoodlh
     XDG_RUNTIME_DIR: "{{ '/tmp/xdg-runtime-heywoodlh' if ansible_os_family == 'Alpine' else ansible_facts.env.XDG_RUNTIME_DIR | default(omit) }}"
   vars:
-    ansible_python_interpreter: "{{ '/usr/bin/python3.13' if ansible_os_family == 'RedHat' else '/usr/bin/python3' }}"
+    # Fedora's system python can be newer than ansible-core supports; run modules on ansible's own interpreter.
+    ansible_python_interpreter: "{{ ansible_playbook_python if ansible_os_family == 'RedHat' else '/usr/bin/python3' }}"
     ansible_remote_tmp: /tmp/ansible-heywoodlh
   when: not home_manager_profile.stat.exists
 
@@ -50,6 +51,7 @@
     HOME: /home/heywoodlh
     XDG_RUNTIME_DIR: "{{ '/tmp/xdg-runtime-heywoodlh' if ansible_os_family == 'Alpine' else ansible_facts.env.XDG_RUNTIME_DIR | default(omit) }}"
   vars:
-    ansible_python_interpreter: "{{ '/usr/bin/python3.13' if ansible_os_family == 'RedHat' else '/usr/bin/python3' }}"
+    # Fedora's system python can be newer than ansible-core supports; run modules on ansible's own interpreter.
+    ansible_python_interpreter: "{{ ansible_playbook_python if ansible_os_family == 'RedHat' else '/usr/bin/python3' }}"
     ansible_remote_tmp: /tmp/ansible-heywoodlh
   when: home_manager_profile.stat.exists

@@ -38,18 +38,32 @@ fi
 
 if grep -q '^ID=fedora' /etc/os-release
 then
-  dnf install -y git curl bash grep python3 python3.13 pipx
-  fedora_python=/usr/bin/python3.13
+  dnf install -y git curl bash grep python3 pipx
   export PIPX_HOME=/opt/pipx
   export PIPX_BIN_DIR=/usr/local/bin
-  pipx install --force --include-deps --python "${fedora_python}" "${ANSIBLE_CORE_SPEC}"
-  mkdir -p /etc/ansible
-  if [[ -f /etc/ansible/ansible.cfg ]]
+  fedora_python=
+  python_candidates=(/usr/bin/python3)
+  while IFS= read -r pkg
+  do
+    python_candidates+=("/usr/bin/${pkg}")
+  done < <(dnf -q repoquery --available --latest-limit 1 --qf '%{name}\n' 'python3.[0-9]*' 2>/dev/null | grep -E '^python3\.[0-9]+$' | sort -Vr)
+  for candidate in "${python_candidates[@]}"
+  do
+    [[ -x "$candidate" ]] || dnf install -y "$(basename "$candidate")" >/dev/null 2>&1 || continue
+    rm -rf "${PIPX_HOME}/venvs/ansible-core"
+    if pipx install --force --include-deps --python "$candidate" "${ANSIBLE_CORE_SPEC}" >/dev/null 2>&1 &&
+      "${PIPX_HOME}/venvs/ansible-core/bin/python" -c 'import ansible.module_utils.basic' >/dev/null 2>&1
+    then
+      fedora_python=$candidate
+      break
+    fi
+  done
+  if [[ -z "$fedora_python" ]]
   then
-    grep -q '^interpreter_python' /etc/ansible/ansible.cfg || printf 'interpreter_python = %s\n' "${fedora_python}" >> /etc/ansible/ansible.cfg
-  else
-    printf '[defaults]\ninterpreter_python = %s\n' "${fedora_python}" > /etc/ansible/ansible.cfg
+    echo "no python3 interpreter on this system can run ${ANSIBLE_CORE_SPEC}" >&2
+    exit 1
   fi
+  echo "ansible-core installed with ${fedora_python}"
 fi
 
 # systemd-started containers do not inherit the pipx PATH

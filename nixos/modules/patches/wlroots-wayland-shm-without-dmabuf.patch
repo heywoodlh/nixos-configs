@@ -1,0 +1,29 @@
+--- a/backend/wayland/output.c
++++ b/backend/wayland/output.c
+@@ -193,7 +193,7 @@
+ 		struct wlr_buffer *wlr_buffer) {
+ 	struct wlr_dmabuf_attributes dmabuf;
+ 	struct wlr_shm_attributes shm;
+-	if (wlr_buffer_get_dmabuf(wlr_buffer, &dmabuf)) {
++	if (wl->zwp_linux_dmabuf_v1 != NULL && wlr_buffer_get_dmabuf(wlr_buffer, &dmabuf)) {
+ 		return wlr_drm_format_set_has(&wl->linux_dmabuf_v1_formats,
+ 			dmabuf.format, dmabuf.modifier);
+ 	} else if (wlr_buffer_get_shm(wlr_buffer, &shm)) {
+@@ -286,7 +286,7 @@
+ 	struct wlr_dmabuf_attributes dmabuf;
+ 	struct wlr_shm_attributes shm;
+ 	struct wl_buffer *wl_buffer;
+-	if (wlr_buffer_get_dmabuf(wlr_buffer, &dmabuf)) {
++	if (wl->zwp_linux_dmabuf_v1 != NULL && wlr_buffer_get_dmabuf(wlr_buffer, &dmabuf)) {
+ 		wl_buffer = import_dmabuf(wl, &dmabuf);
+ 	} else if (wlr_buffer_get_shm(wlr_buffer, &shm)) {
+ 		wl_buffer = import_shm(wl, &shm);
+@@ -940,7 +940,7 @@
+ static const struct wlr_drm_format_set *output_get_formats(
+ 		struct wlr_output *wlr_output, uint32_t buffer_caps) {
+ 	struct wlr_wl_output *output = get_wl_output_from_output(wlr_output);
+-	if (buffer_caps & WLR_BUFFER_CAP_DMABUF) {
++	if ((buffer_caps & WLR_BUFFER_CAP_DMABUF) && output->backend->zwp_linux_dmabuf_v1 != NULL) {
+ 		return &output->backend->linux_dmabuf_v1_formats;
+ 	} else if (buffer_caps & WLR_BUFFER_CAP_SHM) {
+ 		return &output->backend->shm_formats;

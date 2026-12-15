@@ -170,6 +170,10 @@
       url = "github:noctalia-dev/noctalia";
       inputs.nixpkgs.follows = "nixpkgs-edge";
     };
+    umbriel = {
+      url = "github:noctalia-dev/umbriel";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     tether = {
       url = "github:zackb/tether";
       inputs.nixpkgs.follows = "nixpkgs-edge";
@@ -204,6 +208,7 @@
       inputs.flake-parts.follows = "flake-parts";
       inputs.git-hooks.follows = "git-hooks";
       inputs.tether.follows = "tether";
+      inputs.umbriel.follows = "umbriel";
       inputs.disko.follows = "disko";
       inputs.flake-compat.follows = "";
       inputs.rust-overlay.follows = "rust-overlay";
@@ -290,6 +295,7 @@
       ./home/modules/cosmic.nix
       ./home/modules/guake.nix
       ./home/modules/niri.nix
+      ./home/modules/umbriel.nix
       ./home/modules/noctalia.nix
       ./home/modules/hyprland.nix
       ./home/modules/hyprland-windows-mode.nix
@@ -312,7 +318,7 @@
       imports =
         commonHomeModules
         ++ extHomeModules
-        ++ lib.optionals (osClass == "nixos") (linuxHomeModules ++ [inputs.noctalia.homeModules.default])
+        ++ lib.optionals (osClass == "nixos") (linuxHomeModules ++ [inputs.noctalia.homeModules.default inputs.umbriel.homeModules.default])
         ++ lib.optionals (osClass == "darwin") macosHomeModules;
     };
     myNixOSModules =
@@ -320,6 +326,7 @@
         ./nixos/modules/defaults.nix
         ./nixos/modules/gnome.nix
         ./nixos/modules/niri.nix
+        ./nixos/modules/umbriel.nix
         ./nixos/modules/desktop.nix
         ./nixos/modules/hyprland.nix
         ./nixos/modules/intel-mac.nix
@@ -366,6 +373,7 @@
       inputs.jovian-nixos.nixosModules.default
       inputs.steam-asahi.nixosModules.default
       inputs.tether.nixosModules.default
+      inputs.umbriel.nixosModules.default
     ];
     darwinModule = {...}: {
       imports =

@@ -574,7 +574,7 @@ in {
 
   heywoodlh = {
     gnome = true;
-    niri.enable = lib.mkForce false;
+    umbriel.enable = lib.mkForce false;
     cosmic = lib.mkForce false;
   };
 

@@ -49,7 +49,7 @@ in {
 
       services.displayManager = {
         gdm.enable = true;
-        defaultSession = "niri";
+        defaultSession = "umbriel";
       };
 
       programs.dconf.enable = true;
@@ -66,7 +66,7 @@ in {
 
       # Desktop environments
       heywoodlh.cosmic = true;
-      heywoodlh.niri.enable = true;
+      heywoodlh.umbriel.enable = true;
 
       # Console
       heywoodlh.console = true;

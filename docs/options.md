@@ -782,7 +782,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults.nix)
+ - [/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/defaults\.nix](/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/defaults.nix)
 
 
 
@@ -1158,7 +1158,7 @@ User for heywoodlh configuration\.
 submodule
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults.nix)
+ - [/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/defaults\.nix](/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/defaults.nix)
 
 
 
@@ -1182,7 +1182,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults.nix)
+ - [/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/defaults\.nix](/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/defaults.nix)
 
 
 
@@ -1206,7 +1206,7 @@ absolute path
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults.nix)
+ - [/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/defaults\.nix](/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/defaults.nix)
 
 
 
@@ -1230,7 +1230,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults.nix)
+ - [/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/defaults\.nix](/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/defaults.nix)
 
 
 
@@ -1254,7 +1254,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults.nix)
+ - [/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/defaults\.nix](/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/defaults.nix)
 
 
 
@@ -1278,7 +1278,7 @@ signed integer
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/defaults.nix)
+ - [/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/defaults\.nix](/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/defaults.nix)
 
 
 
@@ -1928,7 +1928,7 @@ string
 *Default:*
 
 ```nix
-"/nix/store/bggb8scg6i8k45i5cvqdlw1bljppf0sg-tmux/bin/tmux"
+"/nix/store/bm8pflc3w60xs97pir90y2vgwrjiqb70-tmux/bin/tmux"
 ```
 
 *Declared by:*
@@ -1976,7 +1976,7 @@ signed integer
 *Default:*
 
 ```nix
-16
+14
 ```
 
 *Declared by:*
@@ -2857,6 +2857,30 @@ boolean
 
 ```nix
 false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/keyring\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/keyring.nix)
+
+
+
+## heywoodlh\.home\.keyring\.autostartCommand
+
+
+
+Session autostart command for the keyring prompt, when auto-unlock is enabled\.
+
+
+
+*Type:*
+null or string *(read only)*
+
+
+
+*Default:*
+
+```nix
+null
 ```
 
 *Declared by:*
@@ -3941,6 +3965,30 @@ true
 
 
 
+## heywoodlh\.home\.noctalia\.enable
+
+
+
+Enable the Noctalia shell: bar, launcher, lock screen and idle handling\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia.nix)
+
+
+
 ## heywoodlh\.home\.noctalia\.batteryWidget
 
 
@@ -3989,6 +4037,54 @@ false
 
 
 
+## heywoodlh\.home\.noctalia\.hotkeyCommand
+
+
+
+Command the bar’s hotkeys widget runs to show the compositor’s keybind cheatsheet\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+""
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia.nix)
+
+
+
+## heywoodlh\.home\.noctalia\.idleScreenOff
+
+
+
+Blank the display after Noctalia’s idle screen-off timeout\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia.nix)
+
+
+
 ## heywoodlh\.home\.noctalia\.lockLabel
 
 
@@ -4006,6 +4102,54 @@ string
 
 ```nix
 "heywoodlh"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia.nix)
+
+
+
+## heywoodlh\.home\.noctalia\.lockScreen
+
+
+
+Enable the Noctalia lock screen, idle auto-lock and lock keybind\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia.nix)
+
+
+
+## heywoodlh\.home\.noctalia\.plugins
+
+
+
+Noctalia plugins to enable, as ` <author>/<plugin> ` ids\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
 ```
 
 *Declared by:*
@@ -4675,6 +4819,72 @@ Port for the T3 Code web UI\.
 
 
 
+## heywoodlh\.home\.umbriel\.enable
+
+
+
+Whether to enable the Umbriel desktop environment\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/umbriel\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/umbriel.nix)
+
+
+
+## heywoodlh\.home\.umbriel\.outputs
+
+Umbriel ` [output.<name>] ` sections, keyed by connector or monitor identity\.
+
+
+
+*Type:*
+attribute set of (TOML value)
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{
+  eDP-1 = {
+    scale = 2;
+  };
+}
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/umbriel\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/umbriel.nix)
+
+
+
 ## heywoodlh\.home\.vicinae\.enable
 
 
@@ -4854,6 +5064,8 @@ submodule
 
 
 ## heywoodlh\.luks\.keyfile\.enable
+
+
 
 Enable fully-automatic decryption via a keyfile stored on an
 internal, already-mounted-at-boot partition (e\.g\. the EFI System
@@ -5104,7 +5316,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama.nix)
+ - [/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/nix-llama\.nix](/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/nix-llama.nix)
 
 
 
@@ -5128,7 +5340,7 @@ one of “auto”, “none”, “cuda”, “rocm”, “vulkan”, “metal”
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama.nix)
+ - [/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/nix-llama\.nix](/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/nix-llama.nix)
 
 
 
@@ -5152,7 +5364,7 @@ null
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama.nix)
+ - [/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/nix-llama\.nix](/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/nix-llama.nix)
 
 
 
@@ -5176,7 +5388,7 @@ attribute set
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama.nix)
+ - [/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/nix-llama\.nix](/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/nix-llama.nix)
 
 
 
@@ -5200,7 +5412,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama.nix)
+ - [/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/nix-llama\.nix](/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/nix-llama.nix)
 
 
 
@@ -5224,7 +5436,7 @@ null
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama.nix)
+ - [/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/nix-llama\.nix](/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/nix-llama.nix)
 
 
 
@@ -5248,7 +5460,7 @@ true
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama.nix)
+ - [/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/nix-llama\.nix](/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/nix-llama.nix)
 
 
 
@@ -5272,7 +5484,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama.nix)
+ - [/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/nix-llama\.nix](/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/nix-llama.nix)
 
 
 
@@ -5296,7 +5508,7 @@ positive integer, meaning >0
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama.nix)
+ - [/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/nix-llama\.nix](/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/nix-llama.nix)
 
 
 
@@ -5320,7 +5532,7 @@ Port nix-llama listens on\.
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/nix-llama.nix)
+ - [/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/nix-llama\.nix](/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/nix-llama.nix)
 
 
 
@@ -6747,7 +6959,7 @@ string
 
 
 
-Stream a user’s Niri session over VNC and Selkies\.
+Stream a user’s Umbriel session over VNC and Selkies\.
 The password is read from ` passwordFile `; services are skipped until it exists\.
 
 
@@ -6820,7 +7032,7 @@ false
 
 
 
-Run Niri nested in Selkies’ virtual Wayland compositor as a system service, without a display manager or physical output\.
+Run Umbriel nested in Selkies’ virtual Wayland compositor as a system service, without a display manager or physical output\.
 
 
 
@@ -6916,7 +7128,7 @@ config.heywoodlh.defaults.user.uid
 
 
 
-User whose Niri session is streamed\.
+User whose Umbriel session is streamed\.
 
 
 
@@ -7107,8 +7319,6 @@ First TCP port of the allowed range\.
 
 ## heywoodlh\.nixos\.spotify-soloist\.ports\.to
 
-
-
 Last TCP port of the allowed range\.
 
 
@@ -7274,6 +7484,8 @@ string
 
 
 ## heywoodlh\.nixos\.sunshine\.enable
+
+
 
 Enable heywoodlh sunshine configuration\.
 
@@ -7805,7 +8017,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/sshd\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/sshd.nix)
+ - [/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/sshd\.nix](/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/sshd.nix)
 
 
 
@@ -7901,7 +8113,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/stylix\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/stylix.nix)
+ - [/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/stylix\.nix](/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/stylix.nix)
 
 
 
@@ -7925,7 +8137,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/stylix\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/stylix.nix)
+ - [/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/stylix\.nix](/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/stylix.nix)
 
 
 
@@ -7949,7 +8161,39 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/stylix\.nix](/nix/store/qabzr1rk4vwv71fng0fgs0a83pz3fmmc-source/base/stylix.nix)
+ - [/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/stylix\.nix](/nix/store/ifwb84xkzh71mbfgh0k5ysfk36sa0pqx-source/base/stylix.nix)
+
+
+
+## heywoodlh\.umbriel\.enable
+
+
+
+Whether to enable the Umbriel Wayland compositor\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/umbriel\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/umbriel.nix)
 
 
 

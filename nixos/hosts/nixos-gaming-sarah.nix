@@ -87,7 +87,7 @@ in {
   hardware.nvidia.moduleParams.nvidia.NVreg_EnableResizableBar = 1;
 
   # KDE is the console session; Niri is disabled on this host
-  heywoodlh.niri.enable = mkForce false;
+  heywoodlh.umbriel.enable = mkForce false;
 
   #boot.loader.systemd-boot.edk2-uefi-shell.enable = true;
   boot.loader.systemd-boot.windows."11".efiDeviceHandle = "HD1i32768a1";

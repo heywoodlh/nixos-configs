@@ -157,11 +157,7 @@ in {
   '';
 
   home-manager.users.heywoodlh = {
-    wayland.windowManager.niri.extraConfig = ''
-      output "eDP-1" {
-        scale 1.6
-      }
-    '';
+    heywoodlh.home.umbriel.outputs.eDP-1.scale = 1.6;
     home.sessionVariables = {
       GDK_SCALE = "2";
       XCURSOR_SIZE = "24";

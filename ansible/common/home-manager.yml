@@ -15,9 +15,19 @@
 - name: Install Home Manager profile
   ansible.builtin.shell: |
     set -e
+    retry() {
+      local attempt=1
+      until "$@"; do
+        if [ "$attempt" -ge 3 ]; then
+          return 1
+        fi
+        attempt=$((attempt + 1))
+        sleep 30
+      done
+    }
     installable="{{ nixos_configs_root }}#packages.{{ ansible_facts.architecture }}-{{ ansible_facts.system | lower }}.homeConfigurations.{{ home_manager_configuration }}.activationPackage"
-    activation="$("{{ nix_binary_path }}" eval --raw {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --extra-experimental-features 'nix-command flakes' "$installable")"
-    "{{ nix_binary_path }}" build {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --no-link --max-jobs 1 --option cores 1 --extra-experimental-features 'nix-command flakes' "$installable"
+    activation="$(retry "{{ nix_binary_path }}" eval --raw {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --extra-experimental-features 'nix-command flakes' "$installable")"
+    retry "{{ nix_binary_path }}" build {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --no-link --max-jobs 1 --option cores 1 --extra-experimental-features 'nix-command flakes' "$installable"
     if [ ! -x "$activation/activate" ]; then
       printf 'unexpected Home Manager activation path: %s\n' "$activation" >&2
       exit 1
@@ -37,9 +47,19 @@
 - name: Update Home Manager profile
   ansible.builtin.shell: |
     set -e
+    retry() {
+      local attempt=1
+      until "$@"; do
+        if [ "$attempt" -ge 3 ]; then
+          return 1
+        fi
+        attempt=$((attempt + 1))
+        sleep 30
+      done
+    }
     installable="{{ nixos_configs_root }}#packages.{{ ansible_facts.architecture }}-{{ ansible_facts.system | lower }}.homeConfigurations.{{ home_manager_configuration }}.activationPackage"
-    activation="$("{{ nix_binary_path }}" eval --raw {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --extra-experimental-features 'nix-command flakes' "$installable")"
-    "{{ nix_binary_path }}" build {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --no-link --max-jobs 1 --option cores 1 --extra-experimental-features 'nix-command flakes' "$installable"
+    activation="$(retry "{{ nix_binary_path }}" eval --raw {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --extra-experimental-features 'nix-command flakes' "$installable")"
+    retry "{{ nix_binary_path }}" build {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --no-link --max-jobs 1 --option cores 1 --extra-experimental-features 'nix-command flakes' "$installable"
     if [ ! -x "$activation/activate" ]; then
       printf 'unexpected Home Manager activation path: %s\n' "$activation" >&2
       exit 1

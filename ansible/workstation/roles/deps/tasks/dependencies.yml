@@ -38,7 +38,7 @@
   ansible.builtin.command:
     cmd: >-
       dnf install -y
-      cronie curl dnf-plugins-core git python3-pip sudo ufw
+      cronie curl dbus-daemon dnf-plugins-core git python3-pip sudo ufw
   register: fedora_packages
   changed_when: "'Nothing to do' not in (fedora_packages.stdout ~ fedora_packages.stderr)"
   when: ansible_os_family == 'RedHat'

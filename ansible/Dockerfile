@@ -93,7 +93,7 @@ COPY ansible/server/files/scripts/install-ansible.sh /install-ansible.sh
 RUN dnf install -y bash grep python3 \
     && /install-ansible.sh \
     && mkdir -p /etc/ansible \
-    && printf "[defaults]\nlog_path: /ansible.log\n" > /etc/ansible/ansible.cfg
+    && printf "[defaults]\nlog_path: /ansible.log\ninterpreter_python: /usr/bin/python3.13\n" > /etc/ansible/ansible.cfg
 
 COPY . /nixos-configs
 RUN chmod -R a+rX /nixos-configs

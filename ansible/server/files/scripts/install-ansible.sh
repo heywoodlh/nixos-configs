@@ -38,12 +38,18 @@ fi
 
 if grep -q '^ID=fedora' /etc/os-release
 then
-  dnf install -y git curl bash grep python3 pipx
-  dnf install -y python3.13 || true
-  fedora_python="$(command -v python3.13 || command -v python3)"
+  dnf install -y git curl bash grep python3 python3.13 pipx
+  fedora_python=/usr/bin/python3.13
   export PIPX_HOME=/opt/pipx
   export PIPX_BIN_DIR=/usr/local/bin
   pipx install --force --include-deps --python "${fedora_python}" "${ANSIBLE_CORE_SPEC}"
+  mkdir -p /etc/ansible
+  if [[ -f /etc/ansible/ansible.cfg ]]
+  then
+    grep -q '^interpreter_python' /etc/ansible/ansible.cfg || printf 'interpreter_python = %s\n' "${fedora_python}" >> /etc/ansible/ansible.cfg
+  else
+    printf '[defaults]\ninterpreter_python = %s\n' "${fedora_python}" > /etc/ansible/ansible.cfg
+  fi
 fi
 
 # systemd-started containers do not inherit the pipx PATH

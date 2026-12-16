@@ -621,6 +621,9 @@ in {
         if not test -s "$HOME/.config/opencode/juabsd-ollama-api-key"; or not test -s "$HOME/.config/opencode/juabsd-claris-api-key"
           juabsd-setup
         end
+        if not test -s "$HOME/.config/opencode/m1-mac-mini-api-key"
+          m1-mac-mini-setup
+        end
         command opencode $argv
       end
 

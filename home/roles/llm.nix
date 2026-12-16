@@ -187,41 +187,52 @@ with lib; let
     ${pkgs.coreutils}/bin/mv "$tmp" "${lumoApiKey}"
     trap - EXIT
     echo "Wrote Lumo API key to ${lumoApiKey}"
-    if ${pkgs.curl}/bin/curl -fsS -m 10 -H "Authorization: Bearer $(${pkgs.coreutils}/bin/cat "${lumoApiKey}")" http://lumo.barn-banana.ts.net/v1/models > /dev/null
-    then
-      echo "lumo-tamer reachable at http://lumo.barn-banana.ts.net"
-    else
-      echo "WARNING: could not reach lumo-tamer; check Tailscale connectivity" >&2
-    fi
   '';
 
   juabsdOllamaApiKey = "${homeDir}/.config/opencode/juabsd-ollama-api-key";
   juabsdClarisApiKey = "${homeDir}/.config/opencode/juabsd-claris-api-key";
+  m1MacMiniApiKey = "${homeDir}/.config/opencode/m1-mac-mini-api-key";
   juabsdSetup = pkgs.writeShellScriptBin "juabsd-setup" ''
     set -euo pipefail
     ${pkgs.coreutils}/bin/mkdir -p "${homeDir}/.config/opencode"
     fetch() {
-      local field="$1" dest="$2" tmp
+      local field="$1" dest="$2" envname="$3" tmp key
       tmp="$(${pkgs.coreutils}/bin/mktemp)"
       trap '${pkgs.coreutils}/bin/rm -f "$tmp"' EXIT
-      ${op-wrapper} item get 3wjpym5n2cfjupshea2jzcw3gq --reveal --fields "$field" > "$tmp"
-      if [[ -z "$(${pkgs.coreutils}/bin/tr -d '[:space:]' < "$tmp")" ]]
+      key="$(${op-wrapper} item get 3wjpym5n2cfjupshea2jzcw3gq --reveal --fields "$field")"
+      if [[ -z "$(${pkgs.coreutils}/bin/tr -d '[:space:]' <<< "$key")" ]]
       then
         echo "Unable to read $field from 1Password. Run op-unlock first." >&2
         exit 1
       fi
-      ${pkgs.coreutils}/bin/chmod 600 "$tmp"
-      ${pkgs.coreutils}/bin/mv "$tmp" "$dest"
+      ${pkgs.coreutils}/bin/printf '%s\n' "$key" > "$dest"
+      ${pkgs.coreutils}/bin/chmod 600 "$dest"
+      opencode service set env "$envname" "$key" 2>/dev/null || true
       trap - EXIT
       echo "Wrote $field to $dest"
     }
-    fetch credential "${juabsdOllamaApiKey}"
-    fetch claris "${juabsdClarisApiKey}"
+    fetch credential "${juabsdOllamaApiKey}" JUABSD_OLLAMA_API_KEY
+    fetch claris "${juabsdClarisApiKey}" JUABSD_CLARIS_API_KEY
+  '';
+  m1MacMiniSetup = pkgs.writeShellScriptBin "m1-mac-mini-setup" ''
+    set -euo pipefail
+    ${pkgs.coreutils}/bin/mkdir -p "${homeDir}/.config/opencode"
+    key="$(${op-wrapper} item get pgivixbmqvysz4iuk3f3bv4if4 --vault Private --fields api-key --reveal)"
+    if [[ -z "$(${pkgs.coreutils}/bin/tr -d '[:space:]' <<< "$key")" ]]
+    then
+      echo "Unable to read m1-mac-mini API key from 1Password. Run op-unlock first." >&2
+      exit 1
+    fi
+    ${pkgs.coreutils}/bin/printf '%s\n' "$key" > "${m1MacMiniApiKey}"
+    ${pkgs.coreutils}/bin/chmod 600 "${m1MacMiniApiKey}"
+    opencode service set env M1_MAC_MINI_API_KEY "$key" 2>/dev/null || true
+    echo "Wrote m1-mac-mini API key to ${m1MacMiniApiKey}"
   '';
 in {
   home.packages = [
     lumoSetup
     juabsdSetup
+    m1MacMiniSetup
     memosSetup
     memoCmd
   ];
@@ -233,131 +244,41 @@ in {
       remoteUrl = memosRemoteUrl;
       agentContext = memosAgentContext;
     };
-    opencode.extraConf.provider =
-      {
+    # lumo is not auto-discoverable; its models are fixed.
+    opencode.extraConf.provider.lumo = {
+      npm = "@ai-sdk/openai-compatible";
+      name = "Lumo";
+      options = {
+        baseURL = "http://lumo.barn-banana.ts.net/v1";
+        apiKey = "{file:${lumoApiKey}}";
+      };
+      models = {
         lumo = {
-          npm = "@ai-sdk/openai-compatible";
-          name = "Lumo";
-          options = {
-            baseURL = "http://lumo.barn-banana.ts.net/v1";
-            apiKey = "{file:${lumoApiKey}}";
-          };
-          models = {
-            lumo = {
-              name = "lumo";
-              tool_call = false;
-              limit = {
-                context = 32768;
-                output = 8192;
-              };
-            };
-            lumo-lite = {
-              name = "lumo-lite";
-              tool_call = false;
-              limit = {
-                context = 32768;
-                output = 8192;
-              };
-            };
-            lumo-max = {
-              name = "lumo-max";
-              tool_call = false;
-              reasoning = true;
-              limit = {
-                context = 32768;
-                output = 8192;
-              };
-            };
+          name = "lumo";
+          tool_call = false;
+          limit = {
+            context = 32768;
+            output = 8192;
           };
         };
-      }
-      // {
-        # juabsd's Headscale host serves several OpenAI-compatible endpoints under
-        # different paths on port 8017. opencode only reads baseURL from the provider
-        # options, so each model carries its own URL via provider.api; leaving the
-        # provider-level baseURL unset is what makes that per-model URL take effect.
-        "juabsd-ollama" = {
-          npm = "@ai-sdk/openai-compatible";
-          name = "juabsd-ollama";
-          options.apiKey = "{file:${juabsdOllamaApiKey}}";
-          models = {
-            "inkling-2-mini" = {
-              name = "inkling-2-mini";
-              id = "inkling-2-mini:26b-a5b-nvfp4";
-              options = {
-                reasoningEffort = "none";
-                think = false;
-              };
-              provider.api = "http://juabsd.barn-banana.ts.net:8017/gptoss/v1";
-              headers.Host = "100.64.0.7";
-              tool_call = true;
-              limit = {
-                context = 32768;
-                output = 8192;
-              };
-            };
-            "gpt-oss-120b" = {
-              name = "gpt-oss-120b";
-              id = "hermes-gpt-oss-120b-64k:latest";
-              options.think = false;
-              provider.api = "http://juabsd.barn-banana.ts.net:8017/gptoss/v1";
-              headers.Host = "100.64.0.7";
-              tool_call = true;
-              limit = {
-                context = 65536;
-                output = 8192;
-              };
-            };
-            "qwen3.5" = {
-              name = "qwen3.5";
-              id = "qwen3.5:9b";
-              options.think = false;
-              provider.api = "http://juabsd.barn-banana.ts.net:8017/qwen35/v1";
-              headers.Host = "100.64.0.7";
-              tool_call = true;
-              limit = {
-                context = 32768;
-                output = 8192;
-              };
-            };
-            "qwen3-6-vision" = {
-              name = "qwen3-6-vision";
-              id = "Qwen/Qwen3.6-35B-A3B";
-              options.think = false;
-              provider.api = "http://juabsd.barn-banana.ts.net:8017/vision/v1";
-              headers.Host = "100.64.0.7";
-              attachment = true;
-              modalities = {
-                input = ["text" "image"];
-                output = ["text"];
-              };
-              tool_call = true;
-              limit = {
-                context = 32768;
-                output = 8192;
-              };
-            };
+        lumo-lite = {
+          name = "lumo-lite";
+          tool_call = false;
+          limit = {
+            context = 32768;
+            output = 8192;
           };
         };
-        "juabsd-claris" = {
-          npm = "@ai-sdk/openai-compatible";
-          name = "juabsd-claris";
-          options = {
-            baseURL = "http://juabsd.barn-banana.ts.net:49820/v1";
-            apiKey = "{file:${juabsdClarisApiKey}}";
-          };
-          models."qwen-3.6-text-only" = {
-            name = "qwen-3.6-text-only";
-            id = "Qwen/Qwen3.6-35B-A3B";
-            options.think = false;
-            headers.Host = "100.64.0.1";
-            tool_call = true;
-            limit = {
-              context = 32768;
-              output = 8192;
-            };
+        lumo-max = {
+          name = "lumo-max";
+          tool_call = false;
+          reasoning = true;
+          limit = {
+            context = 32768;
+            output = 8192;
           };
         };
       };
+    };
   };
 }

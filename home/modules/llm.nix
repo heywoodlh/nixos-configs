@@ -143,6 +143,52 @@ with lib.types; let
   '';
   unslothApiKey = "${homeDir}/.config/unsloth/api-key";
   unslothModelsPlugin = pkgs.writeText "unsloth-models.js" (replaceStrings ["__UNSLOTH_URL__" "__UNSLOTH_API_KEY_FILE__"] ["http://127.0.0.1:8888/v1" unslothApiKey] (builtins.readFile ./unsloth-models-plugin.js));
+  opencodeDiscoveryPlugins = [
+    "opencode-dynamic-custom-providers-v2@1.0.0"
+    "${unslothModelsPlugin}"
+  ];
+  opencodeProviders = {
+    "m1-mac-mini" = {
+      name = "m1-mac-mini";
+      package = "@opencode/ai/providers/openai-compatible";
+      settings = {
+        baseURL = "http://100.125.243.118:8888/v1";
+        apiKey = "{env:M1_MAC_MINI_API_KEY}";
+      };
+    };
+    "juabsd-gptoss" = {
+      name = "juabsd-gptoss";
+      package = "@opencode/ai/providers/openai-compatible";
+      settings = {
+        baseURL = "http://juabsd.barn-banana.ts.net:8017/gptoss/v1";
+        apiKey = "{env:JUABSD_OLLAMA_API_KEY}";
+      };
+    };
+    "juabsd-qwen35" = {
+      name = "juabsd-qwen35";
+      package = "@opencode/ai/providers/openai-compatible";
+      settings = {
+        baseURL = "http://juabsd.barn-banana.ts.net:8017/qwen35/v1";
+        apiKey = "{env:JUABSD_OLLAMA_API_KEY}";
+      };
+    };
+    "juabsd-vision" = {
+      name = "juabsd-vision";
+      package = "@opencode/ai/providers/openai-compatible";
+      settings = {
+        baseURL = "http://juabsd.barn-banana.ts.net:8017/vision/v1";
+        apiKey = "{env:JUABSD_OLLAMA_API_KEY}";
+      };
+    };
+    "juabsd-claris" = {
+      name = "juabsd-claris";
+      package = "@opencode/ai/providers/openai-compatible";
+      settings = {
+        baseURL = "http://juabsd.barn-banana.ts.net:49820/v1";
+        apiKey = "{env:JUABSD_CLARIS_API_KEY}";
+      };
+    };
+  };
   unslothKey = pkgs.writeShellScriptBin "unsloth-key" ''
     set -euo pipefail
     ${pkgs.coreutils}/bin/mkdir -p "$(${pkgs.coreutils}/bin/dirname "${unslothApiKey}")"
@@ -493,7 +539,12 @@ in {
 
     programs.opencode = optionalAttrs (cfg.opencode.enable) {
       enable = cfg.opencode.enable;
-      settings = cfg.opencode.extraConf;
+      settings =
+        cfg.opencode.extraConf
+        // {
+          plugins = (cfg.opencode.extraConf.plugins or []) ++ opencodeDiscoveryPlugins;
+          providers = (cfg.opencode.extraConf.providers or {}) // opencodeProviders;
+        };
     };
 
     home.file.".config/opencode/plugins/unsloth-models.js" = mkIf cfg.unsloth.enable {

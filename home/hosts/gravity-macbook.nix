@@ -17,10 +17,28 @@
 
   heywoodlh.home = {
     onepassword.enable = true;
+    spotify-soloist.enable = true;
     gnome = true;
     llm.enable = true;
-    umbriel.enable = true;
+    niri.enable = true;
+    stylix.enable = true;
+    # Zink corrupts the client's Wayland objects on this GPU, so Noctalia renders in software.
+    noctalia.runtime =
+      pkgs.writeShellScriptBin "noctalia" ''
+        LIBGL_ALWAYS_SOFTWARE=1 exec /usr/bin/noctalia "$@"
+      '';
+    # The Nix ghostty cannot load an EGL driver here; the distro build provides one.
+    ghostty.package = pkgs.writeShellScriptBin "ghostty" ''
+      exec /usr/bin/ghostty "$@"
+    '';
   };
+
+  # The home-manager unit hard-codes the Nix build, which cannot open Gravity's DRM device.
+  xdg.configFile."systemd/user/niri.service.d/10-binary.conf".text = ''
+    [Service]
+    ExecStart=
+    ExecStart=/usr/bin/niri --session
+  '';
 
   home.packages = [pkgs.nerd-fonts.jetbrains-mono];
 }

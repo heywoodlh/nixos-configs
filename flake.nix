@@ -289,6 +289,7 @@
       ./home/modules/gnome.nix
       ./home/modules/cosmic.nix
       ./home/modules/guake.nix
+      ./home/modules/stylix.nix
       ./home/modules/niri.nix
       ./home/modules/umbriel.nix
       ./home/modules/noctalia.nix
@@ -502,6 +503,7 @@
           };
         modules = [
           homeModule
+          inputs.stylix.homeModules.stylix
           ./home/hosts/${name}.nix
           {
             nixpkgs.config.allowUnfree = true;

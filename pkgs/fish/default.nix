@@ -175,6 +175,10 @@
     test -e ~/.config/fish/custom.fish && source ~/.config/fish/custom.fish || true
   '';
   fishExe = pkgs.writeShellScriptBin "fish" ''
+    ${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+      # Nix glibc ships no nss-systemd, so systemd-homed users stay unresolvable without it.
+      export LD_LIBRARY_PATH="${pkgs.systemd}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    ''}
     ${pkgs.fish}/bin/fish --init-command="source ${fish_config}" $@
   '';
   myClip =
@@ -245,8 +249,6 @@
     set -g pane-border-style "fg=colour237"
     set -g pane-active-border-style "fg=colour110"
     set -g pane-border-indicators off
-    set -g pane-border-status top
-    set -g pane-border-format "#{?pane_active,#[align=centre bg=colour110 fg=colour234 bold] #{pane_index} #{pane_current_command} ,#[align=centre fg=colour242] #{pane_index} #{pane_current_command} }"
 
     bind h select-pane -L
     bind j select-pane -D

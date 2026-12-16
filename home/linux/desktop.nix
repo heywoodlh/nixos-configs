@@ -58,7 +58,7 @@ in {
       pkgs.virt-manager
       pkgs.xclip
       pkgs.xdotool
-      pkgs.ghostty
+      config.heywoodlh.home.ghostty.package
       pkgs.scrcpy
       pkgs.abiword
       captive-portal

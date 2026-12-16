@@ -18,15 +18,44 @@
       - terra-gpg-keys
   when: terra_release.rc != 0
 
-- name: install umbriel and desktop session packages
+- name: drop the previous umbriel session
+  ansible.builtin.command:
+    cmd: dnf remove -y umbriel umbriel-nightly xdg-desktop-portal-umbriel xdg-desktop-portal-umbriel-nightly
+  register: umbriel_removed
+  changed_when: "'No packages marked for removal' not in (umbriel_removed.stdout ~ umbriel_removed.stderr)"
+  failed_when: false
+
+- name: remove the umbriel portal configuration
+  ansible.builtin.file:
+    path: /etc/xdg/xdg-desktop-portal/umbriel-portals.conf
+    state: absent
+
+- name: detect packages the desktop session replaces
+  ansible.builtin.command: rpm -q {{ item.old }}
+  loop:
+    - {old: noctalia, new: noctalia-nightly}
+    - {old: ghostty, new: ghostty-tip}
+  register: desktop_replacements
+  changed_when: false
+  failed_when: false
+
+- name: replace packages that would conflict with the session
+  ansible.builtin.command:
+    cmd: dnf swap -y {{ item.item.old }} {{ item.item.new }}
+  loop: "{{ desktop_replacements.results }}"
+  when: item.rc == 0
+  register: desktop_swaps
+  changed_when: "'Nothing to do' not in (desktop_swaps.stdout ~ desktop_swaps.stderr)"
+
+- name: install niri and desktop session packages
   ansible.builtin.command:
     cmd: >-
       dnf install -y
-      default-fonts foot google-noto-color-emoji-fonts google-noto-sans-fonts
+      default-fonts foot ghostty-tip google-noto-color-emoji-fonts google-noto-sans-fonts
       gnome-control-center gnome-keyring jetbrains-mono-fonts-all
+      niri noctalia-nightly
       pipewire pipewire-alsa pipewire-pulseaudio polkit rtkit
-      umbriel-nightly wireplumber xdg-desktop-portal-gnome
-      xdg-desktop-portal-gtk xdg-desktop-portal-umbriel-nightly
+      wireplumber xdg-desktop-portal-gnome xdg-desktop-portal-gtk
       xdg-user-dirs xwayland-satellite
   register: fedora_desktop_packages
   changed_when: "'Nothing to do' not in (fedora_desktop_packages.stdout ~ fedora_desktop_packages.stderr)"
@@ -35,25 +64,6 @@
   ansible.builtin.command:
     cmd: systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service
     creates: /etc/systemd/user/sockets.target.wants/pipewire.socket
-
-- name: create xdg-desktop-portal config directory
-  ansible.builtin.file:
-    path: /etc/xdg/xdg-desktop-portal
-    state: directory
-    owner: root
-    group: root
-    mode: "0755"
-
-- name: configure umbriel xdg-desktop-portal
-  ansible.builtin.copy:
-    dest: /etc/xdg/xdg-desktop-portal/umbriel-portals.conf
-    content: |
-      [preferred]
-      default=umbriel;gtk;
-      org.freedesktop.impl.portal.Secret=gnome-keyring;
-    owner: root
-    group: root
-    mode: "0644"
 
 - name: create 1Password configuration directory
   ansible.builtin.file:
@@ -100,12 +110,12 @@
     group: root
     mode: "0700"
 
-- name: set umbriel as the default display manager session
+- name: set niri as the default display manager session
   community.general.ini_file:
     path: /var/lib/AccountsService/users/heywoodlh
     section: User
     option: XSession
-    value: umbriel
+    value: niri
     create: true
     owner: root
     group: root
@@ -130,7 +140,7 @@
 
 - name: report display managers that need manual session selection
   ansible.builtin.debug:
-    msg: "Umbriel is installed; select it in {{ display_manager_name }} to use it."
+    msg: "Niri is installed; select it in {{ display_manager_name }} to use it."
   when: display_manager_name not in display_manager_units
 
 - name: import account picture tasks
@@ -163,3 +173,35 @@
   when:
     - apple_silicon | default(false)
     - hid_apple_options is changed or hid_apple_initramfs is changed
+
+- name: read the kernel command line
+  ansible.builtin.command: cat /proc/cmdline
+  register: current_kernel_cmdline
+  changed_when: false
+  when: apple_silicon | default(false)
+
+- name: read the kernel command line file
+  ansible.builtin.slurp:
+    src: /etc/kernel/cmdline
+  register: kernel_cmdline_file
+  when:
+    - apple_silicon | default(false)
+    - "'swap_fn_leftctrl=1' not in current_kernel_cmdline.stdout"
+
+- name: add the fn and left control swap to new kernel entries
+  ansible.builtin.copy:
+    dest: /etc/kernel/cmdline
+    content: "{{ (kernel_cmdline_file.content | b64decode).strip() }} hid_apple.swap_fn_leftctrl=1\n"
+    owner: root
+    group: root
+    mode: "0644"
+  when:
+    - apple_silicon | default(false)
+    - "'swap_fn_leftctrl=1' not in current_kernel_cmdline.stdout"
+    - "'swap_fn_leftctrl=1' not in (kernel_cmdline_file.content | b64decode)"
+
+- name: add the fn and left control swap to the installed kernels
+  ansible.builtin.command: grubby --update-kernel=ALL --args=hid_apple.swap_fn_leftctrl=1
+  when:
+    - apple_silicon | default(false)
+    - "'swap_fn_leftctrl=1' not in current_kernel_cmdline.stdout"

@@ -51,6 +51,14 @@ in {
         '';
         type = types.attrs;
       };
+      package = mkOption {
+        default = pkgs.ghostty;
+        defaultText = literalExpression "pkgs.ghostty";
+        description = ''
+          Ghostty package to install; foreign-distro hosts point this at the system build.
+        '';
+        type = types.package;
+      };
     };
   };
 
@@ -60,7 +68,7 @@ in {
       package =
         if stdenv.hostPlatform.isDarwin
         then null
-        else pkgs.ghostty;
+        else cfg.package;
       settings =
         {
           command = cfg.command;
@@ -68,6 +76,8 @@ in {
           font-size = cfg.fontSize;
           bell-features = "no-system,no-audio,attention,title,border";
           background-opacity = 0.95;
+          # The session's systemd unit may start in /; keep terminals in the home directory.
+          working-directory = config.home.homeDirectory;
         }
         // optionalAttrs (stdenv.hostPlatform.isDarwin) {
           macos-window-shadow = false;

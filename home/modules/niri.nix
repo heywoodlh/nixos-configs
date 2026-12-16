@@ -198,6 +198,12 @@ in {
       };
     };
 
+    # systemd starts user units in /, which spawned terminals inherit.
+    xdg.configFile."systemd/user/niri.service.d/10-working-directory.conf".text = ''
+      [Service]
+      WorkingDirectory=~
+    '';
+
     wayland.windowManager.niri = {
       enable = true;
       settings = {
@@ -306,10 +312,10 @@ in {
         screenshot-path = "~/Pictures/screenshots/%Y-%m-%d-%H%M%S.png";
         binds =
           {
-            "Super+Return" = {spawn = ["${pkgs.foot}/bin/foot" "-e" "${myPkgs.tmux}/bin/tmux" "new-session"];};
+            "Super+Return" = {spawn-sh = "cd \"$HOME\" && exec ${pkgs.foot}/bin/foot -e ${myPkgs.tmux}/bin/tmux new-session";};
             "Super+O" = {toggle-overview = {};};
             "Super+Q" = {close-window = {};};
-            "Ctrl+Alt+T" = {spawn = ["${pkgs.foot}/bin/foot" "-e" "${myPkgs.tmux}/bin/tmux" "new-session"];};
+            "Ctrl+Alt+T" = {spawn-sh = "cd \"$HOME\" && exec ${pkgs.foot}/bin/foot -e ${myPkgs.tmux}/bin/tmux new-session";};
             "Ctrl+grave" = {spawn = ["${ghosttyQuickTerminal}/bin/ghostty-quick-terminal.sh"];};
             "Ctrl+Super+Space" = {spawn = ["${pkgs.emote}/bin/emote"];};
             "Super+Space" = {spawn-sh = "${noctaliaMsg} panel-toggle launcher";};

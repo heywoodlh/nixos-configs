@@ -76,6 +76,8 @@ in {
           font-size = cfg.fontSize;
           bell-features = "no-system,no-audio,attention,title,border";
           background-opacity = 0.95;
+          # The session's systemd unit may start in /; keep terminals in the home directory.
+          working-directory = config.home.homeDirectory;
         }
         // optionalAttrs (stdenv.hostPlatform.isDarwin) {
           macos-window-shadow = false;

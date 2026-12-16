@@ -33,7 +33,7 @@ with lib; let
     inherit pkgs;
     nurpkgs = pkgs;
   };
-  hasStylix = hasAttrByPath ["lib" "stylix" "colors"] config;
+  hasStylix = config.stylix.enable or false;
   colors = config.lib.stylix.colors.withHashtag;
   userChrome = ''
     :root {

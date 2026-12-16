@@ -10,7 +10,7 @@ local_flake="$HOME/opt/nixos-configs"
 
 if [[ -d "$local_flake" ]]
 then
-  nix run "$local_flake#ansible-workstation"
+  nix run --accept-flake-config "$local_flake#ansible-workstation"
 else
-  nix run "git+https://tangled.org/heywoodlh.io/nixos-configs/$(git ls-remote https://tangled.org/heywoodlh.io/nixos-configs | head -1 | awk '{print $1}')#ansible-workstation"
+  nix run --accept-flake-config "git+https://tangled.org/heywoodlh.io/nixos-configs/$(git ls-remote https://tangled.org/heywoodlh.io/nixos-configs | head -1 | awk '{print $1}')#ansible-workstation"
 fi

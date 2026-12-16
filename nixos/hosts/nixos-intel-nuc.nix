@@ -85,8 +85,28 @@
 
   services.lvm.enable = true;
   services.thermald.enable = true;
+  services.homed.enable = true;
 
   services.fwupd.enable = true;
+
+  # Never sleep so SSH stays reachable; the display still blanks
+  systemd.targets = {
+    sleep.enable = false;
+    suspend.enable = false;
+    hibernate.enable = false;
+    hybrid-sleep.enable = false;
+  };
+  services.logind.settings.Login.IdleAction = "ignore";
+  boot.kernelParams = ["consoleblank=600"];
+
+  programs.dconf.profiles.user.databases = [
+    {
+      settings."org/gnome/settings-daemon/plugins/power" = {
+        sleep-inactive-ac-type = "blank";
+        sleep-inactive-ac-timeout = 900;
+      };
+    }
+  ];
 
   heywoodlh.sshd.enable = true;
 }

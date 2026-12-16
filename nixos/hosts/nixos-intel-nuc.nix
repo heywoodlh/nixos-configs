@@ -169,7 +169,7 @@
 
   heywoodlh.nixos.remote-desktop = {
     enable = true;
-    address = "0.0.0.0";
+    address = "100.88.18.11";
     headless.enable = true;
   };
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [8082];

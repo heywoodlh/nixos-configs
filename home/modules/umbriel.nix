@@ -314,6 +314,7 @@ with lib; let
       {
         match.title = "^(Picture-in-Picture)$";
         default_floating = true;
+        default_pinned = true;
         default_position = {
           x = 20;
           y = 20;

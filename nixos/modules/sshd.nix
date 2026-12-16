@@ -82,6 +82,31 @@ in {
       session required pam_loginuid.so
       session optional ${pkgs.systemd}/lib/security/pam_systemd.so
     '';
+
+    # pam_duo reads /etc/duo/pam_duo.conf, which security.duosec only writes for login_duo
+    systemd.services.duo-pam-config = lib.mkIf cfg.duo {
+      wantedBy = ["sysinit.target"];
+      before = ["sshd.service"];
+      unitConfig.DefaultDependencies = false;
+      serviceConfig.Type = "oneshot";
+      script = ''
+        [ -s /root/duo.key ] || exit 0
+        install -d -m 0755 /etc/duo
+        umask 0077
+        cat > /etc/duo/pam_duo.conf <<EOF
+        [duo]
+        ikey=DI677924DNVV70FMD1DA
+        skey=$(cat /root/duo.key)
+        host=api-cb5d3f60.duosecurity.com
+        failmode=secure
+        pushinfo=no
+        autopush=yes
+        prompts=1
+        fallback_local_ip=no
+        EOF
+        chown root:root /etc/duo/pam_duo.conf
+      '';
+    };
     }
   ]);
 }

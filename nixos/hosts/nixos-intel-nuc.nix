@@ -162,5 +162,15 @@
     }
   ];
 
-  heywoodlh.sshd.enable = true;
+  heywoodlh.sshd = {
+    enable = true;
+    duo = true;
+  };
+
+  heywoodlh.nixos.remote-desktop = {
+    enable = true;
+    address = "0.0.0.0";
+    headless.enable = true;
+  };
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [8082];
 }

@@ -76,7 +76,6 @@ in {
       account required pam_unix.so
 
       auth required ${pkgs.duo-unix}/lib/security/pam_duo.so
-      auth sufficient pam_permit.so
 
       session required pam_env.so conffile=/etc/pam/environment readenv=0
       session required pam_unix.so

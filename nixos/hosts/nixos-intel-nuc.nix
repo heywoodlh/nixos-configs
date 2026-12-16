@@ -48,7 +48,7 @@
       type = "lvm_vg";
       lvs = {
         swap = {
-          size = "32G";
+          size = "8G";
           content = {
             type = "swap";
             discardPolicy = "both";

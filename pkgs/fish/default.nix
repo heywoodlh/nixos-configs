@@ -175,6 +175,10 @@
     test -e ~/.config/fish/custom.fish && source ~/.config/fish/custom.fish || true
   '';
   fishExe = pkgs.writeShellScriptBin "fish" ''
+    ${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+      # Nix glibc ships no nss-systemd, so systemd-homed users stay unresolvable without it.
+      export LD_LIBRARY_PATH="${pkgs.systemd}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    ''}
     ${pkgs.fish}/bin/fish --init-command="source ${fish_config}" $@
   '';
   myClip =

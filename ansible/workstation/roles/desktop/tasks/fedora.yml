@@ -18,15 +18,15 @@
       - terra-gpg-keys
   when: terra_release.rc != 0
 
-- name: install umbriel and desktop session packages
+- name: install niri and desktop session packages
   ansible.builtin.command:
     cmd: >-
       dnf install -y
-      default-fonts foot google-noto-color-emoji-fonts google-noto-sans-fonts
+      default-fonts foot ghostty-tip google-noto-color-emoji-fonts google-noto-sans-fonts
       gnome-control-center gnome-keyring jetbrains-mono-fonts-all
+      niri noctalia-nightly
       pipewire pipewire-alsa pipewire-pulseaudio polkit rtkit
-      umbriel-nightly wireplumber xdg-desktop-portal-gnome
-      xdg-desktop-portal-gtk xdg-desktop-portal-umbriel-nightly
+      wireplumber xdg-desktop-portal-gnome xdg-desktop-portal-gtk
       xdg-user-dirs xwayland-satellite
   register: fedora_desktop_packages
   changed_when: "'Nothing to do' not in (fedora_desktop_packages.stdout ~ fedora_desktop_packages.stderr)"
@@ -35,25 +35,6 @@
   ansible.builtin.command:
     cmd: systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service
     creates: /etc/systemd/user/sockets.target.wants/pipewire.socket
-
-- name: create xdg-desktop-portal config directory
-  ansible.builtin.file:
-    path: /etc/xdg/xdg-desktop-portal
-    state: directory
-    owner: root
-    group: root
-    mode: "0755"
-
-- name: configure umbriel xdg-desktop-portal
-  ansible.builtin.copy:
-    dest: /etc/xdg/xdg-desktop-portal/umbriel-portals.conf
-    content: |
-      [preferred]
-      default=umbriel;gtk;
-      org.freedesktop.impl.portal.Secret=gnome-keyring;
-    owner: root
-    group: root
-    mode: "0644"
 
 - name: create 1Password configuration directory
   ansible.builtin.file:
@@ -100,12 +81,12 @@
     group: root
     mode: "0700"
 
-- name: set umbriel as the default display manager session
+- name: set niri as the default display manager session
   community.general.ini_file:
     path: /var/lib/AccountsService/users/heywoodlh
     section: User
     option: XSession
-    value: umbriel
+    value: niri
     create: true
     owner: root
     group: root
@@ -130,7 +111,7 @@
 
 - name: report display managers that need manual session selection
   ansible.builtin.debug:
-    msg: "Umbriel is installed; select it in {{ display_manager_name }} to use it."
+    msg: "Niri is installed; select it in {{ display_manager_name }} to use it."
   when: display_manager_name not in display_manager_units
 
 - name: import account picture tasks

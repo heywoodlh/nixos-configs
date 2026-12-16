@@ -1,4 +1,5 @@
 {
+  myPkgs,
   config,
   pkgs,
   nixpkgs-stable,
@@ -13,7 +14,7 @@ with lib; let
   };
   umbrielBin = "${cfg.package}/bin/umbriel";
   umbrielMsg = "${umbrielBin} msg";
-  noctaliaBin = "${config.programs.noctalia.package}/bin/noctalia";
+  noctaliaBin = "${config.heywoodlh.home.noctalia.runtime}/bin/noctalia";
   noctaliaMsg = "${noctaliaBin} msg";
   onepasswordCfg = config.heywoodlh.home.onepassword;
   homeDir = config.home.homeDirectory;
@@ -74,13 +75,13 @@ with lib; let
   '';
   ghosttyQuickTerminal = pkgs.writeShellScriptBin "ghostty-quick-terminal.sh" ''
     if ! ${pkgs.systemd}/bin/busctl --user status com.mitchellh.ghostty >/dev/null 2>&1; then
-      ${pkgs.util-linux}/bin/setsid ${pkgs.ghostty}/bin/ghostty --gtk-single-instance=true --initial-window=false --quit-after-last-window-closed=false >/dev/null 2>&1 &
+      ${pkgs.util-linux}/bin/setsid ${config.heywoodlh.home.ghostty.package}/bin/ghostty --gtk-single-instance=true --initial-window=false --quit-after-last-window-closed=false >/dev/null 2>&1 &
       for _ in $(${pkgs.coreutils}/bin/seq 1 50); do
         ${pkgs.systemd}/bin/busctl --user status com.mitchellh.ghostty >/dev/null 2>&1 && break
         ${pkgs.coreutils}/bin/sleep 0.1
       done
     fi
-    exec ${pkgs.ghostty}/bin/ghostty +toggle-quick-terminal
+    exec ${config.heywoodlh.home.ghostty.package}/bin/ghostty +toggle-quick-terminal
   '';
   displayPanelScript = pkgs.writeShellScriptBin "display-config.sh" ''
     exec ${noctaliaMsg} panel-toggle prponkshe/umbriel-displays:panel
@@ -88,7 +89,7 @@ with lib; let
   mirrorPanelScript = pkgs.writeShellScriptBin "screen-mirror.sh" ''
     exec ${noctaliaMsg} panel-toggle elijaharch/wl-screen-mirror:controls
   '';
-  footSession = "${pkgs.foot}/bin/foot -e ${pkgs.tmux}/bin/tmux new-session";
+  footSession = "${pkgs.foot}/bin/foot -e ${myPkgs.tmux}/bin/tmux new-session";
 
   umbrielSettings = {
     include = {

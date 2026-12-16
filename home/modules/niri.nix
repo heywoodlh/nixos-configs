@@ -1,4 +1,5 @@
 {
+  myPkgs,
   config,
   pkgs,
   nixpkgs-stable,
@@ -14,7 +15,7 @@ with lib; let
   niri = "${config.wayland.windowManager.niri.package}/bin/niri";
   onepasswordCfg = config.heywoodlh.home.onepassword;
   homeDir = config.home.homeDirectory;
-  noctaliaBin = "${config.programs.noctalia.package}/bin/noctalia";
+  noctaliaBin = "${config.heywoodlh.home.noctalia.runtime}/bin/noctalia";
   noctaliaMsg = "${noctaliaBin} msg";
   dmenu = "${noctaliaBin} dmenu";
   lockCmd = "${noctaliaMsg} session lock";
@@ -79,13 +80,13 @@ with lib; let
   '';
   ghosttyQuickTerminal = pkgs.writeShellScriptBin "ghostty-quick-terminal.sh" ''
     if ! ${pkgs.systemd}/bin/busctl --user status com.mitchellh.ghostty >/dev/null 2>&1; then
-      ${pkgs.util-linux}/bin/setsid ${pkgs.ghostty}/bin/ghostty --gtk-single-instance=true --initial-window=false --quit-after-last-window-closed=false >/dev/null 2>&1 &
+      ${pkgs.util-linux}/bin/setsid ${config.heywoodlh.home.ghostty.package}/bin/ghostty --gtk-single-instance=true --initial-window=false --quit-after-last-window-closed=false >/dev/null 2>&1 &
       for _ in $(${pkgs.coreutils}/bin/seq 1 50); do
         ${pkgs.systemd}/bin/busctl --user status com.mitchellh.ghostty >/dev/null 2>&1 && break
         ${pkgs.coreutils}/bin/sleep 0.1
       done
     fi
-    exec ${pkgs.ghostty}/bin/ghostty +toggle-quick-terminal
+    exec ${config.heywoodlh.home.ghostty.package}/bin/ghostty +toggle-quick-terminal
   '';
   keybindHelper = pkgs.writeShellScriptBin "keybind-helper.sh" ''
     bind=$(${pkgs.gawk}/bin/awk '/^ *binds \{/,/^ *\}/' "$HOME/.config/niri/config.kdl" \
@@ -305,10 +306,10 @@ in {
         screenshot-path = "~/Pictures/screenshots/%Y-%m-%d-%H%M%S.png";
         binds =
           {
-            "Super+Return" = {spawn = ["${pkgs.foot}/bin/foot" "-e" "${pkgs.tmux}/bin/tmux" "new-session"];};
+            "Super+Return" = {spawn = ["${pkgs.foot}/bin/foot" "-e" "${myPkgs.tmux}/bin/tmux" "new-session"];};
             "Super+O" = {toggle-overview = {};};
             "Super+Q" = {close-window = {};};
-            "Ctrl+Alt+T" = {spawn = ["${pkgs.foot}/bin/foot" "-e" "${pkgs.tmux}/bin/tmux" "new-session"];};
+            "Ctrl+Alt+T" = {spawn = ["${pkgs.foot}/bin/foot" "-e" "${myPkgs.tmux}/bin/tmux" "new-session"];};
             "Ctrl+grave" = {spawn = ["${ghosttyQuickTerminal}/bin/ghostty-quick-terminal.sh"];};
             "Ctrl+Super+Space" = {spawn = ["${pkgs.emote}/bin/emote"];};
             "Super+Space" = {spawn-sh = "${noctaliaMsg} panel-toggle launcher";};

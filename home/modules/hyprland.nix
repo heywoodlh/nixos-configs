@@ -438,7 +438,7 @@ in {
           -- Start terminal in special workspace so I can toggle it
           hl.workspace_rule({
             workspace = "special:terminal",
-            on_created_empty = "${pkgs.ghostty}/bin/ghostty --font-size=12",
+            on_created_empty = "${config.heywoodlh.home.ghostty.package}/bin/ghostty --font-size=12",
           })
 
           hl.window_rule({

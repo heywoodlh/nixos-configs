@@ -51,6 +51,14 @@ in {
         '';
         type = types.attrs;
       };
+      package = mkOption {
+        default = pkgs.ghostty;
+        defaultText = literalExpression "pkgs.ghostty";
+        description = ''
+          Ghostty package to install; foreign-distro hosts point this at the system build.
+        '';
+        type = types.package;
+      };
     };
   };
 
@@ -60,7 +68,7 @@ in {
       package =
         if stdenv.hostPlatform.isDarwin
         then null
-        else pkgs.ghostty;
+        else cfg.package;
       settings =
         {
           command = cfg.command;

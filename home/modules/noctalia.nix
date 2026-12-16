@@ -114,6 +114,14 @@ in {
       '';
       type = types.listOf types.str;
     };
+    runtime = mkOption {
+      default = config.programs.noctalia.package;
+      defaultText = literalExpression "config.programs.noctalia.package";
+      description = ''
+        Noctalia package the session starts and calls over IPC.
+      '';
+      type = types.package;
+    };
     fingerprint = mkOption {
       default = false;
       description = ''

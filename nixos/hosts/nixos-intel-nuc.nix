@@ -166,6 +166,7 @@
     enable = true;
     duo = true;
   };
+  heywoodlh.cloudflared = true;
 
   heywoodlh.nixos.remote-desktop = {
     enable = true;

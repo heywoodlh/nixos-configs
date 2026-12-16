@@ -492,5 +492,59 @@ in {
       };
       Install.WantedBy = ["default.target"];
     };
+
+    systemd.user.services.umbriel-librewolf-first = {
+      Unit.Description = "Move newly opened LibreWolf windows to the first column";
+      Service = {
+        Restart = "always";
+        RestartSec = "5s";
+        ExecStart = "${pkgs.writers.writePython3 "umbriel-librewolf-first" {} ''
+          import glob
+          import json
+          import os
+          import subprocess
+          import time
+
+          UMBRIEL = os.environ.get("UMBRIEL_BIN", "${umbrielBin}")
+          MATCH = os.environ.get("UMBRIEL_FIRST_MATCH", "librewolf")
+          RUNTIME = os.environ.get("XDG_RUNTIME_DIR", "/run/user/%d" % os.getuid())
+
+          def displays():
+              for sock in sorted(glob.glob(os.path.join(RUNTIME, "umbriel-wayland-*.sock"))):
+                  yield os.path.basename(sock)[len("umbriel-") : -len(".sock")]
+
+          def call(display, *args):
+              env = dict(os.environ, WAYLAND_DISPLAY=display)
+              return subprocess.run(
+                  [UMBRIEL, *args], capture_output=True, text=True, timeout=5, env=env
+              ).stdout
+
+          def json_call(display, *args):
+              try:
+                  return json.loads(call(display, *args))
+              except (subprocess.TimeoutExpired, json.JSONDecodeError, OSError):
+                  return None
+
+          seen = {}
+
+          while True:
+              for display in displays():
+                  if display not in seen:
+                      seen[display] = {w.get("id") for w in (json_call(display, "windows", "--json") or []) if isinstance(w, dict)}
+                      continue
+                  focused = json_call(display, "focused-window", "--json")
+                  if not isinstance(focused, dict) or not focused.get("id"):
+                      continue
+                  wid = focused["id"]
+                  if wid in seen[display]:
+                      continue
+                  seen[display].add(wid)
+                  if MATCH in (focused.get("app_id") or "").lower() and (focused.get("column") or -1) > 0:
+                      call(display, "msg", "column-move-to-first")
+              time.sleep(1)
+        ''}";
+      };
+      Install.WantedBy = ["default.target"];
+    };
   };
 }

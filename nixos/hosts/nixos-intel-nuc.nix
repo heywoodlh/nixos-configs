@@ -1,11 +1,14 @@
 {
   lib,
+  pkgs,
   inputs,
+  lanzaboote,
   nixos-hardware,
   ...
 }: {
   imports = [
     inputs.disko.nixosModules.disko
+    lanzaboote.nixosModules.lanzaboote
     nixos-hardware.nixosModules.common-pc
     nixos-hardware.nixosModules.common-pc-ssd
     # No flake export for the Coffee Lake profile (i7-9750H, UHD 630)
@@ -64,6 +67,29 @@
         };
       };
     };
+    disk.home = {
+      type = "disk";
+      device = "/dev/sda";
+      content = {
+        type = "gpt";
+        partitions = {
+          home = {
+            size = "100%";
+            content = {
+              type = "luks";
+              name = "crypthome";
+              settings.allowDiscards = true;
+              content = {
+                type = "filesystem";
+                format = "btrfs";
+                mountpoint = "/home/heywoodlh";
+                mountOptions = ["discard=async" "noatime" "x-systemd.growfs"];
+              };
+            };
+          };
+        };
+      };
+    };
   };
 
   boot.initrd.availableKernelModules = [
@@ -82,6 +108,31 @@
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.enableRedistributableFirmware = true;
+
+  # Secure Boot keys land on the ESP on first boot (firmware is in setup mode)
+  boot.loader.systemd-boot.enable = lib.mkForce false;
+  boot.loader.efi.canTouchEfiVariables = true;
+  boot.lanzaboote = {
+    enable = true;
+    autoEnrollKeys = {
+      enable = true;
+      includeMicrosoftKeys = true;
+    };
+    pkiBundle = "/var/lib/sbctl";
+  };
+
+  # TPM2 unseal in stage 1, see systemd-cryptenroll in the install notes
+  boot.initrd.systemd.tpm2.enable = true;
+  boot.initrd.luks.devices = {
+    cryptroot.crypttabExtraOpts = ["tpm2-device=auto"];
+    crypthome.crypttabExtraOpts = ["tpm2-device=auto"];
+  };
+
+  users.users.heywoodlh.extraGroups = ["tss"];
+  environment.systemPackages = with pkgs; [
+    sbctl
+    tpm2-tools
+  ];
 
   services.lvm.enable = true;
   services.thermald.enable = true;
@@ -103,7 +154,7 @@
     {
       settings."org/gnome/settings-daemon/plugins/power" = {
         sleep-inactive-ac-type = "blank";
-        sleep-inactive-ac-timeout = 900;
+        sleep-inactive-ac-timeout = lib.gvariant.mkInt32 900;
       };
     }
   ];

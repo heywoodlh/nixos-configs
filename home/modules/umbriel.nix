@@ -315,6 +315,10 @@ with lib; let
         match.title = "^(Picture-in-Picture)$";
         default_floating = true;
         default_pinned = true;
+        default_floating_size_px = {
+          width = 480;
+          height = 270;
+        };
         default_position = {
           x = 20;
           y = 20;

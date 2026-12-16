@@ -17,6 +17,7 @@
 
   heywoodlh.home = {
     onepassword.enable = true;
+    spotify-soloist.enable = true;
     gnome = true;
     llm.enable = true;
     niri.enable = true;

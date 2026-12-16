@@ -173,3 +173,35 @@
   when:
     - apple_silicon | default(false)
     - hid_apple_options is changed or hid_apple_initramfs is changed
+
+- name: read the kernel command line
+  ansible.builtin.command: cat /proc/cmdline
+  register: current_kernel_cmdline
+  changed_when: false
+  when: apple_silicon | default(false)
+
+- name: read the kernel command line file
+  ansible.builtin.slurp:
+    src: /etc/kernel/cmdline
+  register: kernel_cmdline_file
+  when:
+    - apple_silicon | default(false)
+    - "'swap_fn_leftctrl=1' not in current_kernel_cmdline.stdout"
+
+- name: add the fn and left control swap to new kernel entries
+  ansible.builtin.copy:
+    dest: /etc/kernel/cmdline
+    content: "{{ (kernel_cmdline_file.content | b64decode).strip() }} hid_apple.swap_fn_leftctrl=1\n"
+    owner: root
+    group: root
+    mode: "0644"
+  when:
+    - apple_silicon | default(false)
+    - "'swap_fn_leftctrl=1' not in current_kernel_cmdline.stdout"
+    - "'swap_fn_leftctrl=1' not in (kernel_cmdline_file.content | b64decode)"
+
+- name: add the fn and left control swap to the installed kernels
+  ansible.builtin.command: grubby --update-kernel=ALL --args=hid_apple.swap_fn_leftctrl=1
+  when:
+    - apple_silicon | default(false)
+    - "'swap_fn_leftctrl=1' not in current_kernel_cmdline.stdout"

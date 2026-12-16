@@ -38,7 +38,11 @@
     - name: enable lingering for heywoodlh
       ansible.builtin.command: loginctl enable-linger heywoodlh
       changed_when: false
-      when: docker_repo.status | default(0) == 200
+      # Lingering starts the user manager at boot, before a systemd-homed home is
+      # mounted, so it never sees ~/.config/systemd/user and user units never start.
+      when:
+        - docker_repo.status | default(0) == 200
+        - not (gravity_macbook | default(false))
 
     - name: check for a heywoodlh subuid range
       ansible.builtin.command: grep -q '^heywoodlh:' /etc/subuid

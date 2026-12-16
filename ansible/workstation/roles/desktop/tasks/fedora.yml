@@ -18,6 +18,35 @@
       - terra-gpg-keys
   when: terra_release.rc != 0
 
+- name: drop the previous umbriel session
+  ansible.builtin.command:
+    cmd: dnf remove -y umbriel umbriel-nightly xdg-desktop-portal-umbriel xdg-desktop-portal-umbriel-nightly
+  register: umbriel_removed
+  changed_when: "'No packages marked for removal' not in (umbriel_removed.stdout ~ umbriel_removed.stderr)"
+  failed_when: false
+
+- name: remove the umbriel portal configuration
+  ansible.builtin.file:
+    path: /etc/xdg/xdg-desktop-portal/umbriel-portals.conf
+    state: absent
+
+- name: detect packages the desktop session replaces
+  ansible.builtin.command: rpm -q {{ item.old }}
+  loop:
+    - {old: noctalia, new: noctalia-nightly}
+    - {old: ghostty, new: ghostty-tip}
+  register: desktop_replacements
+  changed_when: false
+  failed_when: false
+
+- name: replace packages that would conflict with the session
+  ansible.builtin.command:
+    cmd: dnf swap -y {{ item.item.old }} {{ item.item.new }}
+  loop: "{{ desktop_replacements.results }}"
+  when: item.rc == 0
+  register: desktop_swaps
+  changed_when: "'Nothing to do' not in (desktop_swaps.stdout ~ desktop_swaps.stderr)"
+
 - name: install niri and desktop session packages
   ansible.builtin.command:
     cmd: >-

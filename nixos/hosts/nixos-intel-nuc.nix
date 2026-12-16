@@ -24,7 +24,7 @@
         partitions = {
           ESP = {
             type = "EF00";
-            size = "1G";
+            size = "4G";
             content = {
               type = "filesystem";
               format = "vfat";
@@ -78,6 +78,7 @@
             content = {
               type = "luks";
               name = "crypthome";
+              initrdUnlock = false;
               settings.allowDiscards = true;
               content = {
                 type = "filesystem";
@@ -121,12 +122,14 @@
     pkiBundle = "/var/lib/sbctl";
   };
 
-  # TPM2 unseal in stage 1, see systemd-cryptenroll in the install notes
+  # TPM2 unseal for the root LUKS in stage 1, see systemd-cryptenroll in the install notes
   boot.initrd.systemd.tpm2.enable = true;
-  boot.initrd.luks.devices = {
-    cryptroot.crypttabExtraOpts = ["tpm2-device=auto"];
-    crypthome.crypttabExtraOpts = ["tpm2-device=auto"];
-  };
+  boot.initrd.luks.devices.cryptroot.crypttabExtraOpts = ["tpm2-device=auto"];
+
+  # /home unlocks from a keyfile on cryptroot, so only cryptroot ever prompts
+  environment.etc.crypttab.text = ''
+    crypthome /dev/disk/by-partlabel/disk-home-home /var/lib/cryptsetup-keys/crypthome.key luks,discard,keyfile-timeout=10s
+  '';
 
   users.users.heywoodlh.extraGroups = ["tss"];
   environment.systemPackages = with pkgs; [

@@ -1,14 +1,51 @@
 ---
+- name: import heywoodlh account details
+  import_tasks: ../../../common/tasks/user-details.yml
+
+- name: check for heywoodlh
+  ansible.builtin.command: id -u heywoodlh
+  register: heywoodlh_user
+  changed_when: false
+  failed_when: false
+
+- name: check whether systemd-homed manages heywoodlh
+  ansible.builtin.command: homectl inspect heywoodlh
+  register: heywoodlh_home_inspect
+  changed_when: false
+  failed_when: false
+
+- name: record the account manager and home state
+  ansible.builtin.set_fact:
+    heywoodlh_homed: "{{ heywoodlh_home_inspect.rc == 0 }}"
+    heywoodlh_home_active: "{{ 'State: active' in (heywoodlh_home_inspect.stdout | default('')) }}"
+
+# systemd-homed owns the account record, so useradd/usermod must not touch it.
 - name: create heywoodlh
   ansible.builtin.user:
     name: heywoodlh
+  when:
+    - heywoodlh_user.rc != 0
+    - not heywoodlh_homed
+
+- name: refresh heywoodlh account details
+  import_tasks: ../../../common/tasks/user-details.yml
+  when: heywoodlh_user.rc != 0
 
 - name: add heywoodlh to wheel on arch linux
   ansible.builtin.user:
     name: heywoodlh
     groups: wheel
     append: true
-  when: ansible_os_family == 'Archlinux'
+  when:
+    - ansible_os_family == 'Archlinux'
+    - not heywoodlh_homed
+
+- name: add heywoodlh to wheel through systemd-homed on arch linux
+  ansible.builtin.command: homectl update --member-of=wheel heywoodlh
+  changed_when: false
+  when:
+    - ansible_os_family == 'Archlinux'
+    - heywoodlh_homed
 
 - name: remove sudo configuration from archinstall script if exists
   ansible.builtin.lineinfile:
@@ -20,24 +57,31 @@
     - /etc/sudoers
     - /etc/sudoers.d/heywoodlh
 
-- name: get user home dir
-  shell: >
-    getent passwd heywoodlh | cut -d: -f6
-  changed_when: false
-  register: user_home
+- name: warn when the systemd-homed home is inactive
+  ansible.builtin.debug:
+    msg: >-
+      The heywoodlh home is inactive, so anything written to
+      {{ heywoodlh_home }} lands on the root filesystem and is hidden once
+      homed mounts the home. Log in as heywoodlh and rerun the playbook.
+  when:
+    - heywoodlh_homed
+    - not heywoodlh_home_active
 
-- name: "create {{ user_home.stdout }}/bin"
+- name: "create {{ heywoodlh_home }}/bin"
   ansible.builtin.file:
     state: directory
-    path: "{{ user_home.stdout }}/bin"
-    owner: heywoodlh
+    path: "{{ heywoodlh_home }}/bin"
+    owner: "{{ heywoodlh_uid }}"
+    group: "{{ heywoodlh_gid }}"
     mode: "0755"
+  when: not heywoodlh_homed or heywoodlh_home_active
 
-- name: "add ansible-switch script to {{ user_home.stdout }}/bin/ansible-switch"
+- name: "add ansible-switch script to {{ heywoodlh_home }}/bin/ansible-switch"
   ansible.builtin.copy:
     src: "ansible-switch"
-    dest: "{{ user_home.stdout }}/bin/ansible-switch"
+    dest: "{{ heywoodlh_home }}/bin/ansible-switch"
     mode: "0700"
   become_user: heywoodlh
   become: true
   ignore_errors: true # fails in docker
+  when: not heywoodlh_homed or heywoodlh_home_active

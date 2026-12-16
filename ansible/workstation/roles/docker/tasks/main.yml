@@ -1,9 +1,13 @@
 ---
+- name: import heywoodlh account details
+  import_tasks: ../../../common/tasks/user-details.yml
+
 - name: install rootless docker
   when: ansible_os_family == 'RedHat'
   vars:
     docker_arch: "{{ 'aarch64' if ansible_facts.architecture == 'aarch64' else 'x86_64' }}"
   block:
+
     - name: check whether docker packages exist for this Fedora release
       ansible.builtin.uri:
         url: "https://download.docker.com/linux/fedora/{{ ansible_facts.distribution_major_version }}/{{ docker_arch }}/stable/repodata/repomd.xml"
@@ -76,7 +80,7 @@
 
     - name: check for the rootless docker service
       ansible.builtin.stat:
-        path: /home/heywoodlh/.config/systemd/user/docker.service
+        path: "{{ heywoodlh_home }}/.config/systemd/user/docker.service"
       register: rootless_docker_unit
       when: docker_repo.status | default(0) == 200
 
@@ -86,8 +90,8 @@
       become: true
       become_user: heywoodlh
       environment:
-        HOME: /home/heywoodlh
-        XDG_RUNTIME_DIR: /run/user/1000
+        HOME: "{{ heywoodlh_home }}"
+        XDG_RUNTIME_DIR: "/run/user/{{ heywoodlh_uid }}"
         PATH: /usr/bin:/bin:/usr/sbin:/sbin
       vars:
         ansible_remote_tmp: /tmp/ansible-heywoodlh
@@ -104,8 +108,8 @@
       become: true
       become_user: heywoodlh
       environment:
-        HOME: /home/heywoodlh
-        XDG_RUNTIME_DIR: /run/user/1000
+        HOME: "{{ heywoodlh_home }}"
+        XDG_RUNTIME_DIR: "/run/user/{{ heywoodlh_uid }}"
       when: docker_repo.status | default(0) == 200
 
     - name: create the rootless docker context
@@ -113,13 +117,13 @@
         cmd: >-
           docker context create rootless
           --description "Rootless Docker"
-          --docker "host=unix:///run/user/1000/docker.sock"
+          --docker "host=unix:///run/user/{{ heywoodlh_uid }}/docker.sock"
       become: true
       become_user: heywoodlh
       environment:
-        HOME: /home/heywoodlh
-        XDG_RUNTIME_DIR: /run/user/1000
-        DOCKER_HOST: unix:///run/user/1000/docker.sock
+        HOME: "{{ heywoodlh_home }}"
+        XDG_RUNTIME_DIR: "/run/user/{{ heywoodlh_uid }}"
+        DOCKER_HOST: unix:///run/user/{{ heywoodlh_uid }}/docker.sock
       register: docker_context
       changed_when: docker_context.rc == 0
       failed_when:
@@ -132,8 +136,8 @@
       become: true
       become_user: heywoodlh
       environment:
-        HOME: /home/heywoodlh
-        XDG_RUNTIME_DIR: /run/user/1000
+        HOME: "{{ heywoodlh_home }}"
+        XDG_RUNTIME_DIR: "/run/user/{{ heywoodlh_uid }}"
       changed_when: false
       when: docker_repo.status | default(0) == 200
 

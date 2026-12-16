@@ -1,4 +1,7 @@
 ---
+- name: import heywoodlh account details
+  import_tasks: tasks/user-details.yml
+
 - name: Install Nix installer prerequisites on Debian systems
   ansible.builtin.package:
     name:
@@ -39,8 +42,8 @@
   ansible.builtin.file:
     path: /tmp/xdg-runtime-heywoodlh
     state: directory
-    owner: heywoodlh
-    group: heywoodlh
+    owner: "{{ heywoodlh_uid }}"
+    group: "{{ heywoodlh_gid }}"
     mode: "0700"
   when: ansible_os_family == "Alpine"
 
@@ -71,8 +74,8 @@
   ansible.builtin.file:
     path: /tmp/ansible-heywoodlh
     state: directory
-    owner: heywoodlh
-    group: heywoodlh
+    owner: "{{ heywoodlh_uid }}"
+    group: "{{ heywoodlh_gid }}"
     mode: "0700"
   when:
     - not nix_store_check.stat.exists

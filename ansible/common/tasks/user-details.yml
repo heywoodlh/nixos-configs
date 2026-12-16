@@ -1,0 +1,16 @@
+---
+# Modules resolve names through python's pwd/grp, which cannot see systemd-homed users
+- name: look up the heywoodlh account
+  ansible.builtin.shell: |
+    uid="$(id -u heywoodlh 2>/dev/null || echo 1000)"
+    gid="$(id -g heywoodlh 2>/dev/null || echo 1000)"
+    home="$(getent passwd heywoodlh 2>/dev/null | cut -d: -f6)"
+    printf '%s %s %s\n' "$uid" "$gid" "${home:-/home/heywoodlh}"
+  register: heywoodlh_details
+  changed_when: false
+
+- name: record the heywoodlh uid, gid and home
+  ansible.builtin.set_fact:
+    heywoodlh_uid: "{{ heywoodlh_details.stdout.split()[0] }}"
+    heywoodlh_gid: "{{ heywoodlh_details.stdout.split()[1] }}"
+    heywoodlh_home: "{{ heywoodlh_details.stdout.split()[2] }}"

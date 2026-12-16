@@ -1,20 +1,67 @@
 ---
+- name: import heywoodlh account details
+  import_tasks: tasks/user-details.yml
+
+- name: check for the heywoodlh runtime directory
+  ansible.builtin.stat:
+    path: "/run/user/{{ heywoodlh_uid }}"
+  register: heywoodlh_runtime
+
+- name: record the heywoodlh runtime directory
+  ansible.builtin.set_fact:
+    heywoodlh_runtime_dir: "{{ '/run/user/' ~ heywoodlh_uid if heywoodlh_runtime.stat.exists else '/tmp/xdg-runtime-heywoodlh' }}"
+
+- name: create the fallback runtime directory
+  ansible.builtin.file:
+    path: /tmp/xdg-runtime-heywoodlh
+    state: directory
+    owner: "{{ heywoodlh_uid }}"
+    group: "{{ heywoodlh_gid }}"
+    mode: "0700"
+  when: heywoodlh_runtime_dir == '/tmp/xdg-runtime-heywoodlh'
+
 - name: Create Home Manager Ansible temporary directory
   ansible.builtin.file:
     path: /tmp/ansible-heywoodlh
     state: directory
-    owner: heywoodlh
-    group: heywoodlh
+    owner: "{{ heywoodlh_uid }}"
+    group: "{{ heywoodlh_gid }}"
     mode: "0700"
+
+- name: resolve the Home Manager flake root
+  ansible.builtin.set_fact:
+    home_manager_flake_root: "{{ nixos_configs_root }}"
+
+# Some nix versions refuse a store path as a flake reference, so copy it out.
+- name: copy the flake source out of the Nix store
+  ansible.builtin.shell: |
+    rm -rf /tmp/nixos-configs-flake
+    cp -a "{{ nixos_configs_root | replace('path:', '') }}" /tmp/nixos-configs-flake
+    chmod -R u+w /tmp/nixos-configs-flake
+  when: nixos_configs_root.startswith('path:/nix/store/')
+
+- name: point Home Manager at the copied flake
+  ansible.builtin.set_fact:
+    home_manager_flake_root: "path:/tmp/nixos-configs-flake"
+  when: nixos_configs_root.startswith('path:/nix/store/')
+
+- name: note the Home Manager log file
+  ansible.builtin.debug:
+    msg: >-
+      Home Manager output is logged to /tmp/ansible-home-manager.log
+      (tail -f /tmp/ansible-home-manager.log to follow along).
 
 - name: Check whether Home Manager profile exists
   ansible.builtin.stat:
-    path: /home/heywoodlh/.local/state/nix/profiles/home-manager
+    path: "{{ heywoodlh_home }}/.local/state/nix/profiles/home-manager"
   register: home_manager_profile
 
 - name: Install Home Manager profile
   ansible.builtin.shell: |
-    set -e
+    set -eo pipefail
+    log=/tmp/ansible-home-manager.log
+    exec > >(tee -a "$log") 2>&1
+    printf '== %s install %s\n' "$(date -Is)" '{{ home_manager_configuration }}'
     retry() {
       local attempt=1
       until "$@"; do
@@ -25,19 +72,26 @@
         sleep 30
       done
     }
-    installable="{{ nixos_configs_root }}#packages.{{ ansible_facts.architecture }}-{{ ansible_facts.system | lower }}.homeConfigurations.{{ home_manager_configuration }}.activationPackage"
-    activation="$(retry "{{ nix_binary_path }}" eval --raw {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --extra-experimental-features 'nix-command flakes' "$installable")"
-    retry "{{ nix_binary_path }}" build {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --no-link --max-jobs 1 --option cores 1 --extra-experimental-features 'nix-command flakes' "$installable"
+    nix='{{ nix_binary_path }}'
+    root="{{ home_manager_flake_root }}"
+    system="{{ ansible_facts.architecture }}-{{ ansible_facts.system | lower }}"
+    expr="(builtins.getFlake \"$root\").packages.$system.homeConfigurations.{{ home_manager_configuration }}.activationPackage"
+    printf 'nix: %s\nversion: %s\nfeatures: %s\nflake: %s\nexpr: %s\n' "$nix" "$("$nix" --version)" "$("$nix" config show experimental-features 2>&1)" "$root" "$expr"
+    activation="$(retry "$nix" eval --raw --impure --expr "$expr" {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --extra-experimental-features 'nix-command flakes')"
+    retry "$nix" build --impure --expr "$expr" {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --no-link --max-jobs 1 --option cores 1 --extra-experimental-features 'nix-command flakes'
     if [ ! -x "$activation/activate" ]; then
       printf 'unexpected Home Manager activation path: %s\n' "$activation" >&2
       exit 1
     fi
-    exec /usr/bin/dbus-run-session -- "$activation/activate"
+    /usr/bin/dbus-run-session -- "$activation/activate"
+  args:
+    executable: /bin/bash
   become: true
   become_user: heywoodlh
   environment:
-    HOME: /home/heywoodlh
-    XDG_RUNTIME_DIR: "{{ '/tmp/xdg-runtime-heywoodlh' if ansible_os_family == 'Alpine' else ansible_facts.env.XDG_RUNTIME_DIR | default(omit) }}"
+    HOME: "{{ heywoodlh_home }}"
+    XDG_RUNTIME_DIR: "{{ heywoodlh_runtime_dir }}"
+    NIX_CONFIG: experimental-features = nix-command flakes
   vars:
     # Fedora's system python can be newer than ansible-core supports; run modules on ansible's own interpreter.
     ansible_python_interpreter: "{{ ansible_playbook_python if ansible_os_family == 'RedHat' else '/usr/bin/python3' }}"
@@ -46,7 +100,10 @@
 
 - name: Update Home Manager profile
   ansible.builtin.shell: |
-    set -e
+    set -eo pipefail
+    log=/tmp/ansible-home-manager.log
+    exec > >(tee -a "$log") 2>&1
+    printf '== %s update %s\n' "$(date -Is)" '{{ home_manager_configuration }}'
     retry() {
       local attempt=1
       until "$@"; do
@@ -57,19 +114,26 @@
         sleep 30
       done
     }
-    installable="{{ nixos_configs_root }}#packages.{{ ansible_facts.architecture }}-{{ ansible_facts.system | lower }}.homeConfigurations.{{ home_manager_configuration }}.activationPackage"
-    activation="$(retry "{{ nix_binary_path }}" eval --raw {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --extra-experimental-features 'nix-command flakes' "$installable")"
-    retry "{{ nix_binary_path }}" build {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --no-link --max-jobs 1 --option cores 1 --extra-experimental-features 'nix-command flakes' "$installable"
+    nix='{{ nix_binary_path }}'
+    root="{{ home_manager_flake_root }}"
+    system="{{ ansible_facts.architecture }}-{{ ansible_facts.system | lower }}"
+    expr="(builtins.getFlake \"$root\").packages.$system.homeConfigurations.{{ home_manager_configuration }}.activationPackage"
+    printf 'nix: %s\nversion: %s\nfeatures: %s\nflake: %s\nexpr: %s\n' "$nix" "$("$nix" --version)" "$("$nix" config show experimental-features 2>&1)" "$root" "$expr"
+    activation="$(retry "$nix" eval --raw --impure --expr "$expr" {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --extra-experimental-features 'nix-command flakes')"
+    retry "$nix" build --impure --expr "$expr" {{ nix_flake_config_arg }} --option connect-timeout 5 --option stalled-download-timeout 30 --option download-attempts 1 --no-link --max-jobs 1 --option cores 1 --extra-experimental-features 'nix-command flakes'
     if [ ! -x "$activation/activate" ]; then
       printf 'unexpected Home Manager activation path: %s\n' "$activation" >&2
       exit 1
     fi
-    exec /usr/bin/dbus-run-session -- "$activation/activate"
+    /usr/bin/dbus-run-session -- "$activation/activate"
+  args:
+    executable: /bin/bash
   become: true
   become_user: heywoodlh
   environment:
-    HOME: /home/heywoodlh
-    XDG_RUNTIME_DIR: "{{ '/tmp/xdg-runtime-heywoodlh' if ansible_os_family == 'Alpine' else ansible_facts.env.XDG_RUNTIME_DIR | default(omit) }}"
+    HOME: "{{ heywoodlh_home }}"
+    XDG_RUNTIME_DIR: "{{ heywoodlh_runtime_dir }}"
+    NIX_CONFIG: experimental-features = nix-command flakes
   vars:
     # Fedora's system python can be newer than ansible-core supports; run modules on ansible's own interpreter.
     ansible_python_interpreter: "{{ ansible_playbook_python if ansible_os_family == 'RedHat' else '/usr/bin/python3' }}"

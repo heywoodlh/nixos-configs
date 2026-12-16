@@ -14,3 +14,8 @@
     gravity_linux: "{{ 'ID=gravity' in (gravity_os_release.content | b64decode) }}"
     apple_silicon: "{{ ansible_facts.architecture == 'aarch64' and gravity_device_tree.stat.exists }}"
     gravity_macbook: "{{ 'ID=gravity' in (gravity_os_release.content | b64decode) and ansible_facts.architecture == 'aarch64' and gravity_device_tree.stat.exists }}"
+
+- name: treat Gravity Linux as a Fedora-family host
+  ansible.builtin.set_fact:
+    ansible_os_family: RedHat
+  when: gravity_linux

@@ -55,6 +55,23 @@
     group: root
     mode: "0644"
 
+- name: create 1Password configuration directory
+  ansible.builtin.file:
+    path: /etc/1password
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: allow 1Password to connect to LibreWolf
+  ansible.builtin.copy:
+    dest: /etc/1password/custom_allowed_browsers
+    content: |
+      librewolf
+    owner: root
+    group: root
+    mode: "0644"
+
 - name: detect installed display manager
   ansible.builtin.shell: |
     for dm in gdm sddm lightdm ly greetd cosmic-greeter
@@ -118,3 +135,31 @@
 
 - name: import account picture tasks
   import_tasks: account-picture.yml
+
+- name: swap the fn and left control keys on apple keyboards
+  ansible.builtin.copy:
+    dest: /etc/modprobe.d/hid_apple.conf
+    content: |
+      options hid_apple swap_fn_leftctrl=1
+    owner: root
+    group: root
+    mode: "0644"
+  register: hid_apple_options
+  when: apple_silicon | default(false)
+
+- name: load hid_apple in the initramfs
+  ansible.builtin.copy:
+    dest: /etc/dracut.conf.d/hid_apple.conf
+    content: |
+      force_drivers+=" hid_apple "
+    owner: root
+    group: root
+    mode: "0644"
+  register: hid_apple_initramfs
+  when: apple_silicon | default(false)
+
+- name: rebuild the initramfs for the keyboard module
+  ansible.builtin.command: dracut --force --regenerate-all
+  when:
+    - apple_silicon | default(false)
+    - hid_apple_options is changed or hid_apple_initramfs is changed

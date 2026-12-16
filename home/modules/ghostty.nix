@@ -97,8 +97,6 @@ in {
           quick-terminal-position = "top";
           quick-terminal-size = "97%";
           quick-terminal-autohide = true;
-          # Quick terminal is a wlr-layer-shell surface; overlay keeps it above fullscreen windows too.
-          gtk-quick-terminal-layer = "overlay";
         }
         // cfg.extraSettings;
     };

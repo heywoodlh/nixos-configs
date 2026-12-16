@@ -95,13 +95,13 @@ in {
         umask 0077
         cat > /etc/duo/pam_duo.conf <<EOF
         [duo]
-        ikey=DI677924DNVV70FMD1DA
+        ikey=${config.security.duosec.integrationKey}
         skey=$(cat /root/duo.key)
-        host=api-cb5d3f60.duosecurity.com
-        failmode=secure
+        host=${config.security.duosec.host}
+        failmode=${config.security.duosec.failmode}
         pushinfo=no
-        autopush=yes
-        prompts=1
+        autopush=${if config.security.duosec.autopush then "yes" else "no"}
+        prompts=${toString config.security.duosec.prompts}
         fallback_local_ip=no
         EOF
         chown root:root /etc/duo/pam_duo.conf

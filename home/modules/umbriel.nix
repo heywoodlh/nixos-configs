@@ -297,6 +297,12 @@ with lib; let
 
     window_rule = [
       {
+        match.app_id = "^librewolf$";
+        # Only the browser's own windows: attached dialogs keep floating.
+        match.is_dialog = false;
+        default_floating = false;
+      }
+      {
         match.title = "^(Authentication Required|Authenticate|Open File|Save File|File Upload|Save As|Open|Choose.*|Select.*)$";
         default_floating = true;
         default_focused = true;

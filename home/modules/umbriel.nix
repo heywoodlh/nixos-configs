@@ -305,6 +305,13 @@ with lib; let
         match.title = "^(Quick Access — 1Password)$";
         default_floating = true;
         default_focused = true;
+        default_pinned = true;
+      }
+      {
+        match.title = "^(Emoji Picker|1Password Emoji.*)$";
+        default_floating = true;
+        default_focused = true;
+        default_pinned = true;
       }
       {
         match.app_id = "^(1password|com[.]onepassword[.]1Password)$";

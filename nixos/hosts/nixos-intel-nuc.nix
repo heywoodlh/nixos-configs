@@ -171,6 +171,7 @@
     enable = true;
     address = "100.88.18.11";
     headless.enable = true;
+    passwordFile = "/home/heywoodlh/.config/remote-desktop/password";
   };
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [8082];
 }

@@ -263,14 +263,14 @@ with lib; let
         "Super+Right" = "window-focus-right";
         "Super+Up" = "window-focus-up";
         "Super+Down" = "window-focus-down";
-        "Super+1" = "workspace-switch --index 1";
-        "Super+2" = "workspace-switch --index 2";
-        "Super+3" = "workspace-switch --index 3";
-        "Super+4" = "workspace-switch --index 4";
-        "Ctrl+Shift+1" = "column-move-to-workspace --index 1";
-        "Ctrl+Shift+2" = "column-move-to-workspace --index 2";
-        "Ctrl+Shift+3" = "column-move-to-workspace --index 3";
-        "Ctrl+Shift+4" = "column-move-to-workspace --index 4";
+        "Super+1" = "workspace-switch 1";
+        "Super+2" = "workspace-switch 2";
+        "Super+3" = "workspace-switch 3";
+        "Super+4" = "workspace-switch 4";
+        "Ctrl+Shift+1" = "column-move-to-workspace 1";
+        "Ctrl+Shift+2" = "column-move-to-workspace 2";
+        "Ctrl+Shift+3" = "column-move-to-workspace 3";
+        "Ctrl+Shift+4" = "column-move-to-workspace 4";
         "Super+bracketleft" = "window-focus-left";
         "Super+bracketright" = "window-focus-right";
         "Super+Page_Up" = "workspace-previous";
@@ -477,5 +477,19 @@ in {
           output = cfg.outputs;
         };
       };
+
+    systemd.user.services.gnome-keyring-unlock = {
+      Unit.Description = "Unlock the login keyring in sessions that have no login password";
+      Service = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = pkgs.writeShellScript "unlock-login-keyring" ''
+          pass=$(cat "${homeDir}/.config/keyring/login.password" 2>/dev/null) || exit 0
+          [ -n "$pass" ] || exit 0
+          printf '%s' "$pass" | ${pkgs.gnome-keyring}/bin/gnome-keyring-daemon --unlock --components=secrets --replace
+        '';
+      };
+      Install.WantedBy = ["default.target"];
+    };
   };
 }

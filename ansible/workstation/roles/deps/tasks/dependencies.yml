@@ -53,6 +53,13 @@
   when:
     - ansible_os_family != 'Archlinux'
     - ansible_os_family != 'Alpine'
+    - not (gravity_linux | default(false))
+
+- name: install tailscale (gravity linux)
+  ansible.builtin.command: dnf install -y tailscale
+  register: gravity_tailscale
+  changed_when: "'Nothing to do' not in (gravity_tailscale.stdout ~ gravity_tailscale.stderr)"
+  when: gravity_linux | default(false)
 
 - name: install tailscale (alpine)
   community.general.apk:

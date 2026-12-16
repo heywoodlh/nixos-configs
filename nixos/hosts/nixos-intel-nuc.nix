@@ -29,20 +29,37 @@
               mountOptions = ["fmask=0077" "dmask=0077"];
             };
           };
-          swap = {
-            size = "16G";
-            content = {
-              type = "swap";
-              discardPolicy = "both";
-            };
-          };
           root = {
             size = "100%";
             content = {
-              type = "filesystem";
-              format = "ext4";
-              mountpoint = "/";
+              type = "luks";
+              name = "cryptroot";
+              settings.allowDiscards = true;
+              content = {
+                type = "lvm_pv";
+                vg = "pool";
+              };
             };
+          };
+        };
+      };
+    };
+    lvm_vg.pool = {
+      type = "lvm_vg";
+      lvs = {
+        swap = {
+          size = "32G";
+          content = {
+            type = "swap";
+            discardPolicy = "both";
+          };
+        };
+        root = {
+          size = "100%";
+          content = {
+            type = "filesystem";
+            format = "ext4";
+            mountpoint = "/";
           };
         };
       };
@@ -66,6 +83,7 @@
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.enableRedistributableFirmware = true;
 
+  services.lvm.enable = true;
   services.thermald.enable = true;
 
   services.fwupd.enable = true;

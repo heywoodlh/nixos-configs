@@ -486,11 +486,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1796161683,
-        "narHash": "sha256-nKpGhscxJwkWxKGPD/Th004CV8fnwIGHbQ5mCGqcbgw=",
+        "lastModified": 1797446899,
+        "narHash": "sha256-j/dkD07ObrmdPXvEX7gnLh3HNzwuqYtjfKOQBZfRYjA=",
         "owner": "heywoodlh-bot",
         "repo": "hermes-agent",
-        "rev": "e0b93d73fd86c41c5ad84098067990212a78e714",
+        "rev": "55ae788cfed5b11f0874b89192ddc674f40b7e3f",
         "type": "github"
       },
       "original": {

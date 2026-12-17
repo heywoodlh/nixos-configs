@@ -12,10 +12,19 @@ with lib; let
   runtimeDir = "/run/user/${toString cfg.uid}";
   hostname = "${config.networking.hostName}.barn-banana.ts.net";
   headlessService = "${user}-umbriel";
+  # The headless stack gets a runtime dir of its own so its Wayland sockets can
+  # never collide with, or be picked up as, the seat session's. Audio and the
+  # session bus stay on the shared dir so the nested desktop keeps working.
+  sessionDir =
+    if cfg.headless.enable
+    then "${runtimeDir}/headless"
+    else runtimeDir;
   # Selkies' pixelflux creates a virtual Wayland compositor here; Umbriel runs
   # nested inside it and publishes its own socket on the next free index.
+  # pixelflux starts its search at wayland-1, and the dir is emptied before each
+  # start, so the name is deterministic inside the headless session dir.
   selkiesDisplay = "wayland-1";
-  displayFile = "${runtimeDir}/umbriel-display";
+  displayFile = "${sessionDir}/umbriel-display";
   umbrielPackage = config.programs.umbriel.package.override {
     wlroots_0_20 = pkgs.wlroots_0_20.overrideAttrs (old: {
       patches = (old.patches or []) ++ [./patches/wlroots-wayland-shm-without-dmabuf.patch];
@@ -170,7 +179,9 @@ in {
           unitConfig.ConditionPathExists = cfg.passwordFile;
           environment =
             {
-              XDG_RUNTIME_DIR = runtimeDir;
+              XDG_RUNTIME_DIR = sessionDir;
+              PIPEWIRE_RUNTIME_DIR = runtimeDir;
+              PULSE_SERVER = "unix:${runtimeDir}/pulse/native";
               DBUS_SESSION_BUS_ADDRESS = "unix:path=${runtimeDir}/bus";
               PYTHONUNBUFFERED = "1";
               SELKIES_GAMEPAD_ENABLED = "false";
@@ -183,13 +194,16 @@ in {
             }
             // optionalAttrs cfg.headless.enable {
               SELKIES_WAYLAND = "true";
-              SELKIES_WAYLAND_SOCKET_INDEX = "1";
             };
           serviceConfig = {
             User = user;
             PAMName = "login";
             WorkingDirectory = homeDir;
             LoadCredential = "password:${cfg.passwordFile}";
+            ExecStartPre = optional cfg.headless.enable (pkgs.writeShellScript "selkies-session-dir" ''
+              ${pkgs.coreutils}/bin/install -d -m 0700 "${sessionDir}"
+              ${pkgs.coreutils}/bin/rm -f "${sessionDir}"/wayland-*
+            '');
             ExecStart = pkgs.writeShellScript "${user}-selkies" ''
               ${optionalString (!cfg.headless.enable) waitForDesktop}
               SELKIES_BASIC_AUTH_PASSWORD=$(<"$CREDENTIALS_DIRECTORY/password")
@@ -211,7 +225,7 @@ in {
           requires = optional cfg.headless.enable "${headlessService}.service";
           unitConfig.ConditionPathExists = cfg.passwordFile;
           environment = {
-            XDG_RUNTIME_DIR = runtimeDir;
+            XDG_RUNTIME_DIR = sessionDir;
             SELKIES_PORT = toString cfg.selkiesPort;
             SELKIES_USER = user;
           };
@@ -278,7 +292,9 @@ in {
         ];
         requires = ["selkies.service"];
         environment = {
-          XDG_RUNTIME_DIR = runtimeDir;
+          XDG_RUNTIME_DIR = sessionDir;
+          PIPEWIRE_RUNTIME_DIR = runtimeDir;
+          PULSE_SERVER = "unix:${runtimeDir}/pulse/native";
           DBUS_SESSION_BUS_ADDRESS = "unix:path=${runtimeDir}/bus";
           WAYLAND_DISPLAY = selkiesDisplay;
           XDG_SESSION_TYPE = "wayland";

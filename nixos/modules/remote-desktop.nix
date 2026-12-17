@@ -19,11 +19,8 @@ with lib; let
     if cfg.headless.enable
     then "${runtimeDir}/headless"
     else runtimeDir;
-  # Selkies' pixelflux creates a virtual Wayland compositor here; Umbriel runs
-  # nested inside it and publishes its own socket on the next free index.
-  # pixelflux starts its search at wayland-1, and the dir is emptied before each
-  # start, so the name is deterministic inside the headless session dir.
-  selkiesDisplay = "wayland-1";
+  # Selkies' pixelflux creates the capture compositor inside the session dir;
+  # Umbriel waits for whichever socket it publishes and nests under it.
   displayFile = "${sessionDir}/umbriel-display";
   umbrielPackage = config.programs.umbriel.package.override {
     wlroots_0_20 = pkgs.wlroots_0_20.overrideAttrs (old: {
@@ -202,7 +199,7 @@ in {
             LoadCredential = "password:${cfg.passwordFile}";
             ExecStartPre = optional cfg.headless.enable (pkgs.writeShellScript "selkies-session-dir" ''
               ${pkgs.coreutils}/bin/install -d -m 0700 "${sessionDir}"
-              ${pkgs.coreutils}/bin/rm -f "${sessionDir}"/wayland-*
+              ${pkgs.coreutils}/bin/rm -f "${sessionDir}"/wayland-* "${sessionDir}"/.ydotool_socket
             '');
             ExecStart = pkgs.writeShellScript "${user}-selkies" ''
               ${optionalString (!cfg.headless.enable) waitForDesktop}
@@ -291,12 +288,12 @@ in {
           "systemd-logind.service"
         ];
         requires = ["selkies.service"];
+        partOf = ["selkies.service"];
         environment = {
           XDG_RUNTIME_DIR = sessionDir;
           PIPEWIRE_RUNTIME_DIR = runtimeDir;
           PULSE_SERVER = "unix:${runtimeDir}/pulse/native";
           DBUS_SESSION_BUS_ADDRESS = "unix:path=${runtimeDir}/bus";
-          WAYLAND_DISPLAY = selkiesDisplay;
           XDG_SESSION_TYPE = "wayland";
           XDG_CURRENT_DESKTOP = "umbriel";
           WLR_RENDERER_FORCE_SOFTWARE = "1";
@@ -305,15 +302,23 @@ in {
           User = user;
           PAMName = "login";
           WorkingDirectory = homeDir;
+          ExecStartPre = "${pkgs.coreutils}/bin/install -d -m 0700 ${sessionDir}";
           ExecStart = pkgs.writeShellScript "${user}-umbriel" ''
-            for _ in {1..300}; do
-              [ -S "$XDG_RUNTIME_DIR/${selkiesDisplay}" ] && break
-              ${pkgs.coreutils}/bin/sleep 0.1
+            capture=""
+            for _ in {1..600}; do
+              for socket in "$XDG_RUNTIME_DIR"/wayland-*; do
+                [ -S "$socket" ] || continue
+                capture="''${socket##*/}"
+                break 2
+              done
+              ${pkgs.coreutils}/bin/sleep 0.5
             done
-            if [ ! -S "$XDG_RUNTIME_DIR/${selkiesDisplay}" ]; then
-              echo "Selkies Wayland socket ${selkiesDisplay} never appeared" >&2
-              exit 1
+            if [ -z "$capture" ]; then
+              # Retried by Restart=always; a failed start must not abort a system switch.
+              echo "no capture compositor socket in $XDG_RUNTIME_DIR" >&2
+              exit 0
             fi
+            export WAYLAND_DISPLAY="$capture"
             before="$(ls "$XDG_RUNTIME_DIR"/wayland-* 2>/dev/null)"
             rm -f "${displayFile}"
             ${umbriel} &

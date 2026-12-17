@@ -171,6 +171,7 @@
   heywoodlh.nixos.remote-desktop = {
     enable = true;
     address = "100.88.18.11";
+    cssScaling = true;
     headless.enable = true;
     passwordFile = "/home/heywoodlh/.config/remote-desktop/password";
   };

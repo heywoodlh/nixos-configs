@@ -172,6 +172,7 @@ in {
             {
               XDG_RUNTIME_DIR = runtimeDir;
               DBUS_SESSION_BUS_ADDRESS = "unix:path=${runtimeDir}/bus";
+              PYTHONUNBUFFERED = "1";
               SELKIES_GAMEPAD_ENABLED = "false";
               SELKIES_PRINTING_ENABLED = "false";
               SELKIES_ADDR = "127.0.0.1" + optionalString (cfg.address != "127.0.0.1") ",${cfg.address}";

@@ -169,6 +169,12 @@
   };
   heywoodlh.cloudflared = true;
 
+  # Bluetooth Xbox pads bind to hid-microsoft, so udev only tags them as keyboards and SDL skips them.
+  services.udev.extraRules = ''
+    SUBSYSTEM=="input", ATTRS{name}=="Xbox Wireless Controller", ENV{ID_INPUT_JOYSTICK}="1"
+    SUBSYSTEM=="hidraw", KERNELS=="0005:045E:*", GROUP="input", MODE="0660"
+  '';
+
   heywoodlh.nixos.remote-desktop = {
     enable = true;
     address = "100.88.18.11";

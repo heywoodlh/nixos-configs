@@ -292,6 +292,7 @@ in {
             "gfx.webrender.all" = true;
             "browser.startup.page" = 3; # restore previous session
             "extensions.autoDisableScopes" = 0; # enable auto-loading of extensions
+            "xpinstall.signatures.required" = false; # load self-built extensions
             "app.shield.optoutstudies.enabled" = false;
             "browser.bookmarks.restore_default_bookmarks" = false;
             "browser.bookmarks.showMobileBookmarks" = false;

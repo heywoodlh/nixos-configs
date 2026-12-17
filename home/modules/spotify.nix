@@ -6,20 +6,11 @@
 }:
 with lib; let
   cfg = config.heywoodlh.home.spotify;
-  ncspotRedirectPatch = pkgs.writeText "spotify-player-ncspot-redirect.patch" ''
-    diff --git a/spotify_player/src/client/mod.rs b/spotify_player/src/client/mod.rs
-    index 4ed6cb7..ee65f3f 100644
-    --- a/spotify_player/src/client/mod.rs
-    +++ b/spotify_player/src/client/mod.rs
-    @@ -123,7 +123,7 @@ pub fn new_api_client() -> Result<WebApiClient> {
-             )?;
-             let client = rspotify::AuthCodePkceSpotify::with_config(
-                 rspotify::Credentials { id, secret: None },
-    -            build_oauth(configs.app_config.login_redirect_uri.clone()),
-    +            build_oauth(auth::NCSPOT_REDIRECT_URI.to_string()),
-                 config,
-             )
-             .with_middleware(middleware);
+  # aome510/spotify-player#1122: the bundled ncspot client id only accepts its own redirect URI.
+  # Upstream from 0.25, so older releases need the substitution.
+  redirectFix = optionalString (versionOlder pkgs.spotify-player.version "0.25") ''
+    substituteInPlace spotify_player/src/client/mod.rs \
+      --replace-fail 'configs.app_config.login_redirect_uri.clone()' '"http://127.0.0.1:8989/ncspot_login".to_string()'
   '';
 in {
   options.heywoodlh.home.spotify = {
@@ -29,9 +20,13 @@ in {
       type = types.bool;
     };
     package = mkOption {
-      default = pkgs.spotify-player.overrideAttrs (old: {
-        patches = (old.patches or []) ++ [ncspotRedirectPatch];
-      });
+      default =
+        if redirectFix == ""
+        then pkgs.spotify-player
+        else
+          pkgs.spotify-player.overrideAttrs (old: {
+            postPatch = (old.postPatch or "") + redirectFix;
+          });
       defaultText = literalExpression "pkgs.spotify-player with the ncspot redirect URI fix";
       description = "spotify-player package. The default backports the ncspot redirect URI fix (aome510/spotify-player#1122) so the default client ID can authenticate.";
       type = types.package;

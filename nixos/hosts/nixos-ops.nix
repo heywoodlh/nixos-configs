@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  myPkgs,
   modulesPath,
   ssh-keys,
   ...
@@ -77,6 +78,68 @@
     hybrid-sleep.enable = false;
   };
 
+  environment.systemPackages = [
+    (pkgs.writeShellScriptBin "opencode-setup-ops" ''
+      set -euo pipefail
+      if [[ "$(id -un)" != "heywoodlh" ]]
+      then
+        echo "opencode-setup-ops must run as heywoodlh: that user owns the 1Password session and the sudo rights." >&2
+        exit 1
+      fi
+
+      op="${myPkgs.op-wrapper}/bin/op-wrapper"
+      opencode="${pkgs.opencode}/bin/opencode"
+      sudo="${config.security.wrapperDir}/sudo"
+      home="/home/ops"
+      dir="$home/.config/opencode"
+
+      key() {
+        local value
+        value="$("$op" "$@")"
+        if [[ -z "$(${pkgs.coreutils}/bin/tr -d '[:space:]' <<< "$value")" ]]
+        then
+          echo "Unable to read a credential from 1Password. Run op-unlock first." >&2
+          exit 1
+        fi
+        ${pkgs.coreutils}/bin/printf '%s' "$value"
+      }
+
+      install_secret() {
+        "$sudo" -u ops ${pkgs.coreutils}/bin/install -d -m 700 "$dir"
+        "$sudo" -u ops ${pkgs.coreutils}/bin/tee "$1" > /dev/null
+        "$sudo" -u ops ${pkgs.coreutils}/bin/chmod 600 "$1"
+      }
+
+      set_env() {
+        "$sudo" -u ops ${pkgs.coreutils}/bin/env HOME="$home" "$opencode" service set env "$1" "$2"
+      }
+
+      lumo_key="$(key item get qp43o4locdg7gq64nhl5apqcoe --fields api-key --reveal)"
+      ${pkgs.coreutils}/bin/printf '%s\n' "$lumo_key" | install_secret "$dir/lumo-api-key"
+
+      juabsd_ollama_key="$(key item get 3wjpym5n2cfjupshea2jzcw3gq --reveal --fields credential)"
+      juabsd_claris_key="$(key item get 3wjpym5n2cfjupshea2jzcw3gq --reveal --fields claris)"
+      ${pkgs.coreutils}/bin/printf '%s\n' "$juabsd_ollama_key" | install_secret "$dir/juabsd-ollama-api-key"
+      ${pkgs.coreutils}/bin/printf '%s\n' "$juabsd_claris_key" | install_secret "$dir/juabsd-claris-api-key"
+      set_env JUABSD_OLLAMA_API_KEY "$juabsd_ollama_key"
+      set_env JUABSD_CLARIS_API_KEY "$juabsd_claris_key"
+
+      m1_mac_mini_key="$(key item get pgivixbmqvysz4iuk3f3bv4if4 --vault Private --fields api-key --reveal)"
+      ${pkgs.coreutils}/bin/printf '%s\n' "$m1_mac_mini_key" | install_secret "$dir/m1-mac-mini-api-key"
+      set_env M1_MAC_MINI_API_KEY "$m1_mac_mini_key"
+
+      if [[ -s /home/heywoodlh/.config/unsloth/api-key ]]
+      then
+        "$sudo" -u ops ${pkgs.coreutils}/bin/install -d -m 700 "$home/.config/unsloth"
+        "$sudo" -u ops ${pkgs.coreutils}/bin/tee "$home/.config/unsloth/api-key" < /home/heywoodlh/.config/unsloth/api-key > /dev/null
+        "$sudo" -u ops ${pkgs.coreutils}/bin/chmod 600 "$home/.config/unsloth/api-key"
+      fi
+
+      "$sudo" -u ops ${pkgs.coreutils}/bin/env HOME="$home" "$opencode" service restart > /dev/null 2>&1 || true
+      echo "Wrote ops OpenCode credentials: $dir/lumo-api-key, $dir/juabsd-ollama-api-key, $dir/juabsd-claris-api-key, $dir/m1-mac-mini-api-key"
+    '')
+  ];
+
   users.users.ops = {
     isNormalUser = true;
     uid = 1002;
@@ -100,6 +163,10 @@
     home.stateVersion = "25.05";
     systemd.user.enable = true;
     programs.opencode.enable = true;
+    programs.opencode.themes.stylix.theme.background = lib.mkForce {
+      dark = "none";
+      light = "none";
+    };
     heywoodlh.home.skills-mcp = {
       enable = true;
       memosUrl = "http://memos.barn-banana.ts.net";

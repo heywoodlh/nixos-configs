@@ -138,6 +138,43 @@ in {
       '';
       type = types.bool;
     };
+    mode = mkOption {
+      default = null;
+      description = ''
+        Streaming mode handed to Selkies (`--mode`): `webrtc` or `websockets`. Upstream defaults
+        to websockets, which routes video through MSE and is far less forgiving than WebRTC.
+      '';
+      type = types.nullOr (types.enum ["webrtc" "websockets"]);
+    };
+    encoder = mkOption {
+      default = null;
+      description = ''
+        Video encoder handed to Selkies (`--encoder`), e.g. `h264enc`, `h264enc-striped` or `jpeg`.
+      '';
+      type = types.nullOr types.str;
+    };
+    framerate = mkOption {
+      default = null;
+      description = ''
+        Selkies framerate range handed to `--framerate`, e.g. `30` or `30-60`.
+      '';
+      type = types.nullOr types.str;
+    };
+    videoBitrate = mkOption {
+      default = null;
+      description = ''
+        Selkies video bitrate handed to `--video-bitrate`, in kbps.
+      '';
+      type = types.nullOr types.str;
+    };
+    keyframeInterval = mkOption {
+      default = null;
+      description = ''
+        Seconds between recovery keyframes. Selkies keeps an infinite GOP by default, so a
+        client that misses a reference frame shows stale regions until it reconnects.
+      '';
+      type = types.nullOr types.numbers.nonnegative;
+    };
     headless = {
       enable = mkOption {
         default = false;
@@ -207,7 +244,16 @@ in {
               ${optionalString (!cfg.headless.enable) waitForDesktop}
               SELKIES_BASIC_AUTH_PASSWORD=$(<"$CREDENTIALS_DIRECTORY/password")
               export SELKIES_BASIC_AUTH_PASSWORD
-              exec ${getExe selkies} --port=${toString cfg.selkiesPort} ${optionalString (!cfg.headless.enable) "--wayland=true --wayland-host-display=\"$WAYLAND_DISPLAY\""} --basic-auth-user=${user}
+              exec ${getExe selkies} ${concatStringsSep " " (filter (arg: arg != "") [
+                "--port=${toString cfg.selkiesPort}"
+                (optionalString (!cfg.headless.enable) "--wayland=true --wayland-host-display=\"$WAYLAND_DISPLAY\"")
+                "--basic-auth-user=${user}"
+                (optionalString (cfg.mode != null) "--mode=${cfg.mode}")
+                (optionalString (cfg.encoder != null) "--encoder=${cfg.encoder}")
+                (optionalString (cfg.framerate != null) "--framerate=${cfg.framerate}")
+                (optionalString (cfg.videoBitrate != null) "--video-bitrate=${cfg.videoBitrate}")
+                (optionalString (cfg.keyframeInterval != null) "--keyframe-interval=${toString cfg.keyframeInterval}")
+              ])}
             '';
             Restart = "always";
             RestartSec = "5s";

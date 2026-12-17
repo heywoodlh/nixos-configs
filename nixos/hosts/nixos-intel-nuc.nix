@@ -172,6 +172,8 @@
     enable = true;
     address = "100.88.18.11";
     cssScaling = true;
+    mode = "webrtc";
+    keyframeInterval = 2;
     headless.enable = true;
     passwordFile = "/home/heywoodlh/.config/remote-desktop/password";
   };

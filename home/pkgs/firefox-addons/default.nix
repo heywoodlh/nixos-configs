@@ -35,14 +35,14 @@
     inherit buildFirefoxXpiAddon;
 
     heywoodlh-container = let
-      version = "1.6.3";
+      version = "1.6.4";
     in
       buildFirefoxXpiAddon {
         pname = "heywoodlh-container";
         inherit version;
         addonId = "@heywoodlh-container";
         url = "https://github.com/heywoodlh/firefox-container/releases/download/${version}/heywoodlh_container-${version}.zip";
-        hash = "sha256-Bil9Q/wOPXIcanwDfLt62RXFNTHb/11wb9jo7gCUxvc=";
+        hash = "sha256-xeg1T6OstWNKoL3GpllwpUogk7Pl2spz+OPlYIoLB5k=";
         meta = with lib; {
           homepage = "https://github.com/heywoodlh/firefox-container";
           description = "Isolate multiple services in one extension with Firefox Containers.";

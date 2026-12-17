@@ -110,7 +110,8 @@ in {
     plugins = mkOption {
       default = [];
       description = ''
-        Noctalia plugins to enable, as `<author>/<plugin>` ids.
+        Extra Noctalia plugins to enable, as `<author>/<plugin>` ids. These are
+        combined with the plugins the module always enables.
       '';
       type = types.listOf types.str;
     };
@@ -162,6 +163,7 @@ in {
 
     programs.noctalia = {
       enable = true;
+      extraPackages = [pkgs.wl-mirror];
       settings = {
         shell = {
           polkit_agent = true;
@@ -179,7 +181,7 @@ in {
           };
         };
         notification.enable_daemon = true;
-        plugins.enabled = cfg.plugins;
+        plugins.enabled = ["elijaharch/wl-screen-mirror"] ++ cfg.plugins;
         lockscreen = {
           enabled = cfg.lockScreen;
           lock_before_suspend = cfg.lockScreen;

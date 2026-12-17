@@ -22,11 +22,11 @@
     llm.enable = true;
     niri.enable = true;
     stylix.enable = true;
+    noctalia.batteryWidget = true;
     # Zink corrupts the client's Wayland objects on this GPU, so Noctalia renders in software.
-    noctalia.runtime =
-      pkgs.writeShellScriptBin "noctalia" ''
-        LIBGL_ALWAYS_SOFTWARE=1 exec /usr/bin/noctalia "$@"
-      '';
+    noctalia.runtime = pkgs.writeShellScriptBin "noctalia" ''
+      LIBGL_ALWAYS_SOFTWARE=1 exec /usr/bin/noctalia "$@"
+    '';
     # The Nix ghostty cannot load an EGL driver here; the distro build provides one.
     ghostty.package = pkgs.writeShellScriptBin "ghostty" ''
       exec /usr/bin/ghostty "$@"
@@ -40,5 +40,8 @@
     ExecStart=/usr/bin/niri --session
   '';
 
-  home.packages = [pkgs.nerd-fonts.jetbrains-mono];
+  home.packages = [
+    pkgs.wl-mirror
+    pkgs.nerd-fonts.jetbrains-mono
+  ];
 }

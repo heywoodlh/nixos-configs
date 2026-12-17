@@ -133,6 +133,7 @@
 
   users.users.heywoodlh.extraGroups = ["tss"];
   environment.systemPackages = with pkgs; [
+    moonlight-qt
     sbctl
     tpm2-tools
   ];

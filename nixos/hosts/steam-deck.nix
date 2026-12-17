@@ -53,6 +53,7 @@ with lib; {
   heywoodlh = {
     nixos.steam-deck.enable = true;
     nixos.lancacheDns.enable = true;
+    nixos.printers.enable = false;
   };
 
   hardware.printers.ensurePrinters = lib.mkForce [];

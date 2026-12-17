@@ -36,6 +36,12 @@ in {
     type = bool;
   };
 
+  options.heywoodlh.nixos.printers.enable =
+    mkEnableOption "the office printer configuration in CUPS"
+    // {
+      default = true;
+    };
+
   config = let
     username = config.heywoodlh.defaults.user.name;
     userUid = config.heywoodlh.defaults.user.uid;

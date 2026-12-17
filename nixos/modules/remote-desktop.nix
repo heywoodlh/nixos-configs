@@ -202,6 +202,8 @@ in {
               ${pkgs.coreutils}/bin/rm -f "${sessionDir}"/wayland-* "${sessionDir}"/.ydotool_socket
             '');
             ExecStart = pkgs.writeShellScript "${user}-selkies" ''
+              # pam_systemd resets XDG_RUNTIME_DIR, so set the session dir after PAM has run.
+              export XDG_RUNTIME_DIR="${sessionDir}"
               ${optionalString (!cfg.headless.enable) waitForDesktop}
               SELKIES_BASIC_AUTH_PASSWORD=$(<"$CREDENTIALS_DIRECTORY/password")
               export SELKIES_BASIC_AUTH_PASSWORD
@@ -239,6 +241,8 @@ in {
             ExecStartPre = killWayvnc;
             ExecStopPost = killWayvnc;
             ExecStart = pkgs.writeShellScript "${user}-wayvnc" ''
+              # pam_systemd resets XDG_RUNTIME_DIR, so set the session dir after PAM has run.
+              export XDG_RUNTIME_DIR="${sessionDir}"
               key="$STATE_DIRECTORY/rsa.pem"
               [ -e "$key" ] || ${getExe pkgs.openssl} genrsa -traditional -out "$key" 4096
               cert="$STATE_DIRECTORY/tls-cert.pem"
@@ -280,6 +284,8 @@ in {
       systemd.services.${headlessService} = {
         description = "Umbriel session for ${user} inside the Selkies virtual display";
         wantedBy = ["multi-user.target"];
+        # The session retries until selkies publishes its socket; never rate-limit it.
+        startLimitIntervalSec = 0;
         after = [
           "selkies.service"
           "home-manager-${user}.service"
@@ -304,6 +310,8 @@ in {
           WorkingDirectory = homeDir;
           ExecStartPre = "${pkgs.coreutils}/bin/install -d -m 0700 ${sessionDir}";
           ExecStart = pkgs.writeShellScript "${user}-umbriel" ''
+            # pam_systemd resets XDG_RUNTIME_DIR, so set the session dir after PAM has run.
+            export XDG_RUNTIME_DIR="${sessionDir}"
             capture=""
             for _ in {1..600}; do
               for socket in "$XDG_RUNTIME_DIR"/wayland-*; do

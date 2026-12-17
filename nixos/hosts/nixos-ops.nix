@@ -89,7 +89,7 @@
 
       op="${myPkgs.op-wrapper}/bin/op-wrapper"
       opencode="${pkgs.opencode}/bin/opencode"
-      sudo="${pkgs.sudo}/bin/sudo"
+      sudo="${config.security.wrapperDir}/sudo"
       home="/home/ops"
       dir="$home/.config/opencode"
 

@@ -174,6 +174,8 @@
     cssScaling = true;
     mode = "webrtc";
     keyframeInterval = 2;
+    rateControlMode = "crf";
+    framerate = "30";
     headless.enable = true;
     passwordFile = "/home/heywoodlh/.config/remote-desktop/password";
   };

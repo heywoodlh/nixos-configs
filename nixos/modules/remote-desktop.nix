@@ -160,6 +160,14 @@ in {
       '';
       type = types.nullOr types.str;
     };
+    rateControlMode = mkOption {
+      default = null;
+      description = ''
+        Rate control handed to Selkies (`--rate-control-mode`). Upstream defaults to `cbr` at
+        8000 kbps, which starves large screen updates and leaves stale macroblocks on the client.
+      '';
+      type = types.nullOr (types.enum ["cbr" "crf"]);
+    };
     videoBitrate = mkOption {
       default = null;
       description = ''
@@ -252,6 +260,7 @@ in {
                 (optionalString (cfg.encoder != null) "--encoder=${cfg.encoder}")
                 (optionalString (cfg.framerate != null) "--framerate=${cfg.framerate}")
                 (optionalString (cfg.videoBitrate != null) "--video-bitrate=${cfg.videoBitrate}")
+                (optionalString (cfg.rateControlMode != null) "--rate-control-mode=${cfg.rateControlMode}")
                 (optionalString (cfg.keyframeInterval != null) "--keyframe-interval=${toString cfg.keyframeInterval}")
               ])}
             '';

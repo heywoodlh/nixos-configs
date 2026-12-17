@@ -243,6 +243,8 @@ in {
           gnome.gnome-keyring.enable = cfg.keyring;
           # iPhone usb support
           usbmuxd.enable = true;
+          # gdm-greeter and nixbld sit above 1000 by design; the warning is unavoidable noise.
+          userdbd.silenceHighSystemUsers = true;
           udev.extraRules =
             ''
               SUBSYSTEM=="usb", ENV{ID_DEBUG_APPLIANCE}=="android", GROUP="adbusers", MODE="0660"

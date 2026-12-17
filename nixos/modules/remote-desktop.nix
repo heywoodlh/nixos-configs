@@ -382,15 +382,18 @@ in {
               exit 0
             fi
             export WAYLAND_DISPLAY="$capture"
-            before="$(ls "$XDG_RUNTIME_DIR"/wayland-* 2>/dev/null)"
+            # Compare socket inodes, not names: a stale socket left by a killed
+            # compositor reuses the same name and would otherwise look unchanged.
+            before="$(${pkgs.coreutils}/bin/stat -c %i "$XDG_RUNTIME_DIR"/wayland-* 2>/dev/null | tr '\n' ' ')"
             rm -f "${displayFile}"
             ${umbriel} &
             pid=$!
             for _ in {1..300}; do
               for socket in "$XDG_RUNTIME_DIR"/wayland-*; do
                 [ -S "$socket" ] || continue
+                inode="$(${pkgs.coreutils}/bin/stat -c %i "$socket" 2>/dev/null)"
                 case " $before " in
-                  *" $socket "*) continue ;;
+                  *" $inode "*) continue ;;
                 esac
                 echo "''${socket##*/}" > "${displayFile}"
                 break 2

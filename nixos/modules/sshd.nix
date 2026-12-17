@@ -76,13 +76,37 @@ in {
       account required pam_unix.so
 
       auth required ${pkgs.duo-unix}/lib/security/pam_duo.so
-      auth sufficient pam_permit.so
 
       session required pam_env.so conffile=/etc/pam/environment readenv=0
       session required pam_unix.so
       session required pam_loginuid.so
       session optional ${pkgs.systemd}/lib/security/pam_systemd.so
     '';
+
+    # pam_duo reads /etc/duo/pam_duo.conf, which security.duosec only writes for login_duo
+    systemd.services.duo-pam-config = lib.mkIf cfg.duo {
+      wantedBy = ["sysinit.target"];
+      before = ["sshd.service"];
+      unitConfig.DefaultDependencies = false;
+      serviceConfig.Type = "oneshot";
+      script = ''
+        [ -s /root/duo.key ] || exit 0
+        install -d -m 0755 /etc/duo
+        umask 0077
+        cat > /etc/duo/pam_duo.conf <<EOF
+        [duo]
+        ikey=${config.security.duosec.integrationKey}
+        skey=$(cat /root/duo.key)
+        host=${config.security.duosec.host}
+        failmode=${config.security.duosec.failmode}
+        pushinfo=no
+        autopush=${if config.security.duosec.autopush then "yes" else "no"}
+        prompts=${toString config.security.duosec.prompts}
+        fallback_local_ip=no
+        EOF
+        chown root:root /etc/duo/pam_duo.conf
+      '';
+    };
     }
   ]);
 }

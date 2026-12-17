@@ -263,14 +263,14 @@ with lib; let
         "Super+Right" = "window-focus-right";
         "Super+Up" = "window-focus-up";
         "Super+Down" = "window-focus-down";
-        "Super+1" = "workspace-switch --index 1";
-        "Super+2" = "workspace-switch --index 2";
-        "Super+3" = "workspace-switch --index 3";
-        "Super+4" = "workspace-switch --index 4";
-        "Ctrl+Shift+1" = "column-move-to-workspace --index 1";
-        "Ctrl+Shift+2" = "column-move-to-workspace --index 2";
-        "Ctrl+Shift+3" = "column-move-to-workspace --index 3";
-        "Ctrl+Shift+4" = "column-move-to-workspace --index 4";
+        "Super+1" = "workspace-switch 1";
+        "Super+2" = "workspace-switch 2";
+        "Super+3" = "workspace-switch 3";
+        "Super+4" = "workspace-switch 4";
+        "Ctrl+Shift+1" = "column-move-to-workspace 1";
+        "Ctrl+Shift+2" = "column-move-to-workspace 2";
+        "Ctrl+Shift+3" = "column-move-to-workspace 3";
+        "Ctrl+Shift+4" = "column-move-to-workspace 4";
         "Super+bracketleft" = "window-focus-left";
         "Super+bracketright" = "window-focus-right";
         "Super+Page_Up" = "workspace-previous";
@@ -297,6 +297,12 @@ with lib; let
 
     window_rule = [
       {
+        match.app_id = "^librewolf$";
+        # Only the browser's own windows: attached dialogs keep floating.
+        match.is_dialog = false;
+        default_floating = false;
+      }
+      {
         match.title = "^(Authentication Required|Authenticate|Open File|Save File|File Upload|Save As|Open|Choose.*|Select.*)$";
         default_floating = true;
         default_focused = true;
@@ -305,6 +311,13 @@ with lib; let
         match.title = "^(Quick Access — 1Password)$";
         default_floating = true;
         default_focused = true;
+        default_pinned = true;
+      }
+      {
+        match.title = "^(Emoji Picker|1Password Emoji.*)$";
+        default_floating = true;
+        default_focused = true;
+        default_pinned = true;
       }
       {
         match.app_id = "^(1password|com[.]onepassword[.]1Password)$";
@@ -314,6 +327,10 @@ with lib; let
       {
         match.title = "^(Picture-in-Picture)$";
         default_floating = true;
+        default_floating_size_px = {
+          width = 480;
+          height = 270;
+        };
         default_position = {
           x = 20;
           y = 20;
@@ -477,5 +494,19 @@ in {
           output = cfg.outputs;
         };
       };
+
+    systemd.user.services.gnome-keyring-unlock = {
+      Unit.Description = "Unlock the login keyring in sessions that have no login password";
+      Service = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = pkgs.writeShellScript "unlock-login-keyring" ''
+          pass=$(cat "${homeDir}/.config/keyring/login.password" 2>/dev/null) || exit 0
+          [ -n "$pass" ] || exit 0
+          printf '%s' "$pass" | ${pkgs.gnome-keyring}/bin/gnome-keyring-daemon --unlock --components=secrets --replace
+        '';
+      };
+      Install.WantedBy = ["default.target"];
+    };
   };
 }

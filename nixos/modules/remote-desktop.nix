@@ -12,10 +12,16 @@ with lib; let
   runtimeDir = "/run/user/${toString cfg.uid}";
   hostname = "${config.networking.hostName}.barn-banana.ts.net";
   headlessService = "${user}-umbriel";
-  # Selkies' pixelflux creates a virtual Wayland compositor here; Umbriel runs
-  # nested inside it and publishes its own socket on the next free index.
-  selkiesDisplay = "wayland-1";
-  displayFile = "${runtimeDir}/umbriel-display";
+  # The headless stack gets a runtime dir of its own so its Wayland sockets can
+  # never collide with, or be picked up as, the seat session's. Audio and the
+  # session bus stay on the shared dir so the nested desktop keeps working.
+  sessionDir =
+    if cfg.headless.enable
+    then "${runtimeDir}/headless"
+    else runtimeDir;
+  # Selkies' pixelflux creates the capture compositor inside the session dir;
+  # Umbriel waits for whichever socket it publishes and nests under it.
+  displayFile = "${sessionDir}/umbriel-display";
   umbrielPackage = config.programs.umbriel.package.override {
     wlroots_0_20 = pkgs.wlroots_0_20.overrideAttrs (old: {
       patches = (old.patches or []) ++ [./patches/wlroots-wayland-shm-without-dmabuf.patch];
@@ -132,6 +138,51 @@ in {
       '';
       type = types.bool;
     };
+    mode = mkOption {
+      default = null;
+      description = ''
+        Streaming mode handed to Selkies (`--mode`): `webrtc` or `websockets`. Upstream defaults
+        to websockets, which routes video through MSE and is far less forgiving than WebRTC.
+      '';
+      type = types.nullOr (types.enum ["webrtc" "websockets"]);
+    };
+    encoder = mkOption {
+      default = null;
+      description = ''
+        Video encoder handed to Selkies (`--encoder`), e.g. `h264enc`, `h264enc-striped` or `jpeg`.
+      '';
+      type = types.nullOr types.str;
+    };
+    framerate = mkOption {
+      default = null;
+      description = ''
+        Selkies framerate range handed to `--framerate`, e.g. `30` or `30-60`.
+      '';
+      type = types.nullOr types.str;
+    };
+    rateControlMode = mkOption {
+      default = null;
+      description = ''
+        Rate control handed to Selkies (`--rate-control-mode`). Upstream defaults to `cbr` at
+        8000 kbps, which starves large screen updates and leaves stale macroblocks on the client.
+      '';
+      type = types.nullOr (types.enum ["cbr" "crf"]);
+    };
+    videoBitrate = mkOption {
+      default = null;
+      description = ''
+        Selkies video bitrate handed to `--video-bitrate`, in kbps.
+      '';
+      type = types.nullOr types.str;
+    };
+    keyframeInterval = mkOption {
+      default = null;
+      description = ''
+        Seconds between recovery keyframes. Selkies keeps an infinite GOP by default, so a
+        client that misses a reference frame shows stale regions until it reconnects.
+      '';
+      type = types.nullOr types.numbers.nonnegative;
+    };
     headless = {
       enable = mkOption {
         default = false;
@@ -170,8 +221,11 @@ in {
           unitConfig.ConditionPathExists = cfg.passwordFile;
           environment =
             {
-              XDG_RUNTIME_DIR = runtimeDir;
+              XDG_RUNTIME_DIR = sessionDir;
+              PIPEWIRE_RUNTIME_DIR = runtimeDir;
+              PULSE_SERVER = "unix:${runtimeDir}/pulse/native";
               DBUS_SESSION_BUS_ADDRESS = "unix:path=${runtimeDir}/bus";
+              PYTHONUNBUFFERED = "1";
               SELKIES_GAMEPAD_ENABLED = "false";
               SELKIES_PRINTING_ENABLED = "false";
               SELKIES_ADDR = "127.0.0.1" + optionalString (cfg.address != "127.0.0.1") ",${cfg.address}";
@@ -182,18 +236,33 @@ in {
             }
             // optionalAttrs cfg.headless.enable {
               SELKIES_WAYLAND = "true";
-              SELKIES_WAYLAND_SOCKET_INDEX = "1";
             };
           serviceConfig = {
             User = user;
             PAMName = "login";
             WorkingDirectory = homeDir;
             LoadCredential = "password:${cfg.passwordFile}";
+            ExecStartPre = optional cfg.headless.enable (pkgs.writeShellScript "selkies-session-dir" ''
+              ${pkgs.coreutils}/bin/install -d -m 0700 "${sessionDir}"
+              ${pkgs.coreutils}/bin/rm -f "${sessionDir}"/wayland-* "${sessionDir}"/.ydotool_socket
+            '');
             ExecStart = pkgs.writeShellScript "${user}-selkies" ''
+              # pam_systemd resets XDG_RUNTIME_DIR, so set the session dir after PAM has run.
+              export XDG_RUNTIME_DIR="${sessionDir}"
               ${optionalString (!cfg.headless.enable) waitForDesktop}
               SELKIES_BASIC_AUTH_PASSWORD=$(<"$CREDENTIALS_DIRECTORY/password")
               export SELKIES_BASIC_AUTH_PASSWORD
-              exec ${getExe selkies} --port=${toString cfg.selkiesPort} ${optionalString (!cfg.headless.enable) "--wayland=true --wayland-host-display=\"$WAYLAND_DISPLAY\""} --basic-auth-user=${user}
+              exec ${getExe selkies} ${concatStringsSep " " (filter (arg: arg != "") [
+                "--port=${toString cfg.selkiesPort}"
+                (optionalString (!cfg.headless.enable) "--wayland=true --wayland-host-display=\"$WAYLAND_DISPLAY\"")
+                "--basic-auth-user=${user}"
+                (optionalString (cfg.mode != null) "--mode=${cfg.mode}")
+                (optionalString (cfg.encoder != null) "--encoder=${cfg.encoder}")
+                (optionalString (cfg.framerate != null) "--framerate=${cfg.framerate}")
+                (optionalString (cfg.videoBitrate != null) "--video-bitrate=${cfg.videoBitrate}")
+                (optionalString (cfg.rateControlMode != null) "--rate-control-mode=${cfg.rateControlMode}")
+                (optionalString (cfg.keyframeInterval != null) "--keyframe-interval=${toString cfg.keyframeInterval}")
+              ])}
             '';
             Restart = "always";
             RestartSec = "5s";
@@ -210,7 +279,7 @@ in {
           requires = optional cfg.headless.enable "${headlessService}.service";
           unitConfig.ConditionPathExists = cfg.passwordFile;
           environment = {
-            XDG_RUNTIME_DIR = runtimeDir;
+            XDG_RUNTIME_DIR = sessionDir;
             SELKIES_PORT = toString cfg.selkiesPort;
             SELKIES_USER = user;
           };
@@ -227,6 +296,8 @@ in {
             ExecStartPre = killWayvnc;
             ExecStopPost = killWayvnc;
             ExecStart = pkgs.writeShellScript "${user}-wayvnc" ''
+              # pam_systemd resets XDG_RUNTIME_DIR, so set the session dir after PAM has run.
+              export XDG_RUNTIME_DIR="${sessionDir}"
               key="$STATE_DIRECTORY/rsa.pem"
               [ -e "$key" ] || ${getExe pkgs.openssl} genrsa -traditional -out "$key" 4096
               cert="$STATE_DIRECTORY/tls-cert.pem"
@@ -268,6 +339,8 @@ in {
       systemd.services.${headlessService} = {
         description = "Umbriel session for ${user} inside the Selkies virtual display";
         wantedBy = ["multi-user.target"];
+        # The session retries until selkies publishes its socket; never rate-limit it.
+        startLimitIntervalSec = 0;
         after = [
           "selkies.service"
           "home-manager-${user}.service"
@@ -276,10 +349,12 @@ in {
           "systemd-logind.service"
         ];
         requires = ["selkies.service"];
+        partOf = ["selkies.service"];
         environment = {
-          XDG_RUNTIME_DIR = runtimeDir;
+          XDG_RUNTIME_DIR = sessionDir;
+          PIPEWIRE_RUNTIME_DIR = runtimeDir;
+          PULSE_SERVER = "unix:${runtimeDir}/pulse/native";
           DBUS_SESSION_BUS_ADDRESS = "unix:path=${runtimeDir}/bus";
-          WAYLAND_DISPLAY = selkiesDisplay;
           XDG_SESSION_TYPE = "wayland";
           XDG_CURRENT_DESKTOP = "umbriel";
           WLR_RENDERER_FORCE_SOFTWARE = "1";
@@ -288,24 +363,37 @@ in {
           User = user;
           PAMName = "login";
           WorkingDirectory = homeDir;
+          ExecStartPre = "${pkgs.coreutils}/bin/install -d -m 0700 ${sessionDir}";
           ExecStart = pkgs.writeShellScript "${user}-umbriel" ''
-            for _ in {1..300}; do
-              [ -S "$XDG_RUNTIME_DIR/${selkiesDisplay}" ] && break
-              ${pkgs.coreutils}/bin/sleep 0.1
+            # pam_systemd resets XDG_RUNTIME_DIR, so set the session dir after PAM has run.
+            export XDG_RUNTIME_DIR="${sessionDir}"
+            capture=""
+            for _ in {1..600}; do
+              for socket in "$XDG_RUNTIME_DIR"/wayland-*; do
+                [ -S "$socket" ] || continue
+                capture="''${socket##*/}"
+                break 2
+              done
+              ${pkgs.coreutils}/bin/sleep 0.5
             done
-            if [ ! -S "$XDG_RUNTIME_DIR/${selkiesDisplay}" ]; then
-              echo "Selkies Wayland socket ${selkiesDisplay} never appeared" >&2
-              exit 1
+            if [ -z "$capture" ]; then
+              # Retried by Restart=always; a failed start must not abort a system switch.
+              echo "no capture compositor socket in $XDG_RUNTIME_DIR" >&2
+              exit 0
             fi
-            before="$(ls "$XDG_RUNTIME_DIR"/wayland-* 2>/dev/null)"
+            export WAYLAND_DISPLAY="$capture"
+            # Compare socket inodes, not names: a stale socket left by a killed
+            # compositor reuses the same name and would otherwise look unchanged.
+            before="$(${pkgs.coreutils}/bin/stat -c %i "$XDG_RUNTIME_DIR"/wayland-* 2>/dev/null | tr '\n' ' ')"
             rm -f "${displayFile}"
             ${umbriel} &
             pid=$!
             for _ in {1..300}; do
               for socket in "$XDG_RUNTIME_DIR"/wayland-*; do
                 [ -S "$socket" ] || continue
+                inode="$(${pkgs.coreutils}/bin/stat -c %i "$socket" 2>/dev/null)"
                 case " $before " in
-                  *" $socket "*) continue ;;
+                  *" $inode "*) continue ;;
                 esac
                 echo "''${socket##*/}" > "${displayFile}"
                 break 2

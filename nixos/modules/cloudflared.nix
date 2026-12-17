@@ -14,6 +14,9 @@ in {
   };
 
   config = mkIf cfg {
+    # oci-containers drives the system docker daemon, not the rootless one
+    virtualisation.docker.enable = mkDefault true;
+
     virtualisation.oci-containers = {
       backend = "docker";
       containers = {

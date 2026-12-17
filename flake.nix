@@ -555,6 +555,7 @@
         system = "x86_64-linux";
         bare = true;
       };
+      nixos-intel-nuc.system = "x86_64-linux";
       nixos-iso = {
         system = "x86_64-linux";
         bare = true;

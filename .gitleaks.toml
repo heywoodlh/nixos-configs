@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Duo integration key is a public application identifier, not a secret"
+regexTarget = "line"
+regexes = ['''ikey=DI677924DNVV70FMD1DA''']

@@ -95,6 +95,11 @@ in {
       description = "Enable the Noctalia lock screen, idle auto-lock and lock keybind.";
       type = types.bool;
     };
+    idleLock = mkOption {
+      default = true;
+      description = "Lock the screen after Noctalia's idle timeout.";
+      type = types.bool;
+    };
     idleScreenOff = mkOption {
       default = true;
       description = "Blank the display after Noctalia's idle screen-off timeout.";
@@ -218,7 +223,7 @@ in {
           behavior_order = ["lock" "screen-off"];
           behavior = {
             lock = {
-              enabled = cfg.lockScreen;
+              enabled = cfg.lockScreen && cfg.idleLock;
               timeout = 900;
               action = "lock";
             };

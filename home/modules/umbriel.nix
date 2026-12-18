@@ -115,6 +115,10 @@ with lib; let
 
     input = {
       keyboard.options = "caps:super";
+      cursor = {
+        hide_timeout_ms = 3000;
+        hide_when_typing = true;
+      };
       touchpad = {
         tap = true;
         tap_and_drag = false;

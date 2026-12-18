@@ -33,6 +33,7 @@ with lib; let
     inherit pkgs;
     nurpkgs = pkgs;
   };
+  firefoxAddons = pkgs.callPackage ../pkgs/firefox-addons {};
   hasStylix = config.stylix.enable or false;
   colors = config.lib.stylix.colors.withHashtag;
   userChrome = ''
@@ -270,17 +271,19 @@ in {
         };
         userChrome = mkIf hasStylix userChrome;
         userContent = mkIf hasStylix userContent;
-        extensions.packages = with nur-pkgs.repos.rycee.firefox-addons; [
-          darkreader
-          facebook-container
-          multi-account-containers
-          #mullvad # https://github.com/nix-community/nur-combined/blob/0b1bfae0cf152df7a77fe9f56beccf7fa450003e/repos/rycee/pkgs/firefox-addons/default.nix#L93-L107
-          #onepassword-password-manager <- install via Firefox extensions, seems to break when using nixpkgs' provided app
-          privacy-badger
-          stylus
-          ublock-origin
-          vimium
-        ];
+        extensions.packages =
+          (with nur-pkgs.repos.rycee.firefox-addons; [
+            darkreader
+            facebook-container
+            multi-account-containers
+            #mullvad # https://github.com/nix-community/nur-combined/blob/0b1bfae0cf152df7a77fe9f56beccf7fa450003e/repos/rycee/pkgs/firefox-addons/default.nix#L93-L107
+            onepassword-password-manager
+            privacy-badger
+            stylus
+            ublock-origin
+            vimium
+          ])
+          ++ [firefoxAddons.heywoodlh-container];
         settings =
           {
             "browser.compactmode.show" = true; # enable compact bar
@@ -289,6 +292,7 @@ in {
             "gfx.webrender.all" = true;
             "browser.startup.page" = 3; # restore previous session
             "extensions.autoDisableScopes" = 0; # enable auto-loading of extensions
+            "xpinstall.signatures.required" = false; # load self-built extensions
             "app.shield.optoutstudies.enabled" = false;
             "browser.bookmarks.restore_default_bookmarks" = false;
             "browser.bookmarks.showMobileBookmarks" = false;

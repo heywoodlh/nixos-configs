@@ -782,7 +782,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/defaults\.nix](/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/defaults.nix)
+ - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults.nix)
 
 
 
@@ -1158,7 +1158,7 @@ User for heywoodlh configuration\.
 submodule
 
 *Declared by:*
- - [/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/defaults\.nix](/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/defaults.nix)
+ - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults.nix)
 
 
 
@@ -1182,7 +1182,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/defaults\.nix](/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/defaults.nix)
+ - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults.nix)
 
 
 
@@ -1206,7 +1206,7 @@ absolute path
 ```
 
 *Declared by:*
- - [/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/defaults\.nix](/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/defaults.nix)
+ - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults.nix)
 
 
 
@@ -1230,7 +1230,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/defaults\.nix](/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/defaults.nix)
+ - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults.nix)
 
 
 
@@ -1254,7 +1254,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/defaults\.nix](/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/defaults.nix)
+ - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults.nix)
 
 
 
@@ -1278,7 +1278,7 @@ signed integer
 ```
 
 *Declared by:*
- - [/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/defaults\.nix](/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/defaults.nix)
+ - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults.nix)
 
 
 
@@ -1912,6 +1912,30 @@ false
 
 
 
+## heywoodlh\.home\.ghostty\.package
+
+
+
+Ghostty package to install; foreign-distro hosts point this at the system build\.
+
+
+
+*Type:*
+package
+
+
+
+*Default:*
+
+```nix
+pkgs.ghostty
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/ghostty\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/ghostty.nix)
+
+
+
 ## heywoodlh\.home\.ghostty\.command
 
 
@@ -1928,7 +1952,7 @@ string
 *Default:*
 
 ```nix
-"/nix/store/bggb8scg6i8k45i5cvqdlw1bljppf0sg-tmux/bin/tmux"
+"/nix/store/wvxp3kfinsy7745c1w7hxavfmdba89qm-tmux/bin/tmux"
 ```
 
 *Declared by:*
@@ -1976,7 +2000,7 @@ signed integer
 *Default:*
 
 ```nix
-16
+14
 ```
 
 *Declared by:*
@@ -2396,8 +2420,6 @@ attribute set
 
 ## heywoodlh\.home\.hermes\.environmentFiles
 
-
-
 Environment files to provide hermes services\.
 
 
@@ -2419,6 +2441,8 @@ list of string
 
 
 ## heywoodlh\.home\.hermes\.extraPlugins
+
+
 
 Extra plugins to pass to services\.hermes-agent\.extraPlugins\.
 
@@ -4137,7 +4161,8 @@ true
 
 
 
-Noctalia plugins to enable, as ` <author>/<plugin> ` ids\.
+Extra Noctalia plugins to enable, as ` <author>/<plugin> ` ids\. These are
+combined with the plugins the module always enables\.
 
 
 
@@ -4150,6 +4175,30 @@ list of string
 
 ```nix
 [ ]
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia.nix)
+
+
+
+## heywoodlh\.home\.noctalia\.runtime
+
+
+
+Noctalia package the session starts and calls over IPC\.
+
+
+
+*Type:*
+package
+
+
+
+*Default:*
+
+```nix
+config.programs.noctalia.package
 ```
 
 *Declared by:*
@@ -4555,6 +4604,62 @@ string
 
 
 
+## heywoodlh\.home\.stylix\.enable
+
+
+
+Whether to enable Stylix theming from home-manager\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/stylix\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/stylix.nix)
+
+
+
+## heywoodlh\.home\.stylix\.theme
+
+
+
+Stylix theme\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+"catppuccin-macchiato"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/stylix\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/stylix.nix)
+
+
+
 ## heywoodlh\.home\.syncthing
 
 
@@ -4773,8 +4878,6 @@ null
 
 ## heywoodlh\.home\.t3\.notifications\.ntfy\.url
 
-
-
 ntfy topic URL to publish notifications to\.
 
 
@@ -4876,6 +4979,8 @@ pkgs.umbriel
 
 
 ## heywoodlh\.home\.umbriel\.outputs
+
+
 
 Umbriel ` [output.<name>] ` sections, keyed by connector or monitor identity\.
 
@@ -5340,7 +5445,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/nix-llama\.nix](/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/nix-llama.nix)
+ - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama.nix)
 
 
 
@@ -5364,7 +5469,7 @@ one of “auto”, “none”, “cuda”, “rocm”, “vulkan”, “metal”
 ```
 
 *Declared by:*
- - [/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/nix-llama\.nix](/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/nix-llama.nix)
+ - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama.nix)
 
 
 
@@ -5388,7 +5493,7 @@ null
 ```
 
 *Declared by:*
- - [/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/nix-llama\.nix](/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/nix-llama.nix)
+ - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama.nix)
 
 
 
@@ -5412,7 +5517,7 @@ attribute set
 ```
 
 *Declared by:*
- - [/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/nix-llama\.nix](/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/nix-llama.nix)
+ - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama.nix)
 
 
 
@@ -5436,7 +5541,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/nix-llama\.nix](/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/nix-llama.nix)
+ - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama.nix)
 
 
 
@@ -5460,7 +5565,7 @@ null
 ```
 
 *Declared by:*
- - [/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/nix-llama\.nix](/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/nix-llama.nix)
+ - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama.nix)
 
 
 
@@ -5484,7 +5589,7 @@ true
 ```
 
 *Declared by:*
- - [/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/nix-llama\.nix](/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/nix-llama.nix)
+ - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama.nix)
 
 
 
@@ -5508,7 +5613,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/nix-llama\.nix](/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/nix-llama.nix)
+ - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama.nix)
 
 
 
@@ -5532,7 +5637,7 @@ positive integer, meaning >0
 ```
 
 *Declared by:*
- - [/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/nix-llama\.nix](/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/nix-llama.nix)
+ - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama.nix)
 
 
 
@@ -5556,7 +5661,7 @@ Port nix-llama listens on\.
 ```
 
 *Declared by:*
- - [/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/nix-llama\.nix](/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/nix-llama.nix)
+ - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama.nix)
 
 
 
@@ -6979,6 +7084,38 @@ string
 
 
 
+## heywoodlh\.nixos\.printers\.enable
+
+
+
+Whether to enable the office printer configuration in CUPS\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/workstation\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/workstation.nix)
+
+
+
 ## heywoodlh\.nixos\.remote-desktop\.enable
 
 
@@ -7052,6 +7189,54 @@ false
 
 
 
+## heywoodlh\.nixos\.remote-desktop\.encoder
+
+
+
+Video encoder handed to Selkies (` --encoder `), e\.g\. ` h264enc `, ` h264enc-striped ` or ` jpeg `\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop.nix)
+
+
+
+## heywoodlh\.nixos\.remote-desktop\.framerate
+
+
+
+Selkies framerate range handed to ` --framerate `, e\.g\. ` 30 ` or ` 30-60 `\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop.nix)
+
+
+
 ## heywoodlh\.nixos\.remote-desktop\.headless\.enable
 
 
@@ -7076,6 +7261,56 @@ false
 
 
 
+## heywoodlh\.nixos\.remote-desktop\.keyframeInterval
+
+
+
+Seconds between recovery keyframes\. Selkies keeps an infinite GOP by default, so a
+client that misses a reference frame shows stale regions until it reconnects\.
+
+
+
+*Type:*
+null or (nonnegative integer or floating point number, meaning >=0)
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop.nix)
+
+
+
+## heywoodlh\.nixos\.remote-desktop\.mode
+
+
+
+Streaming mode handed to Selkies (` --mode `): ` webrtc ` or ` websockets `\. Upstream defaults
+to websockets, which routes video through MSE and is far less forgiving than WebRTC\.
+
+
+
+*Type:*
+null or one of “webrtc”, “websockets”
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop.nix)
+
+
+
 ## heywoodlh\.nixos\.remote-desktop\.passwordFile
 
 
@@ -7093,6 +7328,29 @@ string
 
 ```nix
 "/opt/remote-desktop/password"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop.nix)
+
+
+
+## heywoodlh\.nixos\.remote-desktop\.rateControlMode
+
+Rate control handed to Selkies (` --rate-control-mode `)\. Upstream defaults to ` cbr ` at
+8000 kbps, which starves large screen updates and leaves stale macroblocks on the client\.
+
+
+
+*Type:*
+null or one of “cbr”, “crf”
+
+
+
+*Default:*
+
+```nix
+null
 ```
 
 *Declared by:*
@@ -7165,6 +7423,30 @@ string
 
 ```nix
 config.heywoodlh.defaults.user.name
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop.nix)
+
+
+
+## heywoodlh\.nixos\.remote-desktop\.videoBitrate
+
+
+
+Selkies video bitrate handed to ` --video-bitrate `, in kbps\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
 ```
 
 *Declared by:*
@@ -7318,6 +7600,8 @@ submodule
 
 
 ## heywoodlh\.nixos\.spotify-soloist\.ports\.from
+
+
 
 First TCP port of the allowed range\.
 
@@ -8041,7 +8325,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/sshd\.nix](/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/sshd.nix)
+ - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/sshd\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/sshd.nix)
 
 
 
@@ -8137,7 +8421,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/stylix\.nix](/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/stylix.nix)
+ - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/stylix\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/stylix.nix)
 
 
 
@@ -8161,7 +8445,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/stylix\.nix](/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/stylix.nix)
+ - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/stylix\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/stylix.nix)
 
 
 
@@ -8185,7 +8469,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/stylix\.nix](/nix/store/743qac9rlixnwxvl84qvcvmjlyaz64hv-source/base/stylix.nix)
+ - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/stylix\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/stylix.nix)
 
 
 

@@ -7,6 +7,7 @@
     ../linux.nix
     ../desktop.nix
     ../linux/desktop.nix
+    ../roles/kiwix.nix
   ];
 
   home = {

@@ -169,6 +169,8 @@
   };
   heywoodlh.cloudflared = true;
 
+  home-manager.users.heywoodlh.imports = [../../home/roles/kiwix.nix];
+
   # Bluetooth Xbox pads bind to hid-microsoft, so udev only tags them as keyboards and SDL skips them.
   services.udev.extraRules = ''
     SUBSYSTEM=="input", ATTRS{name}=="Xbox Wireless Controller", ENV{ID_INPUT_JOYSTICK}="1"

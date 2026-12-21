@@ -173,6 +173,21 @@
 - Do not force HTTPS redirects on endpoints the user expects to stay plain
   HTTP.
 
+## Least privilege
+
+- Every application declares its own `ServiceAccount`. Grant it only the RBAC
+  it needs, and set `automountServiceAccountToken: false` when it never calls
+  the API.
+- Every application declares a `NetworkPolicy` that admits only the traffic its
+  consumers send. A Tailnet-exposed app admits the `tailscale` namespace on its
+  container port; a proxy-fronted app admits only the proxy.
+- Containers run as non-root whenever the image allows it: `securityContext`
+  with `runAsNonRoot`, `runAsUser`/`runAsGroup`, `allowPrivilegeEscalation:
+  false` and `seccompProfile: RuntimeDefault`.
+- General-purpose applications belong in the `default` namespace. A dedicated
+  namespace is for an app that owns a datastore, secrets, or its own blast
+  radius.
+
 ## Validation and submission
 
 - Validate before pushing: `nix-instantiate --parse` on edited Nix files,

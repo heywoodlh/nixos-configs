@@ -248,7 +248,9 @@
     set -g pane-border-lines heavy
     set -g pane-border-style "fg=colour237"
     set -g pane-active-border-style "fg=colour110"
-    set -g pane-border-indicators colour
+    set -g pane-border-indicators off
+    set -g pane-border-status top
+    set -g pane-border-format ""
 
     bind h select-pane -L
     bind j select-pane -D

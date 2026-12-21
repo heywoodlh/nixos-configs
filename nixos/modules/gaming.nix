@@ -504,6 +504,17 @@ in {
         })
       ];
 
+      # xdg-autostart turns the Steam entry above into app-Steam@autostart.service.
+      home.file = mkIf cfg.console {
+        ".config/systemd/user/app-Steam@autostart.service.d/override.conf".text = ''
+          [Service]
+          ExecStop=${config.programs.steam.package}/bin/steam -shutdown
+          TimeoutStopSec=120
+          KillMode=mixed
+          SendSIGKILL=no
+        '';
+      };
+
       systemd.user.services.ydotoold = {
         Unit = {
           Description = "ydotool daemon";

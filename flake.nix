@@ -343,6 +343,7 @@
         ./nixos/modules/spotifyd.nix
         ./nixos/modules/spotify-soloist.nix
         ./nixos/modules/nvidia-patch.nix
+        ./nixos/modules/nvidia-hang-watchdog.nix
         ./nixos/modules/gaming.nix
         ./nixos/modules/cachyos-kernel.nix
         ./nixos/modules/steam-deck.nix

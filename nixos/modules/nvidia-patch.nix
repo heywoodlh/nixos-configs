@@ -1,23 +1,29 @@
-{ pkgs, config, lib, nvidia-patch, nixpkgs, nixpkgs-nvidia, ... }:
-
-with lib;
-
-let
+{
+  pkgs,
+  config,
+  lib,
+  nvidia-patch,
+  nixpkgs-nvidia,
+  ...
+}:
+with lib; let
   cfg = config.heywoodlh.nixos.nvidia-patch;
   system = pkgs.stdenv.hostPlatform.system;
   pkgs-nvidia = import nixpkgs-nvidia {
     inherit system;
     config.allowUnfree = true;
-    overlays = [ nvidia-patch.overlays.default ];
+    overlays = [nvidia-patch.overlays.default];
   };
   # possible versions for the package here: https://github.com/NixOS/nixpkgs/blob/master/pkgs/os-specific/linux/nvidia-x11/default.nix
   targetPkg = config.boot.kernelPackages.nvidiaPackages.stable;
-  pkgAfterFbc = if builtins.hasAttr targetPkg.version pkgs-nvidia.nvidia-patch-list.fbc
-                then pkgs-nvidia.nvidia-patch.patch-fbc targetPkg
-                else targetPkg;
-  finalPkg   = if builtins.hasAttr targetPkg.version pkgs-nvidia.nvidia-patch-list.nvenc
-                then pkgs-nvidia.nvidia-patch.patch-nvenc pkgAfterFbc
-                else pkgAfterFbc;
+  pkgAfterFbc =
+    if builtins.hasAttr targetPkg.version pkgs-nvidia.nvidia-patch-list.fbc
+    then pkgs-nvidia.nvidia-patch.patch-fbc targetPkg
+    else targetPkg;
+  finalPkg =
+    if builtins.hasAttr targetPkg.version pkgs-nvidia.nvidia-patch-list.nvenc
+    then pkgs-nvidia.nvidia-patch.patch-nvenc pkgAfterFbc
+    else pkgAfterFbc;
 in {
   options.heywoodlh.nixos.nvidia-patch = mkOption {
     default = false;
@@ -29,6 +35,7 @@ in {
 
   config = mkIf cfg {
     heywoodlh.nixos.cachyos-kernel.enable = true;
+    heywoodlh.nixos.nvidia-hang-watchdog.enable = mkDefault true;
     hardware.graphics = {
       enable = true;
     };

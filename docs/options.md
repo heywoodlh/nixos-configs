@@ -6946,6 +6946,154 @@ string
 
 
 
+## heywoodlh\.nixos\.nvidia-hang-watchdog\.enable
+
+
+
+Reboot the host after the NVIDIA driver wedges on its RM API lock,
+which otherwise leaves the graphical session in D state until a
+physical power cycle\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/nvidia-hang-watchdog\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/nvidia-hang-watchdog.nix)
+
+
+
+## heywoodlh\.nixos\.nvidia-hang-watchdog\.interval
+
+
+
+How often to scan for tasks blocked inside the NVIDIA driver\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+"1min"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/nvidia-hang-watchdog\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/nvidia-hang-watchdog.nix)
+
+
+
+## heywoodlh\.nixos\.nvidia-hang-watchdog\.panicOnHungTask
+
+
+
+Panic when a task stays uninterruptible past the hung-task timeout,
+so the host reboots itself even when userland can no longer run\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/nvidia-hang-watchdog\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/nvidia-hang-watchdog.nix)
+
+
+
+## heywoodlh\.nixos\.nvidia-hang-watchdog\.panicOnOops
+
+
+
+Treat a kernel Oops as fatal\. An Oops in the NVIDIA driver has left
+the RM API lock held, which no recovery short of a reboot survives\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/nvidia-hang-watchdog\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/nvidia-hang-watchdog.nix)
+
+
+
+## heywoodlh\.nixos\.nvidia-hang-watchdog\.rebootAfterChecks
+
+
+
+Consecutive scans that must observe a wedged task before rebooting\.
+
+
+
+*Type:*
+signed integer
+
+
+
+*Default:*
+
+```nix
+5
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/nvidia-hang-watchdog\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/nvidia-hang-watchdog.nix)
+
+
+
+## heywoodlh\.nixos\.nvidia-hang-watchdog\.rebootDelay
+
+
+
+Seconds the kernel waits after a panic before rebooting\.
+
+
+
+*Type:*
+signed integer
+
+
+
+*Default:*
+
+```nix
+10
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/nvidia-hang-watchdog\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/nvidia-hang-watchdog.nix)
+
+
+
 ## heywoodlh\.nixos\.nvidia-patch
 
 

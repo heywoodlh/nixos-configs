@@ -178,9 +178,11 @@
 - Every application declares its own `ServiceAccount`. Grant it only the RBAC
   it needs, and set `automountServiceAccountToken: false` when it never calls
   the API.
-- Every application declares a `NetworkPolicy` that admits only the traffic its
-  consumers send. A Tailnet-exposed app admits the `tailscale` namespace on its
-  container port; a proxy-fronted app admits only the proxy.
+- Every application declares a `NetworkPolicy` that admits every consumer of
+  the workload: `tailscale` for a Tailnet hostname, `cloudflared` for a
+  Cloudflare tunnel, the gateway namespace for a proxy-fronted app. Gate on the
+  container port, never the Service port, because kube-proxy rewrites the
+  Service port before the policy sees the packet.
 - Containers run as `1000:1000` wherever the image allows a non-root user:
   `securityContext` with `runAsNonRoot`, `runAsUser`/`runAsGroup`,
   `allowPrivilegeEscalation: false` and `seccompProfile: RuntimeDefault`. Match

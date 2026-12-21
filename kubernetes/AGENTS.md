@@ -181,9 +181,10 @@
 - Every application declares a `NetworkPolicy` that admits only the traffic its
   consumers send. A Tailnet-exposed app admits the `tailscale` namespace on its
   container port; a proxy-fronted app admits only the proxy.
-- Containers run as non-root whenever the image allows it: `securityContext`
-  with `runAsNonRoot`, `runAsUser`/`runAsGroup`, `allowPrivilegeEscalation:
-  false` and `seccompProfile: RuntimeDefault`.
+- Containers run as `1000:1000` wherever the image allows a non-root user:
+  `securityContext` with `runAsNonRoot`, `runAsUser`/`runAsGroup`,
+  `allowPrivilegeEscalation: false` and `seccompProfile: RuntimeDefault`. Match
+  the hostPath ownership to it.
 - General-purpose applications belong in the `default` namespace. A dedicated
   namespace is for an app that owns a datastore, secrets, or its own blast
   radius.

@@ -34,9 +34,9 @@ Comments should be limited to one line. If multi-line comments are required, sho
 - `kubernetes`: Kubernetes templates and deployment variables. CI renders the
   manifests and applies them directly; nothing is committed to `main`. See
   `kubernetes/AGENTS.md`. Every deployment carries a dedicated `ServiceAccount`
-  and a least-privilege `NetworkPolicy`, runs its containers as non-root where
-  the image allows it, and general-purpose applications live in the `default`
-  namespace.
+  and a least-privilege `NetworkPolicy`, runs its containers as non-root
+  `1000:1000` where the image allows it, and general-purpose applications live
+  in the `default` namespace.
 
 ## `flake.nix` policy
 

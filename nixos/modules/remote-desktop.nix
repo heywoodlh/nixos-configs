@@ -410,8 +410,8 @@ in {
       home-manager.users.${user} = {
         heywoodlh.home.umbriel.enable = true;
         heywoodlh.home.noctalia = {
-          lockScreen = false;
-          idleScreenOff = false;
+          idleLock = mkDefault false;
+          idleScreenOff = mkDefault false;
         };
         heywoodlh.home.keyring.autoUnlock = true;
       };

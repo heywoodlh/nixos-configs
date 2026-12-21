@@ -133,6 +133,7 @@
 
   users.users.heywoodlh.extraGroups = ["tss"];
   environment.systemPackages = with pkgs; [
+    moonlight-qt
     sbctl
     tpm2-tools
   ];
@@ -168,6 +169,14 @@
   };
   heywoodlh.cloudflared = true;
 
+  home-manager.users.heywoodlh.imports = [../../home/roles/kiwix.nix];
+
+  # Bluetooth Xbox pads bind to hid-microsoft, so udev only tags them as keyboards and SDL skips them.
+  services.udev.extraRules = ''
+    SUBSYSTEM=="input", ATTRS{name}=="Xbox Wireless Controller", ENV{ID_INPUT_JOYSTICK}="1"
+    SUBSYSTEM=="hidraw", KERNELS=="0005:045E:*", GROUP="input", MODE="0660"
+  '';
+
   heywoodlh.nixos.remote-desktop = {
     enable = true;
     address = "100.88.18.11";
@@ -176,5 +185,6 @@
     headless.enable = true;
     passwordFile = "/home/heywoodlh/.config/remote-desktop/password";
   };
+  home-manager.users.heywoodlh.heywoodlh.home.noctalia.idleLock = true;
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [8082];
 }

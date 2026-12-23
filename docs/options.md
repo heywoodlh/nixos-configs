@@ -8501,6 +8501,79 @@ false
 
 
 
+## heywoodlh\.sshd\.cloudflare\.enable
+
+
+
+Accept Cloudflare Access short-lived certificates from the browser SSH terminal\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/sshd\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/sshd.nix)
+
+
+
+## heywoodlh\.sshd\.cloudflare\.ca
+
+
+
+Cloudflare SSH CA public key for the Access application, from Zero Trust → Access
+controls → Service credentials → SSH\.
+
+
+
+*Type:*
+null or strings concatenated with “\\n”
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/sshd\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/sshd.nix)
+
+
+
+## heywoodlh\.sshd\.cloudflare\.tmuxSession
+
+
+
+Put browser logins straight into this tmux session, creating it when it is absent\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/sshd\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/sshd.nix)
+
+
+
 ## heywoodlh\.sshd\.duo
 
 

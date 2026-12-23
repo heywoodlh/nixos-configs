@@ -2,6 +2,9 @@
 useDefault = true
 
 [allowlist]
-description = "Duo integration key is a public application identifier, not a secret"
+description = "Duo integration key and the Cloudflare SSH CAs are public identifiers, not secrets"
 regexTarget = "line"
-regexes = ['''ikey=DI677924DNVV70FMD1DA''']
+regexes = [
+  '''DI677924DNVV70FMD1DA''',
+  '''open-ssh-ca@cloudflareaccess.org''',
+]

@@ -19,7 +19,7 @@ metadata:
   annotations:
     tailscale.com/expose: "true"
     tailscale.com/hostname: "todo"
-    tailscale.com/tags: "tag:http"
+    tailscale.com/tags: "tag:http,tag:dav"
 spec:
   type: ClusterIP
   ports:
@@ -75,8 +75,6 @@ spec:
               containerPort: 8080
               protocol: TCP
           env:
-            - name: OPENTODO_BASE_URL
-              value: "http://todo.barn-banana.ts.net"
             - name: OPENTODO_PORT
               value: "8080"
           volumeMounts:

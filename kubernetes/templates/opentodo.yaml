@@ -19,7 +19,7 @@ metadata:
   annotations:
     tailscale.com/expose: "true"
     tailscale.com/hostname: "todo"
-    tailscale.com/tags: "tag:http,tag:dav"
+    tailscale.com/tags: "tag:http"
 spec:
   type: ClusterIP
   ports:

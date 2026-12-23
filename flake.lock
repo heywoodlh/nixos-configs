@@ -1837,11 +1837,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793826852,
-        "narHash": "sha256-O/lMUHZtFxi+QTAW7dvL/e0G2GC5VoBvpF9/sjjXGkk=",
+        "lastModified": 1798051882,
+        "narHash": "sha256-Yvt8YQh8MNgzKc8zeCJjrWfHVWBYOPga2YtvUzcjxy4=",
         "owner": "heywoodlh",
         "repo": "search-tui",
-        "rev": "be17cda6f12a164b4382942fa942cdbaf611f95a",
+        "rev": "06ffcbb0e78ccc7d25124a58f29e6fee6dcab017",
         "type": "github"
       },
       "original": {

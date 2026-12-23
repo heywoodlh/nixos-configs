@@ -987,6 +987,14 @@
           webui_image = "ghcr.io/open-webui/open-webui:0.11.0";
           hostfolder = "/media/data-ssd/open-webui";
         };
+        opentodo = mkKubeDrv "opentodo" {
+          src = ./templates/opentodo.yaml;
+          namespace = "default";
+          image = "ghcr.io/opentodoapp/opentodo:1.25.2@sha256:b8d5ffae627264ea9026a5b36f270a077a8961bc1f2463847653e6533a7156aa";
+          nodename = "homelab";
+          hostfolder = "/media/data-ssd/opentodo";
+          replicas = 1;
+        };
         palworld = mkKubeDrv "palworld" {
           src = ./templates/palworld.yaml;
           namespace = "palworld";

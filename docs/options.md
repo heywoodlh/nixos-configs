@@ -782,7 +782,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults.nix)
+ - [/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/defaults\.nix](/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/defaults.nix)
 
 
 
@@ -1158,7 +1158,7 @@ User for heywoodlh configuration\.
 submodule
 
 *Declared by:*
- - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults.nix)
+ - [/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/defaults\.nix](/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/defaults.nix)
 
 
 
@@ -1182,7 +1182,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults.nix)
+ - [/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/defaults\.nix](/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/defaults.nix)
 
 
 
@@ -1206,7 +1206,7 @@ absolute path
 ```
 
 *Declared by:*
- - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults.nix)
+ - [/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/defaults\.nix](/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/defaults.nix)
 
 
 
@@ -1230,7 +1230,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults.nix)
+ - [/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/defaults\.nix](/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/defaults.nix)
 
 
 
@@ -1254,7 +1254,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults.nix)
+ - [/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/defaults\.nix](/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/defaults.nix)
 
 
 
@@ -1278,7 +1278,7 @@ signed integer
 ```
 
 *Declared by:*
- - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/defaults.nix)
+ - [/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/defaults\.nix](/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/defaults.nix)
 
 
 
@@ -1952,7 +1952,7 @@ string
 *Default:*
 
 ```nix
-"/nix/store/wvxp3kfinsy7745c1w7hxavfmdba89qm-tmux/bin/tmux"
+"/nix/store/q46g0cnzsgzzjrcvi2j45smrpjpmxmdf-tmux/bin/tmux"
 ```
 
 *Declared by:*
@@ -4085,6 +4085,30 @@ string
 
 
 
+## heywoodlh\.home\.noctalia\.idleLock
+
+
+
+Lock the screen after Noctalia’s idle timeout\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia.nix)
+
+
+
 ## heywoodlh\.home\.noctalia\.idleScreenOff
 
 
@@ -4854,8 +4878,6 @@ positive integer, meaning >0
 
 ## heywoodlh\.home\.t3\.notifications\.ntfy\.tokenFile
 
-
-
 Optional file containing an ntfy access token for a protected topic\.
 
 
@@ -4877,6 +4899,8 @@ null
 
 
 ## heywoodlh\.home\.t3\.notifications\.ntfy\.url
+
+
 
 ntfy topic URL to publish notifications to\.
 
@@ -5445,7 +5469,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama.nix)
+ - [/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/nix-llama\.nix](/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/nix-llama.nix)
 
 
 
@@ -5469,7 +5493,7 @@ one of “auto”, “none”, “cuda”, “rocm”, “vulkan”, “metal”
 ```
 
 *Declared by:*
- - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama.nix)
+ - [/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/nix-llama\.nix](/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/nix-llama.nix)
 
 
 
@@ -5493,7 +5517,7 @@ null
 ```
 
 *Declared by:*
- - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama.nix)
+ - [/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/nix-llama\.nix](/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/nix-llama.nix)
 
 
 
@@ -5517,7 +5541,7 @@ attribute set
 ```
 
 *Declared by:*
- - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama.nix)
+ - [/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/nix-llama\.nix](/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/nix-llama.nix)
 
 
 
@@ -5541,7 +5565,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama.nix)
+ - [/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/nix-llama\.nix](/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/nix-llama.nix)
 
 
 
@@ -5565,7 +5589,7 @@ null
 ```
 
 *Declared by:*
- - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama.nix)
+ - [/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/nix-llama\.nix](/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/nix-llama.nix)
 
 
 
@@ -5589,7 +5613,7 @@ true
 ```
 
 *Declared by:*
- - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama.nix)
+ - [/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/nix-llama\.nix](/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/nix-llama.nix)
 
 
 
@@ -5613,7 +5637,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama.nix)
+ - [/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/nix-llama\.nix](/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/nix-llama.nix)
 
 
 
@@ -5637,7 +5661,7 @@ positive integer, meaning >0
 ```
 
 *Declared by:*
- - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama.nix)
+ - [/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/nix-llama\.nix](/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/nix-llama.nix)
 
 
 
@@ -5661,7 +5685,7 @@ Port nix-llama listens on\.
 ```
 
 *Declared by:*
- - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/nix-llama.nix)
+ - [/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/nix-llama\.nix](/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/nix-llama.nix)
 
 
 
@@ -7461,8 +7485,6 @@ null
 
 ## heywoodlh\.nixos\.remote-desktop\.passwordFile
 
-
-
 File containing the VNC and Selkies basic-auth password\.
 
 
@@ -7484,6 +7506,8 @@ string
 
 
 ## heywoodlh\.nixos\.remote-desktop\.rateControlMode
+
+
 
 Rate control handed to Selkies (` --rate-control-mode `)\. Upstream defaults to ` cbr ` at
 8000 kbps, which starves large screen updates and leaves stale macroblocks on the client\.
@@ -8473,7 +8497,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/sshd\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/sshd.nix)
+ - [/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/sshd\.nix](/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/sshd.nix)
 
 
 
@@ -8569,7 +8593,7 @@ false
 ```
 
 *Declared by:*
- - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/stylix\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/stylix.nix)
+ - [/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/stylix\.nix](/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/stylix.nix)
 
 
 
@@ -8593,7 +8617,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/stylix\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/stylix.nix)
+ - [/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/stylix\.nix](/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/stylix.nix)
 
 
 
@@ -8617,7 +8641,7 @@ string
 ```
 
 *Declared by:*
- - [/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/stylix\.nix](/nix/store/zz4bbvc55412xmy9ry9rq0d4x00njym7-source/base/stylix.nix)
+ - [/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/stylix\.nix](/nix/store/dd89axm538b3s5r3ws802yg7j14fhr9g-source/base/stylix.nix)
 
 
 

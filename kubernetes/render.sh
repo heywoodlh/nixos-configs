@@ -48,6 +48,7 @@ applications=(
   "nomad"
   "ntfy"
   "nuclei"
+  "opentodo"
   "pinchflat"
   "priority-classes"
   "prometheus"

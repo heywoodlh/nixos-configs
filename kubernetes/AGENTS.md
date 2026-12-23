@@ -173,6 +173,23 @@
 - Do not force HTTPS redirects on endpoints the user expects to stay plain
   HTTP.
 
+## Least privilege
+
+- Every application declares its own `ServiceAccount`. Grant it only the RBAC
+  it needs, and set `automountServiceAccountToken: false` when it never calls
+  the API.
+- Every application declares a `NetworkPolicy` that admits only the `tailscale`
+  namespace (for the Tailnet hostname) and the `cloudflared` namespace. Gate on
+  the container port, never the Service port, because kube-proxy rewrites the
+  Service port before the policy sees the packet.
+- Containers run as `1000:1000` wherever the image allows a non-root user:
+  `securityContext` with `runAsNonRoot`, `runAsUser`/`runAsGroup`,
+  `allowPrivilegeEscalation: false` and `seccompProfile: RuntimeDefault`. Match
+  the hostPath ownership to it.
+- General-purpose applications belong in the `default` namespace. A dedicated
+  namespace is for an app that owns a datastore, secrets, or its own blast
+  radius.
+
 ## Validation and submission
 
 - Validate before pushing: `nix-instantiate --parse` on edited Nix files,

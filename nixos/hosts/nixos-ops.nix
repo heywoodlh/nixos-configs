@@ -193,7 +193,10 @@
           default = "z-ai/glm-5.3-flash";
           provider = "OpenRouter";
         };
-        environmentFiles = ["/home/ops/.hermes.env"];
+        environmentFiles = [
+          "/home/ops/.hermes.env"
+          "/home/ops/.config/opentodo/env"
+        ];
         extraPlugins = [
           (pkgs.runCommand "claude-subscription-directsdk" {} ''
             cp -r ${pkgs.fetchFromGitHub {
@@ -204,7 +207,15 @@
             }}/claude-subscription-directsdk $out
           '')
         ];
-        settings.dashboard.public_url = "https://hermes.heywoodlh.io";
+        settings = {
+          dashboard.public_url = "https://hermes.heywoodlh.io";
+          mcp_servers.opentodo = {
+            url = "http://todo.barn-banana.ts.net/mcp";
+            headers.Authorization = "Bearer \${MCP_OPENTODO_API_KEY}";
+            connect_timeout = 60;
+            enabled = true;
+          };
+        };
       };
       t3 = {
         enable = true;
@@ -217,5 +228,15 @@
         };
       };
     };
+    # OpenTodo MCP server: the URL entry serves T3 Code's native agent drivers
+    # (Claude, Codex); the ACP Hermes provider gets the same server from
+    # heywoodlh.home.hermes.settings above. The token comes from
+    # /home/ops/.config/opentodo/env, loaded below so ${MCP_OPENTODO_API_KEY}
+    # resolves in settings.json.
+    programs.t3code.userSettings.mcpServers.opentodo = {
+      url = "http://todo.barn-banana.ts.net/mcp";
+      headers.Authorization = "Bearer \${MCP_OPENTODO_API_KEY}";
+    };
+    systemd.user.services.t3code.Service.EnvironmentFile = ["-/home/ops/.config/opentodo/env"];
   };
 }

@@ -21,7 +21,7 @@ with lib; let
   dmenu = "${noctaliaBin} dmenu";
   onepasswordToggle = pkgs.writeShellScriptBin "1password-toggle.sh" ''
     # Check if 1password is running
-    ps aux | grep -i 1password | grep -iq silent || ${onepasswordCfg.wrapper}/bin/1password-gui-wrapper --silent --ozone-platform-hint=wayland
+    ps aux | grep -i 1password | grep -iq silent || ${onepasswordCfg.wrapper}/bin/1password-gui-wrapper --silent
 
     # Open 1password quick access
     ${onepasswordCfg.wrapper}/bin/1password-gui-wrapper --quick-access

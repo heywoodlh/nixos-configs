@@ -11,6 +11,15 @@ with lib.types; let
     ${pkgs._1password-cli}/bin/op account add
   '';
   stdenv = pkgs.stdenv;
+  # X11 keeps key repeat server-side, so a window destroyed mid-keystroke cannot leave a stuck repeat (niri#4826).
+  launch = optionalString stdenv.hostPlatform.isLinux ''
+    if ${pkgs.xdpyinfo}/bin/xdpyinfo >/dev/null 2>&1; then
+      exec ${cfg.package}/bin/1password --ozone-platform=x11 ${cfg.extraArgs} "$@"
+    fi
+    if [ -n "''${WAYLAND_DISPLAY:-}" ]; then
+      exec ${cfg.package}/bin/1password --ozone-platform=wayland ${cfg.extraArgs} "$@"
+    fi
+  '';
 in {
   options = {
     heywoodlh.home.onepassword = {
@@ -44,7 +53,8 @@ in {
       };
       wrapper = mkOption {
         default = pkgs.writeShellScriptBin "1password-gui-wrapper" ''
-          ${cfg.package}/bin/1password ${cfg.extraArgs} $@
+          ${launch}
+          exec ${cfg.package}/bin/1password ${cfg.extraArgs} "$@"
         '';
         description = ''
           1Password GUI wrapper to reference throughout heywoodlh configurations.

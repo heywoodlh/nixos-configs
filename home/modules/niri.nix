@@ -19,6 +19,13 @@ with lib; let
   noctaliaMsg = "${noctaliaBin} msg";
   dmenu = "${noctaliaBin} dmenu";
   lockCmd = "${noctaliaMsg} session lock";
+  # niri spawns xwayland-satellite without -ac, so Xwayland refuses every client; 1Password runs on X11.
+  xwaylandSatellite = pkgs.writeShellScriptBin "xwayland-satellite" ''
+    if [ -x /usr/bin/xwayland-satellite ]; then
+      exec /usr/bin/xwayland-satellite -ac "$@"
+    fi
+    exec ${pkgs.xwayland-satellite}/bin/xwayland-satellite -ac "$@"
+  '';
   waitForChordRelease = pkgs.writers.writePython3 "wait-for-chord-release" {} ''
     import fcntl
     import glob
@@ -48,7 +55,7 @@ with lib; let
   '';
   onepasswordToggle = pkgs.writeShellScriptBin "1password-toggle.sh" ''
     if ! ps aux | grep -i "1password" | grep -iq silent; then
-      ${onepasswordCfg.wrapper}/bin/1password-gui-wrapper --silent --ozone-platform=wayland &
+      ${onepasswordCfg.wrapper}/bin/1password-gui-wrapper --silent &
     fi
     # Quick Access must map after the chord is released or 1Password repeats a key it never saw released (niri#4826)
     ${waitForChordRelease}
@@ -207,6 +214,7 @@ in {
     wayland.windowManager.niri = {
       enable = true;
       settings = {
+        xwayland-satellite.path = "${xwaylandSatellite}/bin/xwayland-satellite";
         _children =
           [
             {spawn-at-startup._args = ["${noctaliaBin}"];}

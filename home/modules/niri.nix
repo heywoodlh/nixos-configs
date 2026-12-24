@@ -19,11 +19,8 @@ with lib; let
   noctaliaMsg = "${noctaliaBin} msg";
   dmenu = "${noctaliaBin} dmenu";
   lockCmd = "${noctaliaMsg} session lock";
-  # niri probes with `:0 --test-listenfd-support` and only reads the display when it is the first argument, so -ac goes last.
+  # niri's on-demand integration freezes this host, so the satellite runs standalone on :0 with -ac.
   xwaylandSatellite = pkgs.writeShellScriptBin "xwayland-satellite" ''
-    if [ -x /usr/bin/xwayland-satellite ]; then
-      exec /usr/bin/xwayland-satellite "$@" -ac
-    fi
     exec ${pkgs.xwayland-satellite}/bin/xwayland-satellite "$@" -ac
   '';
   waitForChordRelease = pkgs.writers.writePython3 "wait-for-chord-release" {} ''
@@ -131,6 +128,8 @@ in {
       XCURSOR_THEME = "Adwaita";
       XCURSOR_SIZE = "24";
     };
+    # unclutter is an X11 client that restart-loops without an X server; niri hides the cursor itself.
+    services.unclutter.enable = mkForce false;
     home.packages = with pkgs;
       [
         acpi
@@ -213,10 +212,17 @@ in {
 
     wayland.windowManager.niri = {
       enable = true;
+      # niri's on-demand Xwayland integration freezes this host; the satellite is spawned standalone instead.
+      extraConfig = lib.mkAfter ''
+        xwayland-satellite {
+            off
+        }
+      '';
       settings = {
-        xwayland-satellite.path = "${xwaylandSatellite}/bin/xwayland-satellite";
+        environment.DISPLAY = ":0";
         _children =
           [
+            {spawn-at-startup._args = ["${xwaylandSatellite}/bin/xwayland-satellite" ":0"];}
             {spawn-at-startup._args = ["${noctaliaBin}"];}
             {spawn-at-startup._args = ["${pkgs.gnome-keyring}/bin/gnome-keyring-daemon" "--start" "--components=secrets"];}
             {spawn-at-startup._args = ["${pkgs.ydotool}/bin/ydotoold"];}

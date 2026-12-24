@@ -13,8 +13,13 @@ with lib.types; let
   stdenv = pkgs.stdenv;
   # X11 keeps key repeat server-side, so a window destroyed mid-keystroke cannot leave a stuck repeat (niri#4826).
   launch = optionalString stdenv.hostPlatform.isLinux ''
-    if ${pkgs.xdpyinfo}/bin/xdpyinfo >/dev/null 2>&1; then
-      exec ${cfg.package}/bin/1password --ozone-platform=x11 ${cfg.extraArgs} "$@"
+    if [ -n "''${DISPLAY:-}" ]; then
+      for _ in 1 2 3 4 5; do
+        if ${pkgs.xdpyinfo}/bin/xdpyinfo >/dev/null 2>&1; then
+          exec ${cfg.package}/bin/1password --ozone-platform=x11 ${cfg.extraArgs} "$@"
+        fi
+        sleep 1
+      done
     fi
     if [ -n "''${WAYLAND_DISPLAY:-}" ]; then
       exec ${cfg.package}/bin/1password --ozone-platform=wayland ${cfg.extraArgs} "$@"

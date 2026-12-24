@@ -159,11 +159,23 @@ in {
       text = "";
     };
 
-    home.activation = {
-      # Install extensions with gnome-extensions-cli so I have more control
-      install-gnome-extensions = ''
-        ${myGnomeExtensionsInstaller}/bin/gnome-ext-install
+    # gext needs the running shell's D-Bus service, so install from inside the GNOME session.
+    home.file.".config/autostart/gnome-ext-install.desktop" = {
+      enable = true;
+      text = ''
+        [Desktop Entry]
+        Type=Application
+        Name=Install GNOME extensions
+        Comment=Install and enable the extensions this profile expects
+        Exec=${myGnomeExtensionsInstaller}/bin/gnome-ext-install
+        OnlyShowIn=GNOME;
+        Terminal=false
+        NoDisplay=true
+        X-GNOME-Autostart-enabled=true
       '';
+    };
+
+    home.activation = {
       # Kill vicinae if it's running to ensure new version is used
       kill-vicinae = ''
         ${pkgs.procps}/bin/pkill -9 vicinae &>/dev/null || true

@@ -18,6 +18,12 @@
 
   heywoodlh.home = {
     onepassword.enable = true;
+    # The distro package is the only 1Password on this host; the shim keeps the module's paths pointing at it.
+    onepassword.package = pkgs.runCommand "1password-distro" {} ''
+      mkdir -p $out/bin $out/share/1password
+      ln -s /usr/bin/1password $out/bin/1password
+      ln -s /usr/share/1password/1Password-BrowserSupport $out/share/1password/1Password-BrowserSupport
+    '';
     spotify-soloist.enable = true;
     gnome = true;
     llm.enable = true;

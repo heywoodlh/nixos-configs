@@ -60,6 +60,12 @@
   register: fedora_desktop_packages
   changed_when: "'Nothing to do' not in (fedora_desktop_packages.stdout ~ fedora_desktop_packages.stderr)"
 
+- name: install 1password from terra
+  ansible.builtin.command: dnf install -y 1password
+  register: fedora_onepassword
+  changed_when: "'Nothing to do' not in (fedora_onepassword.stdout ~ fedora_onepassword.stderr)"
+  when: gravity_linux | default(false)
+
 - name: enable pipewire user services
   ansible.builtin.command:
     cmd: systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service

@@ -183,6 +183,7 @@ in {
             layout = "simple";
             categories = false;
             show_app_origin_indicator = false;
+            providers.calculator.global = false;
           };
         };
         notification.enable_daemon = true;

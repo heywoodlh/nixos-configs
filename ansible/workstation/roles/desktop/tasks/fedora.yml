@@ -205,3 +205,53 @@
   when:
     - apple_silicon | default(false)
     - "'swap_fn_leftctrl=1' not in current_kernel_cmdline.stdout"
+
+- name: map the fn key to left control
+  ansible.builtin.copy:
+    dest: /etc/udev/hwdb.d/70-apple-fn-leftctrl.hwdb
+    content: |
+      evdev:input:b0003v05ACp*
+       KEYBOARD_KEY_1d0=leftctrl
+
+      evdev:name:*Apple Internal Keyboard*
+       KEYBOARD_KEY_1d0=leftctrl
+    owner: root
+    group: root
+    mode: "0644"
+  register: apple_fn_hwdb
+  when: apple_silicon | default(false)
+
+- name: rebuild the hardware database
+  ansible.builtin.command: systemd-hwdb update
+  when:
+    - apple_silicon | default(false)
+    - apple_fn_hwdb is changed
+
+- name: apply the fn key remap to the input devices
+  ansible.builtin.command: udevadm trigger --subsystem-match=input --action=change
+  when:
+    - apple_silicon | default(false)
+    - apple_fn_hwdb is changed
+
+- name: set the keyboard backlight when the led appears
+  ansible.builtin.copy:
+    dest: /etc/udev/rules.d/70-kbd-backlight.rules
+    content: |
+      ACTION=="add|change", SUBSYSTEM=="leds", KERNEL=="*kbd_backlight", ATTR{brightness}="9"
+    owner: root
+    group: root
+    mode: "0644"
+  register: kbd_backlight_rule
+  when: gravity_linux | default(false)
+
+- name: reload udev rules for the keyboard backlight
+  ansible.builtin.command: udevadm control --reload
+  when:
+    - gravity_linux | default(false)
+    - kbd_backlight_rule is changed
+
+- name: apply the keyboard backlight rule
+  ansible.builtin.command: udevadm trigger --subsystem-match=leds --action=change
+  when:
+    - gravity_linux | default(false)
+    - kbd_backlight_rule is changed

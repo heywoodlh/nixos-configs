@@ -166,6 +166,14 @@
   heywoodlh.sshd = {
     enable = true;
     duo = true;
+    cloudflare = {
+      enable = true;
+      ca = ''
+        ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBLcWxQ6j0bykA9BLUUjoJVIulba7gA9+KHfpPNJI9+Rg5652gXF21v2HCymmJ1NvoKpVb/c1+d3mKM6awuSv0js= open-ssh-ca@cloudflareaccess.org
+        ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBIw+TC+Y9odZwbnNibTnexZE4keNCHTYLTUCfdHrT74bdqxWK2uuIDaFQTxN0XRaugSnR1oc0YRagnkMkqfZ7rE= open-ssh-ca@cloudflareaccess.org
+      '';
+      tmuxSession = "cloudflare";
+    };
   };
   heywoodlh.cloudflared = true;
 

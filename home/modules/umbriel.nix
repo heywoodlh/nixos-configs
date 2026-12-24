@@ -47,7 +47,7 @@ with lib; let
   '';
   onepasswordToggle = pkgs.writeShellScriptBin "1password-toggle.sh" ''
     if ! ps aux | grep -i "1password" | grep -iq silent; then
-      ${onepasswordCfg.wrapper}/bin/1password-gui-wrapper --silent --ozone-platform=wayland &
+      ${onepasswordCfg.wrapper}/bin/1password-gui-wrapper --silent &
     fi
     # Quick Access must map after the chord is released or 1Password repeats a key it never saw released (niri#4826)
     ${waitForChordRelease}

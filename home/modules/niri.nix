@@ -19,12 +19,12 @@ with lib; let
   noctaliaMsg = "${noctaliaBin} msg";
   dmenu = "${noctaliaBin} dmenu";
   lockCmd = "${noctaliaMsg} session lock";
-  # niri spawns xwayland-satellite without -ac, so Xwayland refuses every client; 1Password runs on X11.
+  # niri probes with `:0 --test-listenfd-support` and only reads the display when it is the first argument, so -ac goes last.
   xwaylandSatellite = pkgs.writeShellScriptBin "xwayland-satellite" ''
     if [ -x /usr/bin/xwayland-satellite ]; then
-      exec /usr/bin/xwayland-satellite -ac "$@"
+      exec /usr/bin/xwayland-satellite "$@" -ac
     fi
-    exec ${pkgs.xwayland-satellite}/bin/xwayland-satellite -ac "$@"
+    exec ${pkgs.xwayland-satellite}/bin/xwayland-satellite "$@" -ac
   '';
   waitForChordRelease = pkgs.writers.writePython3 "wait-for-chord-release" {} ''
     import fcntl

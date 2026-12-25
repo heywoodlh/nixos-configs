@@ -52,6 +52,7 @@ with lib; {
 
   heywoodlh = {
     nixos.steam-deck.enable = true;
+    nixos.gaming.soloist = true;
     nixos.lancacheDns.enable = true;
     nixos.printers.enable = false;
   };

@@ -60,6 +60,12 @@
   register: fedora_desktop_packages
   changed_when: "'Nothing to do' not in (fedora_desktop_packages.stdout ~ fedora_desktop_packages.stderr)"
 
+- name: install 1password from terra
+  ansible.builtin.command: dnf install -y 1password
+  register: fedora_onepassword
+  changed_when: "'Nothing to do' not in (fedora_onepassword.stdout ~ fedora_onepassword.stderr)"
+  when: gravity_linux | default(false)
+
 - name: enable pipewire user services
   ansible.builtin.command:
     cmd: systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service
@@ -184,24 +190,69 @@
   ansible.builtin.slurp:
     src: /etc/kernel/cmdline
   register: kernel_cmdline_file
-  when:
-    - apple_silicon | default(false)
-    - "'swap_fn_leftctrl=1' not in current_kernel_cmdline.stdout"
+  when: apple_silicon | default(false)
 
-- name: add the fn and left control swap to new kernel entries
+# hid-apple re-translates KEY_LEFTCTRL to KEY_FN at event time, so the swap makes the control key unfixable.
+- name: drop the fn and left control swap from new kernel entries
   ansible.builtin.copy:
     dest: /etc/kernel/cmdline
-    content: "{{ (kernel_cmdline_file.content | b64decode).strip() }} hid_apple.swap_fn_leftctrl=1\n"
+    content: "{{ (kernel_cmdline_file.content | b64decode) | regex_replace('\\s*hid_apple\\.swap_fn_leftctrl=1', '') | trim }}\n"
     owner: root
     group: root
     mode: "0644"
   when:
     - apple_silicon | default(false)
-    - "'swap_fn_leftctrl=1' not in current_kernel_cmdline.stdout"
-    - "'swap_fn_leftctrl=1' not in (kernel_cmdline_file.content | b64decode)"
+    - "'swap_fn_leftctrl=1' in (kernel_cmdline_file.content | b64decode)"
 
-- name: add the fn and left control swap to the installed kernels
-  ansible.builtin.command: grubby --update-kernel=ALL --args=hid_apple.swap_fn_leftctrl=1
+- name: drop the fn and left control swap from the installed kernels
+  ansible.builtin.command: grubby --update-kernel=ALL --remove-args=hid_apple.swap_fn_leftctrl=1
   when:
     - apple_silicon | default(false)
-    - "'swap_fn_leftctrl=1' not in current_kernel_cmdline.stdout"
+    - "'swap_fn_leftctrl=1' in current_kernel_cmdline.stdout"
+
+- name: map the fn key to left control
+  ansible.builtin.copy:
+    dest: /etc/udev/hwdb.d/70-apple-fn-leftctrl.hwdb
+    content: |
+      evdev:name:*Apple MTP keyboard*
+       KEYBOARD_KEY_ff0003=leftctrl
+    owner: root
+    group: root
+    mode: "0644"
+  register: apple_fn_hwdb
+  when: apple_silicon | default(false)
+
+- name: rebuild the hardware database
+  ansible.builtin.command: systemd-hwdb update
+  when:
+    - apple_silicon | default(false)
+    - apple_fn_hwdb is changed
+
+- name: apply the fn key remap to the input devices
+  ansible.builtin.command: udevadm trigger --subsystem-match=input --action=change
+  when:
+    - apple_silicon | default(false)
+    - apple_fn_hwdb is changed
+
+- name: set the keyboard backlight when the led appears
+  ansible.builtin.copy:
+    dest: /etc/udev/rules.d/70-kbd-backlight.rules
+    content: |
+      ACTION=="add|change", SUBSYSTEM=="leds", KERNEL=="*kbd_backlight", ATTR{brightness}="9", RUN+="/bin/chgrp wheel /sys/class/leds/%k/brightness", RUN+="/bin/chmod 0664 /sys/class/leds/%k/brightness"
+    owner: root
+    group: root
+    mode: "0644"
+  register: kbd_backlight_rule
+  when: gravity_linux | default(false)
+
+- name: reload udev rules for the keyboard backlight
+  ansible.builtin.command: udevadm control --reload
+  when:
+    - gravity_linux | default(false)
+    - kbd_backlight_rule is changed
+
+- name: apply the keyboard backlight rule
+  ansible.builtin.command: udevadm trigger --subsystem-match=leds --action=change
+  when:
+    - gravity_linux | default(false)
+    - kbd_backlight_rule is changed

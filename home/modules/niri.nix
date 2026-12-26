@@ -19,6 +19,20 @@ with lib; let
   noctaliaMsg = "${noctaliaBin} msg";
   dmenu = "${noctaliaBin} dmenu";
   lockCmd = "${noctaliaMsg} session lock";
+  # niri's on-demand integration freezes this host, so the satellite runs standalone on :0 with -ac.
+  xwaylandSatellite = pkgs.writeShellScriptBin "xwayland-satellite" ''
+    exec ${pkgs.xwayland-satellite}/bin/xwayland-satellite "$@" -ac
+  '';
+  # The udev rule for the LED grants wheel write access, so the lid handler needs no privilege.
+  kbdBacklightMax = pkgs.writeShellScriptBin "kbd-backlight-max" ''
+    for led in /sys/class/leds/*kbd_backlight; do
+      [ -e "$led/brightness" ] || continue
+      max=$(cat "$led/max_brightness" 2>/dev/null || echo 9)
+      value=9
+      [ "$value" -gt "$max" ] && value=$max
+      echo "$value" > "$led/brightness" 2>/dev/null || true
+    done
+  '';
   waitForChordRelease = pkgs.writers.writePython3 "wait-for-chord-release" {} ''
     import fcntl
     import glob
@@ -48,7 +62,7 @@ with lib; let
   '';
   onepasswordToggle = pkgs.writeShellScriptBin "1password-toggle.sh" ''
     if ! ps aux | grep -i "1password" | grep -iq silent; then
-      ${onepasswordCfg.wrapper}/bin/1password-gui-wrapper --silent --ozone-platform=wayland &
+      ${onepasswordCfg.wrapper}/bin/1password-gui-wrapper --silent &
     fi
     # Quick Access must map after the chord is released or 1Password repeats a key it never saw released (niri#4826)
     ${waitForChordRelease}
@@ -113,6 +127,7 @@ in {
 
   config = mkIf cfg.enable {
     heywoodlh.home.onepassword.package = mkDefault pkgs._1password-gui;
+    heywoodlh.home.onepassword.x11 = mkDefault true;
     heywoodlh.home.noctalia = {
       enable = mkDefault true;
       lockScreen = mkDefault cfg.lockScreen;
@@ -124,6 +139,8 @@ in {
       XCURSOR_THEME = "Adwaita";
       XCURSOR_SIZE = "24";
     };
+    # unclutter is an X11 client that restart-loops without an X server; niri hides the cursor itself.
+    services.unclutter.enable = mkForce false;
     home.packages = with pkgs;
       [
         acpi
@@ -152,6 +169,7 @@ in {
         monitorsScript
         ghosttyQuickTerminal
         keybindHelper
+        kbdBacklightMax
       ]
       ++ optionals onepasswordCfg.enable [onepasswordToggle];
 
@@ -206,9 +224,18 @@ in {
 
     wayland.windowManager.niri = {
       enable = true;
+      # niri's on-demand Xwayland integration freezes this host; the satellite is spawned standalone instead.
+      extraConfig = lib.mkAfter ''
+        xwayland-satellite {
+            off
+        }
+      '';
       settings = {
+        environment.DISPLAY = ":0";
+        switch-events.lid-open.spawn = ["${kbdBacklightMax}/bin/kbd-backlight-max"];
         _children =
           [
+            {spawn-at-startup._args = ["${xwaylandSatellite}/bin/xwayland-satellite" ":0"];}
             {spawn-at-startup._args = ["${noctaliaBin}"];}
             {spawn-at-startup._args = ["${pkgs.gnome-keyring}/bin/gnome-keyring-daemon" "--start" "--components=secrets"];}
             {spawn-at-startup._args = ["${pkgs.ydotool}/bin/ydotoold"];}
@@ -348,6 +375,14 @@ in {
             "XF86MonBrightnessDown" = {
               _props.allow-when-locked = true;
               spawn-sh = "${noctaliaMsg} brightness-down";
+            };
+            "XF86KbdBrightnessUp" = {
+              _props.allow-when-locked = true;
+              spawn-sh = "${noctaliaMsg} keyboard-backlight-up";
+            };
+            "XF86KbdBrightnessDown" = {
+              _props.allow-when-locked = true;
+              spawn-sh = "${noctaliaMsg} keyboard-backlight-down";
             };
             "Super+Shift+S" = {spawn = ["${screenshotScript}/bin/screenshot.sh"];};
             "Ctrl+Shift+B" = {spawn = ["${battpopScript}/bin/battpop.sh"];};

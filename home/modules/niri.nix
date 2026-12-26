@@ -23,6 +23,16 @@ with lib; let
   xwaylandSatellite = pkgs.writeShellScriptBin "xwayland-satellite" ''
     exec ${pkgs.xwayland-satellite}/bin/xwayland-satellite "$@" -ac
   '';
+  # The udev rule for the LED grants wheel write access, so the lid handler needs no privilege.
+  kbdBacklightMax = pkgs.writeShellScriptBin "kbd-backlight-max" ''
+    for led in /sys/class/leds/*kbd_backlight; do
+      [ -e "$led/brightness" ] || continue
+      max=$(cat "$led/max_brightness" 2>/dev/null || echo 9)
+      value=9
+      [ "$value" -gt "$max" ] && value=$max
+      echo "$value" > "$led/brightness" 2>/dev/null || true
+    done
+  '';
   waitForChordRelease = pkgs.writers.writePython3 "wait-for-chord-release" {} ''
     import fcntl
     import glob
@@ -159,6 +169,7 @@ in {
         monitorsScript
         ghosttyQuickTerminal
         keybindHelper
+        kbdBacklightMax
       ]
       ++ optionals onepasswordCfg.enable [onepasswordToggle];
 
@@ -221,6 +232,7 @@ in {
       '';
       settings = {
         environment.DISPLAY = ":0";
+        switch-events.lid-open.spawn = ["${kbdBacklightMax}/bin/kbd-backlight-max"];
         _children =
           [
             {spawn-at-startup._args = ["${xwaylandSatellite}/bin/xwayland-satellite" ":0"];}

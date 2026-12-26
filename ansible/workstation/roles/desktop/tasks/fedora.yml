@@ -243,7 +243,7 @@
   ansible.builtin.copy:
     dest: /etc/udev/rules.d/70-kbd-backlight.rules
     content: |
-      ACTION=="add|change", SUBSYSTEM=="leds", KERNEL=="*kbd_backlight", ATTR{brightness}="9"
+      ACTION=="add|change", SUBSYSTEM=="leds", KERNEL=="*kbd_backlight", ATTR{brightness}="9", RUN+="/bin/chgrp wheel /sys/class/leds/%k/brightness", RUN+="/bin/chmod 0664 /sys/class/leds/%k/brightness"
     owner: root
     group: root
     mode: "0644"

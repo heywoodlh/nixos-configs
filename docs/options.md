@@ -8083,6 +8083,30 @@ string
 
 
 
+## heywoodlh\.nixos\.tailscaleAcceptDns
+
+
+
+Force tailscaled accept-dns (true enables MagicDNS); null keeps the module default\.
+
+
+
+*Type:*
+null or boolean
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/defaults\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/defaults.nix)
+
+
+
 ## heywoodlh\.nixos\.tether\.enable
 
 

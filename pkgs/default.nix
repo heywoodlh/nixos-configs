@@ -22,6 +22,7 @@ in {
     neovim = pkgs.neovim-unwrapped;
     inherit (pkgs) vimPlugins;
   };
+  modsync = call ./modsync.nix;
   gnome-install-extensions = call ./gnome-extensions.nix;
   chromium-widevine = call ./chromium-widevine.nix;
 }

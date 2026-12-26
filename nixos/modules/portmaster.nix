@@ -1,4 +1,4 @@
-{ config, pkgs, lib, ... }:
+{ config, lib, ... }:
 
 with lib;
 with lib.types;
@@ -113,7 +113,7 @@ in {
       };
     })
 
-    (mkIf config.services.tailscale.enable {
+    (mkIf (config.services.tailscale.enable && config.heywoodlh.nixos.tailscaleAcceptDns == null) {
       services.tailscale.extraSetFlags = [ "--accept-dns=false" ];
     })
   ]);

@@ -838,6 +838,22 @@
           hostfolder = "/opt/miniflux";
           replicas = 1;
         };
+        modsync = mkKubeDrv "modsync" {
+          src = ./templates/modsync.yaml;
+          namespace = "default";
+          image = "docker.io/library/python:3.13.18-alpine3.25";
+          rclone_image = "docker.io/rclone/rclone:1.76.1";
+          replicas = 1;
+          nodename = "homelab";
+          hostfolder = "/media/services_pool/mods";
+          mods_host = "mods.barn-banana.ts.net";
+          sftp_user = "mods";
+          sftp_port = "2022";
+          http_port = "8080";
+          tailscale_hostname = "mods";
+          keys_url = "https://github.com/heywoodlh.keys";
+          server_py = indentLines 4 (builtins.readFile ./modsync/server.py);
+        };
         motioneye = mkKubeDrv "motioneye" {
           src = ./templates/motioneye.yaml;
           namespace = "default";

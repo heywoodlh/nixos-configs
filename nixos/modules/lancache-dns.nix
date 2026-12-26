@@ -23,7 +23,7 @@ in
   };
 
   config = mkIf cfg.enable {
-    services.tailscale.extraSetFlags = [ "--accept-dns=false" ];
+    services.tailscale.extraSetFlags = mkIf (config.heywoodlh.nixos.tailscaleAcceptDns == null) [ "--accept-dns=false" ];
     # NetworkManager otherwise registers DHCP resolvers ahead of the static entry
     networking.networkmanager.dns = mkIf cfg.ignoreDhcpDns "none";
     # dns=none alone is not enough: NixOS sets rc-manager=resolvconf, so NM still registers them

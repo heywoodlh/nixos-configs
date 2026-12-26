@@ -19,6 +19,12 @@ with lib.types; let
   myTmux = myPkgs.tmux;
   myFish = myPkgs.fish;
 in {
+  options.heywoodlh.nixos.tailscaleAcceptDns = mkOption {
+    default = null;
+    description = "Force tailscaled accept-dns (true enables MagicDNS); null keeps the module default.";
+    type = nullOr bool;
+  };
+
   options.heywoodlh.defaults = {
     quietBoot = mkOption {
       default = false;
@@ -236,9 +242,10 @@ in {
         {
           tailscale = {
             enable = cfg.tailscale;
-            extraSetFlags = [
-              "--accept-routes"
-            ];
+            extraSetFlags =
+              ["--accept-routes"]
+              ++ optional (config.heywoodlh.nixos.tailscaleAcceptDns != null)
+              "--accept-dns=${boolToString config.heywoodlh.nixos.tailscaleAcceptDns}";
           };
           gnome.gnome-keyring.enable = cfg.keyring;
           # iPhone usb support

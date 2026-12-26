@@ -1,0 +1,191 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: modsync
+  namespace: @namespace@
+  labels:
+    app.kubernetes.io/name: modsync
+    app.kubernetes.io/instance: modsync
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: modsync
+  namespace: @namespace@
+  labels:
+    app.kubernetes.io/name: modsync
+    app.kubernetes.io/instance: modsync
+  annotations:
+    tailscale.com/expose: "true"
+    tailscale.com/hostname: "@tailscale_hostname@"
+    tailscale.com/tags: "tag:http,tag:modsync"
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+    - name: sftp
+      port: @sftp_port@
+      targetPort: sftp
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: modsync
+    app.kubernetes.io/instance: modsync
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: modsync
+  namespace: @namespace@
+  labels:
+    app.kubernetes.io/name: modsync
+    app.kubernetes.io/instance: modsync
+spec:
+  replicas: @replicas@
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: modsync
+      app.kubernetes.io/instance: modsync
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: modsync
+        app.kubernetes.io/instance: modsync
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: @nodename@
+      serviceAccountName: modsync
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: "@image@"
+          imagePullPolicy: IfNotPresent
+          command:
+            - /usr/local/bin/python3
+            - /app/server.py
+          securityContext:
+            allowPrivilegeEscalation: false
+          ports:
+            - name: http
+              containerPort: @http_port@
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "@http_port@"
+            - name: MODSYNC_ROOT
+              value: /data
+            - name: MODSYNC_HOST
+              value: "@mods_host@"
+            - name: MODSYNC_SFTP_PORT
+              value: "@sftp_port@"
+            - name: MODSYNC_USER
+              value: "@sftp_user@"
+          readinessProbe:
+            exec:
+              command:
+                - /usr/local/bin/python3
+                - -c
+                - import urllib.request;urllib.request.urlopen("http://127.0.0.1:@http_port@/healthz")
+            initialDelaySeconds: 3
+            periodSeconds: 15
+          livenessProbe:
+            exec:
+              command:
+                - /usr/local/bin/python3
+                - -c
+                - import urllib.request;urllib.request.urlopen("http://127.0.0.1:@http_port@/healthz")
+            initialDelaySeconds: 20
+            periodSeconds: 30
+          volumeMounts:
+            - name: data
+              mountPath: /data
+              readOnly: true
+            - name: app
+              mountPath: /app
+              readOnly: true
+        - name: sftp
+          image: "@rclone_image@"
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - |
+              set -eu
+              /usr/local/bin/rclone copyurl "@keys_url@" /keys/authorized_keys
+              exec /usr/local/bin/rclone serve sftp /data \
+                --addr :@sftp_port@ \
+                --authorized-keys /keys/authorized_keys \
+                --cache-dir /config/cache \
+                --log-level INFO
+          securityContext:
+            allowPrivilegeEscalation: false
+          ports:
+            - name: sftp
+              containerPort: @sftp_port@
+              protocol: TCP
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: keys
+              mountPath: /keys
+            - name: config
+              mountPath: /config
+      volumes:
+        - name: data
+          hostPath:
+            path: @hostfolder@
+            type: Directory
+        - name: app
+          configMap:
+            name: modsync-app
+        - name: keys
+          emptyDir: {}
+        - name: config
+          emptyDir: {}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: modsync-app
+  namespace: @namespace@
+data:
+  server.py: |
+@server_py@
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: modsync
+  namespace: @namespace@
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: modsync
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tailscale
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: cloudflared
+      ports:
+        - protocol: TCP
+          port: @http_port@
+        - protocol: TCP
+          port: @sftp_port@

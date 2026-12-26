@@ -43,6 +43,7 @@ applications=(
   "metasploit"
   "meshtastic"
   "miniflux"
+  "modsync"
   "namespaces"
   "nfcapd"
   "nomad"

@@ -54,6 +54,7 @@ with lib; {
     nixos.steam-deck.enable = true;
     nixos.gaming.soloist = true;
     nixos.lancacheDns.enable = true;
+    nixos.tailscaleAcceptDns = true;
     nixos.printers.enable = false;
   };
 

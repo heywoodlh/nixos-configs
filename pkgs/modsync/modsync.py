@@ -32,6 +32,8 @@ DEFAULT_PATTERNS = [
 MANIFEST = ".modsync"
 ENV_FILE = ".env"
 MTIME_TOLERANCE = 2
+CONNECT_TIMEOUT = 10
+RCLONE_FLAGS = ["--contimeout", "15s", "--timeout", "120s", "--low-level-retries", "2"]
 
 
 def rclone_binary():
@@ -84,8 +86,19 @@ def run(args, stdin_data=None, capture=True):
     return result
 
 
+def check_hub():
+    try:
+        with socket.create_connection((DEFAULT_HOST, int(DEFAULT_PORT)), timeout=CONNECT_TIMEOUT):
+            return
+    except OSError as error:
+        sys.exit(
+            f"modsync: cannot reach the hub at {DEFAULT_HOST}:{DEFAULT_PORT} ({error})\n"
+            "modsync: check the hub is running and that the tailnet ACL allows this port"
+        )
+
+
 def rclone(args, stdin_data=None, allow_fail=False):
-    result = run([rclone_binary(), *args], stdin_data=stdin_data)
+    result = run([rclone_binary(), *RCLONE_FLAGS, *args], stdin_data=stdin_data)
     if result.returncode != 0 and not allow_fail:
         sys.stderr.write(result.stderr)
         sys.exit(f"modsync: rclone {' '.join(args)} failed with exit {result.returncode}")
@@ -428,6 +441,8 @@ def main():
     init.set_defaults(func=cmd_init)
 
     args = parser.parse_args()
+    if args.command != "init":
+        check_hub()
     return args.func(args)
 
 

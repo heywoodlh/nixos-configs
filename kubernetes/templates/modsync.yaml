@@ -20,7 +20,7 @@ metadata:
   annotations:
     tailscale.com/expose: "true"
     tailscale.com/hostname: "@tailscale_hostname@"
-    tailscale.com/tags: "tag:http"
+    tailscale.com/tags: "tag:http,tag:modsync"
 spec:
   type: ClusterIP
   ports:

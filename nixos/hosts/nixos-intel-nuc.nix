@@ -110,6 +110,12 @@
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.enableRedistributableFirmware = true;
 
+  # i7-9750H is Coffee Lake: x86-64-v3 max, so the module's zen4 default would not boot.
+  heywoodlh.nixos.cachyos-kernel.kernel = "linuxPackages-cachyos-bore-x86_64-v3";
+  heywoodlh.nixos.nvidia-patch = true;
+  # iGPU drives the display; the 3060 is loaded for headless CUDA only.
+  services.xserver.videoDrivers = lib.mkForce ["modesetting" "nvidia"];
+
   # Secure Boot keys land on the ESP on first boot (firmware is in setup mode)
   boot.loader.systemd-boot.enable = lib.mkForce false;
   boot.loader.efi.canTouchEfiVariables = true;

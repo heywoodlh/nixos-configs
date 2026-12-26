@@ -191,7 +191,7 @@
     SUBSYSTEM=="hidraw", KERNELS=="0005:045E:*", GROUP="input", MODE="0660"
   '';
 
-  heywoodlh.nixos.remote-desktop = {
+  heywoodlh.nixos.selkies = {
     enable = true;
     address = "100.88.18.11";
     cssScaling = true;

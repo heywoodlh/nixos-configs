@@ -364,6 +364,14 @@ in {
               _props.allow-when-locked = true;
               spawn-sh = "${noctaliaMsg} brightness-down";
             };
+            "XF86KbdBrightnessUp" = {
+              _props.allow-when-locked = true;
+              spawn-sh = "${noctaliaMsg} keyboard-backlight-up";
+            };
+            "XF86KbdBrightnessDown" = {
+              _props.allow-when-locked = true;
+              spawn-sh = "${noctaliaMsg} keyboard-backlight-down";
+            };
             "Super+Shift+S" = {spawn = ["${screenshotScript}/bin/screenshot.sh"];};
             "Ctrl+Shift+B" = {spawn = ["${battpopScript}/bin/battpop.sh"];};
             "Super+Tab" = {spawn-sh = "${noctaliaMsg} window-switcher hold";};

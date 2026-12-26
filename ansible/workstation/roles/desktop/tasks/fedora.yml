@@ -212,15 +212,12 @@
     - apple_silicon | default(false)
     - "'swap_fn_leftctrl=1' not in current_kernel_cmdline.stdout"
 
-- name: map the fn key to left control
+- name: map the swapped fn key back to left control
   ansible.builtin.copy:
     dest: /etc/udev/hwdb.d/70-apple-fn-leftctrl.hwdb
     content: |
-      evdev:input:b0003v05ACp*
-       KEYBOARD_KEY_1d0=leftctrl
-
-      evdev:name:*Apple Internal Keyboard*
-       KEYBOARD_KEY_1d0=leftctrl
+      evdev:name:*Apple MTP keyboard*
+       KEYBOARD_KEY_700e0=leftctrl
     owner: root
     group: root
     mode: "0644"

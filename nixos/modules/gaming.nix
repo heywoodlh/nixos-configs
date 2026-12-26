@@ -240,7 +240,10 @@ in {
     };
 
     heywoodlh = mkMerge [
-      {nixos.spotify-soloist.enable = cfg.soloist;}
+      {
+        nixos.spotify-soloist.enable = cfg.soloist;
+        nixos.tailscaleAcceptDns = true;
+      }
       (mkIf cfg.console {
         server = true;
         nixos = {

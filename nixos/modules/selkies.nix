@@ -369,7 +369,18 @@ in {
         autoStart = true;
         privateNetwork = false;
         specialArgs = {inherit nixtop-source;};
+        # wlroots' allocator needs udmabuf: the software renderer has no DRM fd, so
+        # it falls back to udmabuf for dmabuf buffers instead of gbm.
+        allowedDevices = [
+          {
+            node = "/dev/udmabuf";
+            modifier = "rwm";
+          }
+        ];
         bindMounts = {
+          "/dev/udmabuf" = {
+            isReadOnly = false;
+          };
           "${homeDir}" = {
             hostPath = homeDir;
             isReadOnly = false;

@@ -117,6 +117,7 @@ in {
 
   config = mkIf cfg.enable {
     heywoodlh.home.onepassword.package = mkDefault pkgs._1password-gui;
+    heywoodlh.home.onepassword.x11 = mkDefault true;
     heywoodlh.home.noctalia = {
       enable = mkDefault true;
       lockScreen = mkDefault cfg.lockScreen;

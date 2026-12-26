@@ -83,7 +83,7 @@ in {
     text = ''
       [Desktop Entry]
       Name=1Password
-      Exec=${config.heywoodlh.home.onepassword.wrapper}/bin/1password-gui-wrapper --silent %U
+      Exec=1password --silent %U
       Terminal=false
       Type=Application
       Icon=1password

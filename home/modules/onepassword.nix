@@ -12,7 +12,7 @@ with lib.types; let
   '';
   stdenv = pkgs.stdenv;
   # X11 keeps key repeat server-side, so a window destroyed mid-keystroke cannot leave a stuck repeat (niri#4826).
-  launch = optionalString stdenv.hostPlatform.isLinux ''
+  launch = optionalString (stdenv.hostPlatform.isLinux && cfg.x11) ''
     if [ -n "''${DISPLAY:-}" ]; then
       for _ in 1 2 3 4 5; do
         if ${pkgs.xdpyinfo}/bin/xdpyinfo >/dev/null 2>&1; then
@@ -39,6 +39,13 @@ in {
         default = true;
         description = ''
           Enable GPU acceleration for 1Password GUI.
+        '';
+        type = bool;
+      };
+      x11 = mkOption {
+        default = false;
+        description = ''
+          Run 1Password on Xwayland so key repeat stays server-side.
         '';
         type = bool;
       };

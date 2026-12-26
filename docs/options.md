@@ -4350,6 +4350,30 @@ package
 
 
 
+## heywoodlh\.home\.onepassword\.x11
+
+
+
+Run 1Password on Xwayland so key repeat stays server-side\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/onepassword\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/onepassword.nix)
+
+
+
 ## heywoodlh\.home\.pandoc
 
 

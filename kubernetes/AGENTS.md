@@ -6,6 +6,8 @@
   directly; never commit this directory.
 - `render.sh`: helper script to render manifests. Apps that should be deployed
   must be added to the `applications` array in `render.sh`.
+- `modsync/`: source for the modsync web app; `flake.nix` reads it into the
+  app's ConfigMap.
 
 ## How deployments are defined
 

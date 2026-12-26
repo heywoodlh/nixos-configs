@@ -418,6 +418,7 @@ in {
       zip
       git-lfs
       myPkgs.tmux
+      myPkgs.modsync
       myFish # For non-nix use-cases
       todomanWrapper
       todoEdit

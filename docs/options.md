@@ -4230,6 +4230,56 @@ config.programs.noctalia.package
 
 
 
+## heywoodlh\.home\.noctalia\.screenOffCommand
+
+
+
+Command that powers the display off when idle\. Set it on a compositor without
+wlr-output-power-management; the screen-off behavior then runs it instead of the
+native action\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia.nix)
+
+
+
+## heywoodlh\.home\.noctalia\.screenOffResumeCommand
+
+
+
+Command that restores display power when activity resumes\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/home/modules/noctalia.nix)
+
+
+
 ## heywoodlh\.home\.onepassword\.enable
 
 
@@ -4830,8 +4880,6 @@ false
 
 ## heywoodlh\.home\.t3\.notifications\.ntfy\.enable
 
-
-
 Send T3 Code thread notifications to an ntfy topic\.
 
 
@@ -4901,6 +4949,8 @@ positive integer, meaning >0
 
 
 ## heywoodlh\.home\.t3\.notifications\.ntfy\.tokenFile
+
+
 
 Optional file containing an ntfy access token for a protected topic\.
 
@@ -7314,8 +7364,6 @@ true
 
 ## heywoodlh\.nixos\.scrutiny\.enable
 
-
-
 Enable heywoodlh scrutiny monitoring configuration\.
 Remember to run ` sudo systemctl start scrutiny-collector.timer ` for initial dashboard population\.
 
@@ -7362,6 +7410,8 @@ string
 
 
 ## heywoodlh\.nixos\.scrutiny\.port
+
+
 
 Port for scrutiny web service\.
 

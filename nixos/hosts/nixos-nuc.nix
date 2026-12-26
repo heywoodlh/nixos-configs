@@ -71,7 +71,7 @@
     };
   };
 
-  heywoodlh.nixos.remote-desktop = {
+  heywoodlh.nixos.selkies = {
     enable = true;
     address = "100.74.91.97";
     cssScaling = true;

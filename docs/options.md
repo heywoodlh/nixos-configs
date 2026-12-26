@@ -7312,416 +7312,6 @@ true
 
 
 
-## heywoodlh\.nixos\.remote-desktop\.enable
-
-
-
-Stream a user’s Umbriel session over VNC and Selkies\.
-The password is read from ` passwordFile `; services are skipped until it exists\.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-false
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
-
-
-
-## heywoodlh\.nixos\.remote-desktop\.address
-
-
-
-Address services listen on\.
-
-
-
-*Type:*
-string
-
-
-
-*Default:*
-
-```nix
-"127.0.0.1"
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
-
-
-
-## heywoodlh\.nixos\.remote-desktop\.container\.enable
-
-
-
-Run the session services in a NixOS container instead of on the host\.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-false
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
-
-
-
-## heywoodlh\.nixos\.remote-desktop\.container\.name
-
-Name of the container that runs the session services\.
-
-
-
-*Type:*
-string
-
-
-
-*Default:*
-
-```nix
-"selkies"
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
-
-
-
-## heywoodlh\.nixos\.remote-desktop\.cssScaling
-
-
-
-Stream Selkies at the browser’s CSS resolution instead of its device pixels, so HiDPI clients such as Retina Macs get a lower resolution that the browser scales up\.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-false
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
-
-
-
-## heywoodlh\.nixos\.remote-desktop\.encoder
-
-
-
-Video encoder handed to Selkies (` --encoder `), e\.g\. ` h264enc `, ` h264enc-striped ` or ` jpeg `\.
-
-
-
-*Type:*
-null or string
-
-
-
-*Default:*
-
-```nix
-null
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
-
-
-
-## heywoodlh\.nixos\.remote-desktop\.framerate
-
-
-
-Selkies framerate range handed to ` --framerate `, e\.g\. ` 30 ` or ` 30-60 `\.
-
-
-
-*Type:*
-null or string
-
-
-
-*Default:*
-
-```nix
-null
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
-
-
-
-## heywoodlh\.nixos\.remote-desktop\.headless\.enable
-
-
-
-Run Umbriel nested in Selkies’ virtual Wayland compositor as a system service, without a display manager or physical output\.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-false
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
-
-
-
-## heywoodlh\.nixos\.remote-desktop\.keyframeInterval
-
-
-
-Seconds between recovery keyframes\. Selkies keeps an infinite GOP by default, so a
-client that misses a reference frame shows stale regions until it reconnects\.
-
-
-
-*Type:*
-null or (nonnegative integer or floating point number, meaning >=0)
-
-
-
-*Default:*
-
-```nix
-null
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
-
-
-
-## heywoodlh\.nixos\.remote-desktop\.mode
-
-
-
-Streaming mode handed to Selkies (` --mode `): ` webrtc ` or ` websockets `\. Upstream defaults
-to websockets, which routes video through MSE and is far less forgiving than WebRTC\.
-
-
-
-*Type:*
-null or one of “webrtc”, “websockets”
-
-
-
-*Default:*
-
-```nix
-null
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
-
-
-
-## heywoodlh\.nixos\.remote-desktop\.passwordFile
-
-
-
-File containing the VNC and Selkies basic-auth password\.
-
-
-
-*Type:*
-string
-
-
-
-*Default:*
-
-```nix
-"/opt/remote-desktop/password"
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
-
-
-
-## heywoodlh\.nixos\.remote-desktop\.rateControlMode
-
-
-
-Rate control handed to Selkies (` --rate-control-mode `)\. Upstream defaults to ` cbr ` at
-8000 kbps, which starves large screen updates and leaves stale macroblocks on the client\.
-
-
-
-*Type:*
-null or one of “cbr”, “crf”
-
-
-
-*Default:*
-
-```nix
-null
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
-
-
-
-## heywoodlh\.nixos\.remote-desktop\.selkiesPort
-
-
-
-Port Selkies listens on\.
-
-
-
-*Type:*
-16 bit unsigned integer; between 0 and 65535 (both inclusive)
-
-
-
-*Default:*
-
-```nix
-8082
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
-
-
-
-## heywoodlh\.nixos\.remote-desktop\.uid
-
-
-
-UID of the streamed user\.
-
-
-
-*Type:*
-signed integer
-
-
-
-*Default:*
-
-```nix
-config.heywoodlh.defaults.user.uid
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
-
-
-
-## heywoodlh\.nixos\.remote-desktop\.user
-
-
-
-User whose Umbriel session is streamed\.
-
-
-
-*Type:*
-string
-
-
-
-*Default:*
-
-```nix
-config.heywoodlh.defaults.user.name
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
-
-
-
-## heywoodlh\.nixos\.remote-desktop\.videoBitrate
-
-
-
-Selkies video bitrate handed to ` --video-bitrate `, in kbps\.
-
-
-
-*Type:*
-null or string
-
-
-
-*Default:*
-
-```nix
-null
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
-
-
-
-## heywoodlh\.nixos\.remote-desktop\.vncPort
-
-
-
-Port wayvnc listens on\.
-
-
-
-*Type:*
-16 bit unsigned integer; between 0 and 65535 (both inclusive)
-
-
-
-*Default:*
-
-```nix
-5900
-```
-
-*Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
-
-
-
 ## heywoodlh\.nixos\.scrutiny\.enable
 
 
@@ -7773,8 +7363,6 @@ string
 
 ## heywoodlh\.nixos\.scrutiny\.port
 
-
-
 Port for scrutiny web service\.
 
 
@@ -7792,6 +7380,394 @@ signed integer
 
 *Declared by:*
  - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/scrutiny\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/scrutiny.nix)
+
+
+
+## heywoodlh\.nixos\.selkies\.enable
+
+
+
+Stream a user’s Umbriel session over VNC and Selkies\.
+The password is read from ` passwordFile `; services are skipped until it exists\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
+
+
+
+## heywoodlh\.nixos\.selkies\.address
+
+
+
+Address services listen on\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+"127.0.0.1"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
+
+
+
+## heywoodlh\.nixos\.selkies\.container\.enable
+
+
+
+Run the session services in a NixOS container instead of on the host\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
+
+
+
+## heywoodlh\.nixos\.selkies\.container\.name
+
+
+
+Name of the container that runs the session services\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+"selkies"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
+
+
+
+## heywoodlh\.nixos\.selkies\.cssScaling
+
+
+
+Stream Selkies at the browser’s CSS resolution instead of its device pixels, so HiDPI clients such as Retina Macs get a lower resolution that the browser scales up\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
+
+
+
+## heywoodlh\.nixos\.selkies\.encoder
+
+
+
+Video encoder handed to Selkies (` --encoder `), e\.g\. ` h264enc `, ` h264enc-striped ` or ` jpeg `\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
+
+
+
+## heywoodlh\.nixos\.selkies\.framerate
+
+
+
+Selkies framerate range handed to ` --framerate `, e\.g\. ` 30 ` or ` 30-60 `\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
+
+
+
+## heywoodlh\.nixos\.selkies\.headless\.enable
+
+
+
+Run Umbriel nested in Selkies’ virtual Wayland compositor as a system service, without a display manager or physical output\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
+
+
+
+## heywoodlh\.nixos\.selkies\.keyframeInterval
+
+
+
+Seconds between recovery keyframes\. Selkies keeps an infinite GOP by default, so a
+client that misses a reference frame shows stale regions until it reconnects\.
+
+
+
+*Type:*
+null or (nonnegative integer or floating point number, meaning >=0)
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
+
+
+
+## heywoodlh\.nixos\.selkies\.mode
+
+
+
+Streaming mode handed to Selkies (` --mode `): ` webrtc ` or ` websockets `\. Upstream defaults
+to websockets, which routes video through MSE and is far less forgiving than WebRTC\.
+
+
+
+*Type:*
+null or one of “webrtc”, “websockets”
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
+
+
+
+## heywoodlh\.nixos\.selkies\.passwordFile
+
+
+
+File containing the VNC and Selkies basic-auth password\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+"/opt/remote-desktop/password"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
+
+
+
+## heywoodlh\.nixos\.selkies\.rateControlMode
+
+
+
+Rate control handed to Selkies (` --rate-control-mode `)\. Upstream defaults to ` cbr ` at
+8000 kbps, which starves large screen updates and leaves stale macroblocks on the client\.
+
+
+
+*Type:*
+null or one of “cbr”, “crf”
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
+
+
+
+## heywoodlh\.nixos\.selkies\.selkiesPort
+
+
+
+Port Selkies listens on\.
+
+
+
+*Type:*
+16 bit unsigned integer; between 0 and 65535 (both inclusive)
+
+
+
+*Default:*
+
+```nix
+8082
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
+
+
+
+## heywoodlh\.nixos\.selkies\.uid
+
+
+
+UID of the streamed user\.
+
+
+
+*Type:*
+signed integer
+
+
+
+*Default:*
+
+```nix
+config.heywoodlh.defaults.user.uid
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
+
+
+
+## heywoodlh\.nixos\.selkies\.user
+
+
+
+User whose Umbriel session is streamed\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+config.heywoodlh.defaults.user.name
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
+
+
+
+## heywoodlh\.nixos\.selkies\.videoBitrate
+
+
+
+Selkies video bitrate handed to ` --video-bitrate `, in kbps\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
 
 
 
@@ -8402,6 +8378,369 @@ false
 
 *Declared by:*
  - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/vmware-workstation\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/vmware-workstation.nix)
+
+
+
+## heywoodlh\.nixos\.wayvnc\.enable
+
+
+
+Expose a Wayland session over VNC with TLS and password authentication\.
+The password is read from ` passwordFile `; the service is skipped until it exists\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc.nix)
+
+
+
+## heywoodlh\.nixos\.wayvnc\.address
+
+
+
+Address wayvnc listens on\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+"127.0.0.1"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc.nix)
+
+
+
+## heywoodlh\.nixos\.wayvnc\.after
+
+
+
+Units the service starts after\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc.nix)
+
+
+
+## heywoodlh\.nixos\.wayvnc\.displayFile
+
+
+
+File publishing the Wayland display name to capture\. When unset, the first Wayland
+socket in ` runtimeDir ` is used\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc.nix)
+
+
+
+## heywoodlh\.nixos\.wayvnc\.openFirewall
+
+
+
+Allow ` port ` on the Tailscale interface\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc.nix)
+
+
+
+## heywoodlh\.nixos\.wayvnc\.passwordFile
+
+
+
+File containing the VNC password\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+"/opt/remote-desktop/password"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc.nix)
+
+
+
+## heywoodlh\.nixos\.wayvnc\.port
+
+
+
+Port wayvnc listens on\.
+
+
+
+*Type:*
+16 bit unsigned integer; between 0 and 65535 (both inclusive)
+
+
+
+*Default:*
+
+```nix
+5900
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc.nix)
+
+
+
+## heywoodlh\.nixos\.wayvnc\.requires
+
+
+
+Units the service requires\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc.nix)
+
+
+
+## heywoodlh\.nixos\.wayvnc\.resizeBridge\.enable
+
+
+
+Wrap wayvnc so a client-requested resize is forwarded to Selkies\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc.nix)
+
+
+
+## heywoodlh\.nixos\.wayvnc\.resizeBridge\.selkiesPort
+
+
+
+Selkies port the resize bridge talks to\.
+
+
+
+*Type:*
+16 bit unsigned integer; between 0 and 65535 (both inclusive)
+
+
+
+*Default:*
+
+```nix
+8082
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc.nix)
+
+
+
+## heywoodlh\.nixos\.wayvnc\.resizeBridge\.selkiesUser
+
+
+
+Selkies basic-auth user the resize bridge authenticates as\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+config.heywoodlh.nixos.wayvnc.user
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc.nix)
+
+
+
+## heywoodlh\.nixos\.wayvnc\.runtimeDir
+
+
+
+` XDG_RUNTIME_DIR ` the service runs in\. Defaults to ` /run/user/<uid> `; set it to a
+per-session directory when a headless session must not share the seat’s sockets\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc.nix)
+
+
+
+## heywoodlh\.nixos\.wayvnc\.tlsHostname
+
+
+
+Hostname in the generated certificate’s common name and subject alternative name\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+"${config.networking.hostName}.barn-banana.ts.net"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc.nix)
+
+
+
+## heywoodlh\.nixos\.wayvnc\.uid
+
+
+
+UID of the captured user\.
+
+
+
+*Type:*
+signed integer
+
+
+
+*Default:*
+
+```nix
+config.heywoodlh.defaults.user.uid
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc.nix)
+
+
+
+## heywoodlh\.nixos\.wayvnc\.user
+
+
+
+User whose session is captured\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+config.heywoodlh.defaults.user.name
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/wayvnc.nix)
 
 
 

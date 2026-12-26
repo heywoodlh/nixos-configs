@@ -41,7 +41,7 @@
     sshd.enable = true;
     intel-mac = true;
     nixos = {
-      remote-desktop = {
+      selkies = {
         enable = true;
         user = "ops";
         uid = 1002;

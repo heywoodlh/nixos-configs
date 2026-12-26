@@ -1,16 +1,16 @@
 {
   config,
   lib,
+  options,
   pkgs,
   nixtop-source,
   ...
 }:
 with lib; let
-  cfg = config.heywoodlh.nixos.remote-desktop;
+  cfg = config.heywoodlh.nixos.selkies;
   user = cfg.user;
   homeDir = config.users.users.${user}.home;
   runtimeDir = "/run/user/${toString cfg.uid}";
-  hostname = "${config.networking.hostName}.barn-banana.ts.net";
   headlessService = "${user}-umbriel";
   # The headless stack gets a runtime dir of its own so its Wayland sockets can
   # never collide with, or be picked up as, the seat session's. Audio and the
@@ -30,44 +30,15 @@ with lib; let
   umbriel = "${umbrielPackage}/bin/umbriel";
   sessionUnits = ["display-manager.service"] ++ optional cfg.headless.enable "${headlessService}.service";
   selkies = pkgs.callPackage "${nixtop-source}/pkgs/selkies/package.nix" {};
-  wayvnc = pkgs.wayvnc.overrideAttrs (old: {
-    patches =
-      (old.patches or [])
-      ++ [
-        "${nixtop-source}/nixosModules/containerServices/nixtop/wayvnc-recapture-on-resize.patch"
-      ];
-  });
-  vncResize = pkgs.writers.writePython3 "${user}-vnc-resize" {
-    libraries = [pkgs.python3Packages.aiohttp];
-    flakeIgnore = ["E501"];
-  } (builtins.readFile "${nixtop-source}/nixosModules/containerServices/nixtop/vnc-resize.py");
-  killWayvnc = pkgs.writeShellScript "${user}-wayvnc-kill" ''
-    ${pkgs.procps}/bin/pkill -u ${user} -x wayvnc || true
-  '';
-  findSocket = ''
-    for socket in "$XDG_RUNTIME_DIR"/wayland-*; do
-      if [ -S "$socket" ]; then
-        WAYLAND_DISPLAY="''${socket##*/}"
-        break
-      fi
-    done
-  '';
-  waitForUmbriel = ''
-    for _ in {1..300}; do
-      [ -s "${displayFile}" ] && break
-      ${pkgs.coreutils}/bin/sleep 0.1
-    done
-    if [ ! -s "${displayFile}" ]; then
-      echo "Umbriel never published its Wayland socket" >&2
-      exit 1
-    fi
-    WAYLAND_DISPLAY="$(${pkgs.coreutils}/bin/cat "${displayFile}")"
-    export WAYLAND_DISPLAY
-  '';
   waitForDesktop = ''
     WAYLAND_DISPLAY=
     for _ in {1..300}; do
-      ${findSocket}
+      for socket in "$XDG_RUNTIME_DIR"/wayland-*; do
+        if [ -S "$socket" ]; then
+          WAYLAND_DISPLAY="''${socket##*/}"
+          break
+        fi
+      done
       [ -n "$WAYLAND_DISPLAY" ] && break
       ${pkgs.coreutils}/bin/sleep 0.1
     done
@@ -78,7 +49,7 @@ with lib; let
     fi
   '';
 in {
-  options.heywoodlh.nixos.remote-desktop = {
+  options.heywoodlh.nixos.selkies = {
     enable = mkOption {
       default = false;
       description = ''
@@ -116,13 +87,6 @@ in {
         File containing the VNC and Selkies basic-auth password.
       '';
       type = types.str;
-    };
-    vncPort = mkOption {
-      default = 5900;
-      description = ''
-        Port wayvnc listens on.
-      '';
-      type = types.port;
     };
     selkiesPort = mkOption {
       default = 8082;
@@ -210,17 +174,38 @@ in {
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.container.enable) (mkMerge [
-    {
-      assertions = [
-        {
-          assertion = config.users.users.${user}.uid == null || config.users.users.${user}.uid == cfg.uid;
-          message = "Remote desktop user ${user} must have UID ${toString cfg.uid}.";
-        }
-      ];
+  config = mkIf cfg.enable (mkMerge [
+    (mkIf (!cfg.container.enable) (mkMerge [
+      {
+        assertions = [
+          {
+            assertion = config.users.users.${user}.uid == null || config.users.users.${user}.uid == cfg.uid;
+            message = "Selkies user ${user} must have UID ${toString cfg.uid}.";
+          }
+        ];
 
-      systemd.services = {
-        selkies = {
+        heywoodlh.nixos.wayvnc = {
+          enable = true;
+          inherit (cfg) user address passwordFile;
+          uid = cfg.uid;
+          runtimeDir = sessionDir;
+          displayFile =
+            if cfg.headless.enable
+            then displayFile
+            else null;
+          after =
+            if cfg.headless.enable
+            then [
+              "home-manager-${user}.service"
+              "user@${toString cfg.uid}.service"
+              "${headlessService}.service"
+            ]
+            else sessionUnits;
+          requires = optional cfg.headless.enable "${headlessService}.service";
+          resizeBridge.selkiesPort = cfg.selkiesPort;
+        };
+
+        systemd.services.selkies = {
           description = "Selkies stream of the ${config.networking.hostName} Umbriel session";
           wantedBy = ["multi-user.target"];
           after =
@@ -282,140 +267,142 @@ in {
             RestartSec = "5s";
           };
         };
+      }
 
-        wayvnc = {
-          description = "VNC access to the ${config.networking.hostName} Umbriel session";
+      (mkIf cfg.headless.enable {
+        users.users.${user}.extraGroups = ["render" "video"];
+
+        systemd.services.${headlessService} = {
+          description = "Umbriel session for ${user} inside the Selkies virtual display";
           wantedBy = ["multi-user.target"];
-          after =
-            if cfg.headless.enable
-            then ["home-manager-${user}.service" "user@${toString cfg.uid}.service" "${headlessService}.service"]
-            else sessionUnits;
-          requires = optional cfg.headless.enable "${headlessService}.service";
-          unitConfig.ConditionPathExists = cfg.passwordFile;
+          # The session retries until selkies publishes its socket; never rate-limit it.
+          startLimitIntervalSec = 0;
+          after = [
+            "selkies.service"
+            "home-manager-${user}.service"
+            "user@${toString cfg.uid}.service"
+            "systemd-user-sessions.service"
+            "systemd-logind.service"
+          ];
+          requires = ["selkies.service"];
+          partOf = ["selkies.service"];
           environment = {
             XDG_RUNTIME_DIR = sessionDir;
-            SELKIES_PORT = toString cfg.selkiesPort;
-            SELKIES_USER = user;
+            PIPEWIRE_RUNTIME_DIR = runtimeDir;
+            PULSE_SERVER = "unix:${runtimeDir}/pulse/native";
+            DBUS_SESSION_BUS_ADDRESS = "unix:path=${runtimeDir}/bus";
+            XDG_SESSION_TYPE = "wayland";
+            XDG_CURRENT_DESKTOP = "umbriel";
+            WLR_RENDERER_FORCE_SOFTWARE = "1";
           };
           serviceConfig = {
             User = user;
             PAMName = "login";
             WorkingDirectory = homeDir;
-            LoadCredential = "password:${cfg.passwordFile}";
-            StateDirectory = "${user}-wayvnc";
-            StateDirectoryMode = "0700";
-            RuntimeDirectory = "${user}-wayvnc";
-            RuntimeDirectoryMode = "0700";
-            UMask = "0077";
-            ExecStartPre = killWayvnc;
-            ExecStopPost = killWayvnc;
-            ExecStart = pkgs.writeShellScript "${user}-wayvnc" ''
+            ExecStartPre = "${pkgs.coreutils}/bin/install -d -m 0700 ${sessionDir}";
+            ExecStart = pkgs.writeShellScript "${user}-umbriel" ''
               # pam_systemd resets XDG_RUNTIME_DIR, so set the session dir after PAM has run.
               export XDG_RUNTIME_DIR="${sessionDir}"
-              key="$STATE_DIRECTORY/rsa.pem"
-              [ -e "$key" ] || ${getExe pkgs.openssl} genrsa -traditional -out "$key" 4096
-              cert="$STATE_DIRECTORY/tls-cert.pem"
-              tlsKey="$STATE_DIRECTORY/tls-key.pem"
-              [ -e "$cert" ] || ${getExe pkgs.openssl} req -x509 -newkey ec \
-                -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650 \
-                -subj "/CN=${hostname}" \
-                -addext "subjectAltName=DNS:${hostname}" \
-                -keyout "$tlsKey" -out "$cert"
-              ${
-                if cfg.headless.enable
-                then waitForUmbriel
-                else waitForDesktop
-              }
-              ${pkgs.coreutils}/bin/cat >"$RUNTIME_DIRECTORY/config" <<EOF
-              address=${cfg.address}
-              port=${toString cfg.vncPort}
-              enable_auth=true
-              username=${user}
-              password=$(<"$CREDENTIALS_DIRECTORY/password")
-              rsa_private_key_file=$key
-              certificate_file=$cert
-              private_key_file=$tlsKey
-              EOF
-              exec ${vncResize} ${getExe wayvnc} -L debug -C "$RUNTIME_DIRECTORY/config"
+              capture=""
+              for _ in {1..600}; do
+                for socket in "$XDG_RUNTIME_DIR"/wayland-*; do
+                  [ -S "$socket" ] || continue
+                  capture="''${socket##*/}"
+                  break 2
+                done
+                ${pkgs.coreutils}/bin/sleep 0.5
+              done
+              if [ -z "$capture" ]; then
+                # Retried by Restart=always; a failed start must not abort a system switch.
+                echo "no capture compositor socket in $XDG_RUNTIME_DIR" >&2
+                exit 0
+              fi
+              export WAYLAND_DISPLAY="$capture"
+              # Compare socket inodes, not names: a stale socket left by a killed
+              # compositor reuses the same name and would otherwise look unchanged.
+              before="$(${pkgs.coreutils}/bin/stat -c %i "$XDG_RUNTIME_DIR"/wayland-* 2>/dev/null | tr '\n' ' ')"
+              rm -f "${displayFile}"
+              ${umbriel} &
+              pid=$!
+              for _ in {1..300}; do
+                for socket in "$XDG_RUNTIME_DIR"/wayland-*; do
+                  [ -S "$socket" ] || continue
+                  inode="$(${pkgs.coreutils}/bin/stat -c %i "$socket" 2>/dev/null)"
+                  case " $before " in
+                    *" $inode "*) continue ;;
+                  esac
+                  echo "''${socket##*/}" > "${displayFile}"
+                  break 2
+                done
+                ${pkgs.coreutils}/bin/sleep 0.1
+              done
+              wait "$pid"
             '';
             Restart = "always";
             RestartSec = "5s";
           };
         };
-      };
-    }
+      })
+    ]))
 
-    (mkIf cfg.headless.enable {
-      users.users.${user}.extraGroups = ["render" "video"];
+    (optionalAttrs (options ? home-manager && options ? heywoodlh.umbriel) (mkIf cfg.headless.enable {
+      heywoodlh.umbriel.enable = true;
 
-      systemd.services.${headlessService} = {
-        description = "Umbriel session for ${user} inside the Selkies virtual display";
-        wantedBy = ["multi-user.target"];
-        # The session retries until selkies publishes its socket; never rate-limit it.
-        startLimitIntervalSec = 0;
-        after = [
-          "selkies.service"
-          "home-manager-${user}.service"
-          "user@${toString cfg.uid}.service"
-          "systemd-user-sessions.service"
-          "systemd-logind.service"
-        ];
-        requires = ["selkies.service"];
-        partOf = ["selkies.service"];
-        environment = {
-          XDG_RUNTIME_DIR = sessionDir;
-          PIPEWIRE_RUNTIME_DIR = runtimeDir;
-          PULSE_SERVER = "unix:${runtimeDir}/pulse/native";
-          DBUS_SESSION_BUS_ADDRESS = "unix:path=${runtimeDir}/bus";
-          XDG_SESSION_TYPE = "wayland";
-          XDG_CURRENT_DESKTOP = "umbriel";
-          WLR_RENDERER_FORCE_SOFTWARE = "1";
+      home-manager.users.${user} = {
+        heywoodlh.home.umbriel.enable = true;
+        heywoodlh.home.noctalia = {
+          idleLock = mkDefault false;
+          idleScreenOff = mkDefault false;
         };
-        serviceConfig = {
-          User = user;
-          PAMName = "login";
-          WorkingDirectory = homeDir;
-          ExecStartPre = "${pkgs.coreutils}/bin/install -d -m 0700 ${sessionDir}";
-          ExecStart = pkgs.writeShellScript "${user}-umbriel" ''
-            # pam_systemd resets XDG_RUNTIME_DIR, so set the session dir after PAM has run.
-            export XDG_RUNTIME_DIR="${sessionDir}"
-            capture=""
-            for _ in {1..600}; do
-              for socket in "$XDG_RUNTIME_DIR"/wayland-*; do
-                [ -S "$socket" ] || continue
-                capture="''${socket##*/}"
-                break 2
-              done
-              ${pkgs.coreutils}/bin/sleep 0.5
-            done
-            if [ -z "$capture" ]; then
-              # Retried by Restart=always; a failed start must not abort a system switch.
-              echo "no capture compositor socket in $XDG_RUNTIME_DIR" >&2
-              exit 0
-            fi
-            export WAYLAND_DISPLAY="$capture"
-            # Compare socket inodes, not names: a stale socket left by a killed
-            # compositor reuses the same name and would otherwise look unchanged.
-            before="$(${pkgs.coreutils}/bin/stat -c %i "$XDG_RUNTIME_DIR"/wayland-* 2>/dev/null | tr '\n' ' ')"
-            rm -f "${displayFile}"
-            ${umbriel} &
-            pid=$!
-            for _ in {1..300}; do
-              for socket in "$XDG_RUNTIME_DIR"/wayland-*; do
-                [ -S "$socket" ] || continue
-                inode="$(${pkgs.coreutils}/bin/stat -c %i "$socket" 2>/dev/null)"
-                case " $before " in
-                  *" $inode "*) continue ;;
-                esac
-                echo "''${socket##*/}" > "${displayFile}"
-                break 2
-              done
-              ${pkgs.coreutils}/bin/sleep 0.1
-            done
-            wait "$pid"
-          '';
-          Restart = "always";
-          RestartSec = "5s";
+        heywoodlh.home.keyring.autoUnlock = true;
+      };
+    }))
+
+    (mkIf cfg.container.enable {
+      # nspawn refuses a bind mount whose source is missing.
+      systemd.tmpfiles.rules = ["d /var/lib/remote-desktop 0700 root root -"];
+
+      # The container shares the host network namespace, so the host firewall admits VNC.
+      networking.firewall.interfaces.tailscale0.allowedTCPPorts = [config.heywoodlh.nixos.wayvnc.port];
+
+      containers.${cfg.container.name} = {
+        autoStart = true;
+        privateNetwork = false;
+        specialArgs = {inherit nixtop-source;};
+        bindMounts = {
+          "${homeDir}" = {
+            hostPath = homeDir;
+            isReadOnly = false;
+          };
+          "/run/opengl-driver" = {
+            hostPath = "/run/opengl-driver";
+            isReadOnly = true;
+          };
+          "/var/lib/remote-desktop" = {
+            hostPath = "/var/lib/remote-desktop";
+            isReadOnly = true;
+          };
+        };
+        config = {
+          imports = [./selkies.nix ./wayvnc.nix];
+          # Reuse the host's package set so the container adds no store paths.
+          nixpkgs.pkgs = pkgs;
+          system.stateVersion = config.system.stateVersion;
+          # Keep the VNC certificate CN on the tailnet name.
+          networking.hostName = config.networking.hostName;
+          # The container shares the host network namespace.
+          networking.firewall.enable = false;
+          users.users.${user} = {
+            uid = cfg.uid;
+            isNormalUser = true;
+            home = homeDir;
+            createHome = false;
+            linger = true;
+          };
+          heywoodlh.nixos.selkies = {
+            inherit (cfg) enable user uid address passwordFile selkiesPort cssScaling mode encoder framerate rateControlMode videoBitrate keyframeInterval;
+            headless.enable = cfg.headless.enable;
+          };
         };
       };
     })

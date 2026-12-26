@@ -121,7 +121,7 @@ jobs:
 
       - name: Load deploy key
         if: steps.key.outputs.present == 'true'
-        uses: webfactory/ssh-agent@v0.9.1
+        uses: webfactory/ssh-agent@v0.10.0
         with:
           ssh-private-key: ${{ secrets.HEYWOODLH_IO_KEY }}
 

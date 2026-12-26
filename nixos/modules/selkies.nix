@@ -387,6 +387,8 @@ in {
           imports = [./selkies.nix ./wayvnc.nix];
           # Reuse the host's package set so the container adds no store paths.
           nixpkgs.pkgs = pkgs;
+          # The compositor loads its shaders from the system profile.
+          programs.umbriel.enable = true;
           system.stateVersion = config.system.stateVersion;
           # Keep the VNC certificate CN on the tailnet name.
           networking.hostName = config.networking.hostName;

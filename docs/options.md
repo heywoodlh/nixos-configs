@@ -7333,7 +7333,7 @@ false
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
 
 
 
@@ -7357,7 +7357,53 @@ string
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
+
+
+
+## heywoodlh\.nixos\.remote-desktop\.container\.enable
+
+
+
+Run the session services in a NixOS container instead of on the host\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
+
+
+
+## heywoodlh\.nixos\.remote-desktop\.container\.name
+
+Name of the container that runs the session services\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+"selkies"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
 
 
 
@@ -7381,7 +7427,7 @@ false
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
 
 
 
@@ -7405,7 +7451,7 @@ null
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
 
 
 
@@ -7429,7 +7475,7 @@ null
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
 
 
 
@@ -7453,7 +7499,7 @@ false
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
 
 
 
@@ -7478,7 +7524,7 @@ null
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
 
 
 
@@ -7503,11 +7549,13 @@ null
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
 
 
 
 ## heywoodlh\.nixos\.remote-desktop\.passwordFile
+
+
 
 File containing the VNC and Selkies basic-auth password\.
 
@@ -7525,7 +7573,7 @@ string
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
 
 
 
@@ -7550,7 +7598,7 @@ null
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
 
 
 
@@ -7574,7 +7622,7 @@ Port Selkies listens on\.
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
 
 
 
@@ -7598,7 +7646,7 @@ config.heywoodlh.defaults.user.uid
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
 
 
 
@@ -7622,7 +7670,7 @@ config.heywoodlh.defaults.user.name
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
 
 
 
@@ -7646,7 +7694,7 @@ null
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
 
 
 
@@ -7670,7 +7718,7 @@ Port wayvnc listens on\.
 ```
 
 *Declared by:*
- - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop.nix)
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/remote-desktop-session.nix)
 
 
 

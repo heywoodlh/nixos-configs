@@ -197,6 +197,7 @@
     cssScaling = true;
     keyframeInterval = 2;
     headless.enable = true;
+    container.enable = true;
     passwordFile = "/home/heywoodlh/.config/remote-desktop/password";
   };
   home-manager.users.heywoodlh.heywoodlh.home.noctalia.idleLock = true;

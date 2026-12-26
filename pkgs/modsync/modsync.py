@@ -97,10 +97,11 @@ def check_hub():
         )
 
 
-def rclone(args, stdin_data=None, allow_fail=False):
-    result = run([rclone_binary(), *RCLONE_FLAGS, *args], stdin_data=stdin_data)
+def rclone(args, stdin_data=None, allow_fail=False, stream=False):
+    result = run([rclone_binary(), *RCLONE_FLAGS, *args], stdin_data=stdin_data, capture=not stream)
     if result.returncode != 0 and not allow_fail:
-        sys.stderr.write(result.stderr)
+        if result.stderr:
+            sys.stderr.write(result.stderr)
         sys.exit(f"modsync: rclone {' '.join(args)} failed with exit {result.returncode}")
     return result
 
@@ -315,7 +316,8 @@ def cmd_push(args):
         verb = "copy" if args.no_delete else "sync"
         rclone(
             [verb, "-P", "--filter-from", filters, directory, remote(f"{game}/files")]
-            + (["--dry-run"] if args.dry_run else [])
+            + (["--dry-run"] if args.dry_run else []),
+            stream=True,
         )
         if not args.dry_run:
             upload_manifest(directory, game, patterns)
@@ -368,7 +370,8 @@ def cmd_pull(args):
         verb = "sync" if args.delete else "copy"
         rclone(
             [verb, "-P", "--filter-from", filters, remote(f"{game}/files"), directory]
-            + (["--dry-run"] if args.dry_run else [])
+            + (["--dry-run"] if args.dry_run else []),
+            stream=True,
         )
         if not args.dry_run:
             local = os.path.join(directory, MANIFEST)

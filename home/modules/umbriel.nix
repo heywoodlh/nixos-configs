@@ -402,6 +402,9 @@ in {
     heywoodlh.home.noctalia = {
       enable = mkDefault true;
       hotkeyCommand = mkDefault "exec ${umbrielMsg} cheatsheet-toggle";
+      # Umbriel has no wlr-output-power-management, so drive its own DPMS.
+      screenOffCommand = mkDefault "${umbrielMsg} dpms-off";
+      screenOffResumeCommand = mkDefault "${umbrielMsg} dpms-on";
       plugins = mkDefault [
         "prponkshe/umbriel-displays"
         "elijaharch/wl-screen-mirror"

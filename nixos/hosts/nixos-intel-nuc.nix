@@ -200,6 +200,10 @@
     container.enable = true;
     passwordFile = "/home/heywoodlh/.config/remote-desktop/password";
   };
-  home-manager.users.heywoodlh.heywoodlh.home.noctalia.idleLock = true;
+  home-manager.users.heywoodlh.heywoodlh.home.noctalia = {
+    lockScreen = true;
+    idleLock = true;
+    idleScreenOff = true;
+  };
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [8082];
 }

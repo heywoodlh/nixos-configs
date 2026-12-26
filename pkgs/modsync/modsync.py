@@ -30,6 +30,7 @@ DEFAULT_PATTERNS = [
     "bink2w64.dll",
 ]
 MANIFEST = ".modsync"
+ENV_FILE = ".env"
 MTIME_TOLERANCE = 2
 
 
@@ -99,6 +100,13 @@ def read_manifest(path):
         return None
     entries = [line.strip() for line in lines if line.strip() and not line.strip().startswith("#")]
     return entries or None
+
+
+def effective_patterns(patterns):
+    resolved = list(patterns or DEFAULT_PATTERNS)
+    if ENV_FILE not in resolved:
+        resolved.append(ENV_FILE)
+    return resolved
 
 
 def filter_file(directory, patterns):
@@ -259,7 +267,7 @@ def cmd_list(args):
 
 def cmd_status(args):
     directory, game = resolve(args)
-    patterns = read_manifest(directory) or DEFAULT_PATTERNS
+    patterns = effective_patterns(read_manifest(directory))
     filters = filter_file(directory, patterns)
     try:
         local_files = listing(directory, filters)
@@ -276,7 +284,7 @@ def cmd_status(args):
 
 def cmd_push(args):
     directory, game = resolve(args)
-    patterns = read_manifest(directory) or DEFAULT_PATTERNS
+    patterns = effective_patterns(read_manifest(directory))
     filters = filter_file(directory, patterns)
     try:
         local_files = listing(directory, filters)
@@ -330,7 +338,7 @@ def cmd_pull(args):
             for line in remote_manifest.stdout.splitlines()
             if line.strip() and not line.strip().startswith("#")
         ]
-    patterns = local_manifest or hub_patterns or DEFAULT_PATTERNS
+    patterns = effective_patterns(local_manifest or hub_patterns)
     if hub_patterns is None and local_manifest is None:
         print("modsync: no manifest on the hub; using built-in defaults", file=sys.stderr)
     filters = filter_file(directory, patterns)
@@ -355,6 +363,9 @@ def cmd_pull(args):
                 with open(local, "w", encoding="utf-8") as handle:
                     handle.write("\n".join(patterns) + "\n")
                 print(f"modsync: wrote {local}")
+        if ENV_FILE in remote_files and not args.dry_run:
+            print(f"modsync: pulled {ENV_FILE}; source it from Steam launch options with:")
+            print("  sh -c 'set -a; . ./.env; set +a; exec \"$@\"' sh %command%")
         print(f"modsync: {len(remote_files)} file(s) pulled into {directory}")
     finally:
         os.unlink(filters)
@@ -369,6 +380,7 @@ def cmd_init(args):
     body = [
         "# Paths relative to the game directory that belong to mods.",
         "# Directories recurse; globs are allowed. Only these paths are ever synced.",
+        f"# {ENV_FILE} is always synced in addition to these paths.",
         *DEFAULT_PATTERNS,
     ]
     with open(target, "w", encoding="utf-8") as handle:

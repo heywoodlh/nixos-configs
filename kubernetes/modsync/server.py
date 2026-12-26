@@ -61,6 +61,7 @@ def scan_game(name):
     manifest = read_text(os.path.join(base, "manifest"))
     return {
         "game": name,
+        "has_env": os.path.isfile(os.path.join(files_root, ".env")),
         "title": meta.get("title") or name.replace("-", " ").title(),
         "description": meta.get("description", ""),
         "updated": meta.get("updated") or (datetime.fromtimestamp(newest, timezone.utc).isoformat() if newest else ""),
@@ -163,6 +164,8 @@ def render_index(games):
             meta.append(human_size(game["bytes"]))
         if game["updated"]:
             meta.append(html.escape(game["updated"][:19].replace("T", " ") + " UTC"))
+        if game["has_env"]:
+            meta.append(".env synced")
         if game["description"]:
             meta.append(html.escape(game["description"]))
         rows.append(
@@ -232,6 +235,16 @@ def render_index(games):
         "size with a modified time more than 2s apart and a different MD5). Conflicts are listed by path and "
         "abort the run with exit code 2 unless <code>--force</code> is given. Files present on only one side are "
         "not conflicts; they are normal adds or deletes.</p>"
+        "<h3>Environment variables</h3>"
+        "<p>A <code>.env</code> file in the game directory is synced with the mods: <code>push</code> uploads it and "
+        "<code>pull</code> restores it, whether or not it is listed in the manifest. Put variables that should always "
+        "be set for the game in it, one <code>KEY=value</code> per line.</p>"
+        "<p>Source it from the game's Steam launch options (Steam runs them in the game directory, so the relative "
+        "path works):</p>"
+        '<pre><code>sh -c \'set -a; . ./.env; set +a; exec "$@"\' sh %command%</code></pre>'
+        "<p><code>set -a</code> exports every variable in the file, and <code>%command%</code> must stay last so "
+        "Steam still substitutes the launch command. The equivalent without a file is "
+        "<code>KEY=value %command%</code>.</p>"
         "<h3>Hub layout</h3>"
         "<pre><code>/media/services_pool/mods/&lt;game&gt;/files/...   # mirrored mod files, paths relative to the game dir\n"
         "/media/services_pool/mods/&lt;game&gt;/manifest     # the filter rules used for that game\n"
@@ -299,6 +312,7 @@ def render_agent_doc(games):
         "2. The filter comes from `<dir>/.modsync` when present, otherwise from the hub's `manifest`, otherwise",
         "   from the built-in defaults (`mods/`, `~mods/`, `Mods/`, `Content/Paks/~mods/`, and root-level loader",
         "   files such as `*.asi`, `dinput8.dll`, `dsound.dll`, `winmm.dll`, `version.dll`, `dxgi.dll`).",
+        "   `.env` is always added to the filter, so it syncs even when the manifest does not mention it.",
         "3. `pull` copies hub -> local and never deletes unless `--delete`. `push` mirrors local -> hub and deletes",
         "   files on the hub that no longer exist locally unless `--no-delete`. `push` also uploads the manifest.",
         "4. Conflict = same relative path on both sides with different content (size differs, or equal size with",
@@ -314,6 +328,18 @@ def render_agent_doc(games):
         "modsync status <game> [--path DIR]          # diff, no transfer",
         "modsync list                                # games on the hub",
         "```",
+        "",
+        "## Environment file",
+        "",
+        "A `.env` file in the game directory holds variables that must always be set for the game. It is synced",
+        "with the mods (`push` uploads, `pull` restores) and does not need to be in the manifest. Source it from the",
+        "game's Steam launch options, which run in the game directory:",
+        "",
+        "```",
+        "sh -c 'set -a; . ./.env; set +a; exec \"$@\"' sh %command%",
+        "```",
+        "",
+        "`set -a` exports every assignment in the file; `%command%` must remain last.",
         "",
         "## Machine index",
         "",

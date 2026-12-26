@@ -350,7 +350,8 @@
         ./nixos/modules/vmware-workstation.nix
         ./nixos/modules/scrutiny.nix
         ./nixos/modules/k3s.nix
-        ./nixos/modules/remote-desktop.nix
+        ./nixos/modules/selkies.nix
+        ./nixos/modules/wayvnc.nix
         ./nixos/modules/kde.nix
         ./nixos/modules/tor.nix
         ./nixos/modules/portmaster.nix

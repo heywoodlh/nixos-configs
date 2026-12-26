@@ -191,14 +191,19 @@
     SUBSYSTEM=="hidraw", KERNELS=="0005:045E:*", GROUP="input", MODE="0660"
   '';
 
-  heywoodlh.nixos.remote-desktop = {
+  heywoodlh.nixos.selkies = {
     enable = true;
     address = "100.88.18.11";
     cssScaling = true;
     keyframeInterval = 2;
     headless.enable = true;
+    container.enable = true;
     passwordFile = "/home/heywoodlh/.config/remote-desktop/password";
   };
-  home-manager.users.heywoodlh.heywoodlh.home.noctalia.idleLock = true;
+  home-manager.users.heywoodlh.heywoodlh.home.noctalia = {
+    lockScreen = true;
+    idleLock = true;
+    idleScreenOff = true;
+  };
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [8082];
 }

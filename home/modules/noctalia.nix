@@ -6,40 +6,82 @@
 }:
 with lib; let
   cfg = config.heywoodlh.home.noctalia;
+  lockTimeout = 900;
+  screenOffTimeout = 1200;
+  screenOffAction =
+    if cfg.screenOffCommand != null
+    then "command"
+    else "screen_off";
+  # Noctalia's state file wins over the declarative settings, so reconcile the keys we own.
+  reconcile = builtins.toJSON {
+    lockscreen = {
+      enabled = cfg.lockScreen;
+      lock_before_suspend = cfg.lockScreen;
+    };
+    behaviors = {
+      lock = {
+        enabled = cfg.lockScreen && cfg.idleLock;
+        timeout = lockTimeout;
+        action = "lock";
+      };
+      screen-off =
+        {
+          enabled = cfg.idleScreenOff;
+          timeout = screenOffTimeout;
+          action = screenOffAction;
+        }
+        // optionalAttrs (cfg.screenOffCommand != null) {
+          command = cfg.screenOffCommand;
+          resume_command = cfg.screenOffResumeCommand;
+        };
+    };
+  };
   lockAvatar = pkgs.runCommand "lock-avatar.png" {nativeBuildInputs = [pkgs.imagemagick];} ''
     magick ${config.home.file.".face".source} -resize 256x256^ -gravity center -extent 256x256 \
       \( +clone -fill black -colorize 100 -fill white -draw "circle 128,128 128,0" \) \
       -alpha off -compose CopyOpacity -composite $out
   '';
   noctaliaResetLockLayout = pkgs.writers.writePython3 "noctalia-reset-lock-layout" {libraries = [pkgs.python3Packages.tomlkit];} ''
+    import json
     import sys
 
     import tomlkit
 
     path = sys.argv[1]
+    want = json.loads(sys.argv[2])
+
     with open(path) as f:
         doc = tomlkit.parse(f.read())
 
     changed = False
+
+
+    def table(parent, key):
+        if key not in parent:
+            parent[key] = tomlkit.table()
+        return parent[key]
+
+
+    def set_key(parent, key, value):
+        global changed
+        if parent.get(key) != value:
+            parent[key] = value
+            changed = True
+
+
     if "lockscreen_widgets" in doc:
         del doc["lockscreen_widgets"]
         changed = True
 
-    if len(sys.argv) > 2 and sys.argv[2] == "disable-lock":
-        if "lockscreen" not in doc:
-            doc["lockscreen"] = {}
-        doc["lockscreen"]["enabled"] = False
-        doc["lockscreen"]["lock_before_suspend"] = False
-        behavior = doc.get("idle", {}).get("behavior", {})
-        if "lock" in behavior:
-            behavior["lock"]["enabled"] = False
-        changed = True
+    lockscreen = table(doc, "lockscreen")
+    for key, value in want["lockscreen"].items():
+        set_key(lockscreen, key, value)
 
-    if len(sys.argv) > 3 and sys.argv[3] == "disable-screen-off":
-        behavior = doc.get("idle", {}).get("behavior", {})
-        if "screen-off" in behavior:
-            behavior["screen-off"]["enabled"] = False
-        changed = True
+    behavior = table(table(doc, "idle"), "behavior")
+    for name, values in want["behaviors"].items():
+        entry = table(behavior, name)
+        for key, value in values.items():
+            set_key(entry, key, value)
 
     if changed:
         with open(path, "w") as f:
@@ -105,6 +147,22 @@ in {
       description = "Blank the display after Noctalia's idle screen-off timeout.";
       type = types.bool;
     };
+    screenOffCommand = mkOption {
+      default = null;
+      description = ''
+        Command that powers the display off when idle. Set it on a compositor without
+        wlr-output-power-management; the screen-off behavior then runs it instead of the
+        native action.
+      '';
+      type = types.nullOr types.str;
+    };
+    screenOffResumeCommand = mkOption {
+      default = null;
+      description = ''
+        Command that restores display power when activity resumes.
+      '';
+      type = types.nullOr types.str;
+    };
     hotkeyCommand = mkOption {
       default = "";
       description = ''
@@ -154,15 +212,7 @@ in {
   config = mkIf cfg.enable {
     home.activation.noctaliaResetLockLayout = lib.hm.dag.entryAfter ["writeBoundary"] ''
       if [ -f "${config.xdg.stateHome}/noctalia/settings.toml" ]; then
-        run ${noctaliaResetLockLayout} "${config.xdg.stateHome}/noctalia/settings.toml" ${
-        if cfg.lockScreen
-        then "keep-lock"
-        else "disable-lock"
-      } ${
-        if cfg.idleScreenOff
-        then "keep-screen-off"
-        else "disable-screen-off"
-      }
+        run ${noctaliaResetLockLayout} "${config.xdg.stateHome}/noctalia/settings.toml" ${escapeShellArg reconcile}
       fi
     '';
 
@@ -225,14 +275,19 @@ in {
           behavior = {
             lock = {
               enabled = cfg.lockScreen && cfg.idleLock;
-              timeout = 900;
+              timeout = lockTimeout;
               action = "lock";
             };
-            screen-off = {
-              enabled = cfg.idleScreenOff;
-              timeout = 1200;
-              action = "screen_off";
-            };
+            screen-off =
+              {
+                enabled = cfg.idleScreenOff;
+                timeout = screenOffTimeout;
+                action = screenOffAction;
+              }
+              // optionalAttrs (cfg.screenOffCommand != null) {
+                command = cfg.screenOffCommand;
+                resume_command = cfg.screenOffResumeCommand;
+              };
           };
         };
         hooks.session_locked =

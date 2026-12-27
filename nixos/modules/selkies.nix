@@ -117,6 +117,14 @@ in {
       '';
       type = types.nullOr types.str;
     };
+    useCpu = mkOption {
+      default = true;
+      description = ''
+        Force software video encoding. Set this off to let Selkies probe the render node and
+        encode with VA-API, falling back to the software encoder when the probe fails.
+      '';
+      type = types.bool;
+    };
     framerate = mkOption {
       default = null;
       description = ''
@@ -152,6 +160,15 @@ in {
         default = false;
         description = ''
           Run Umbriel nested in Selkies' virtual Wayland compositor as a system service, without a display manager or physical output.
+        '';
+        type = types.bool;
+      };
+      softwareRenderer = mkOption {
+        default = true;
+        description = ''
+          Render the nested session with llvmpipe instead of the GPU. The parent compositor
+          offers no dmabuf, so frames reach it through shared memory either way; turning this
+          off moves the renderer itself onto the render node.
         '';
         type = types.bool;
       };
@@ -228,6 +245,8 @@ in {
               SELKIES_GAMEPAD_ENABLED = "false";
               SELKIES_PRINTING_ENABLED = "false";
               SELKIES_ADDR = "127.0.0.1" + optionalString (cfg.address != "127.0.0.1") ",${cfg.address}";
+            }
+            // optionalAttrs cfg.useCpu {
               SELKIES_USE_CPU = "true";
             }
             // optionalAttrs cfg.cssScaling {
@@ -286,15 +305,18 @@ in {
           ];
           requires = ["selkies.service"];
           partOf = ["selkies.service"];
-          environment = {
-            XDG_RUNTIME_DIR = sessionDir;
-            PIPEWIRE_RUNTIME_DIR = runtimeDir;
-            PULSE_SERVER = "unix:${runtimeDir}/pulse/native";
-            DBUS_SESSION_BUS_ADDRESS = "unix:path=${runtimeDir}/bus";
-            XDG_SESSION_TYPE = "wayland";
-            XDG_CURRENT_DESKTOP = "umbriel";
-            WLR_RENDERER_FORCE_SOFTWARE = "1";
-          };
+          environment =
+            {
+              XDG_RUNTIME_DIR = sessionDir;
+              PIPEWIRE_RUNTIME_DIR = runtimeDir;
+              PULSE_SERVER = "unix:${runtimeDir}/pulse/native";
+              DBUS_SESSION_BUS_ADDRESS = "unix:path=${runtimeDir}/bus";
+              XDG_SESSION_TYPE = "wayland";
+              XDG_CURRENT_DESKTOP = "umbriel";
+            }
+            // optionalAttrs cfg.headless.softwareRenderer {
+              WLR_RENDERER_FORCE_SOFTWARE = "1";
+            };
           serviceConfig = {
             User = user;
             PAMName = "login";
@@ -376,9 +398,17 @@ in {
             node = "/dev/udmabuf";
             modifier = "rwm";
           }
+          {
+            node = "char-drm";
+            modifier = "rwm";
+          }
         ];
         bindMounts = {
           "/dev/udmabuf" = {
+            isReadOnly = false;
+          };
+          # Selkies probes the render node and encodes with VA-API when it comes up.
+          "/dev/dri" = {
             isReadOnly = false;
           };
           "${homeDir}" = {
@@ -413,8 +443,9 @@ in {
             linger = true;
           };
           heywoodlh.nixos.selkies = {
-            inherit (cfg) enable user uid address passwordFile selkiesPort cssScaling mode encoder framerate rateControlMode videoBitrate keyframeInterval;
+            inherit (cfg) enable user uid address passwordFile selkiesPort cssScaling mode encoder framerate rateControlMode videoBitrate keyframeInterval useCpu;
             headless.enable = cfg.headless.enable;
+            headless.softwareRenderer = cfg.headless.softwareRenderer;
           };
         };
       };

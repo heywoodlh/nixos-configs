@@ -196,6 +196,10 @@
     address = "100.88.18.11";
     cssScaling = true;
     keyframeInterval = 2;
+    # CBR at the 8 Mbps default starves large updates and leaves stale macroblocks.
+    rateControlMode = "crf";
+    videoBitrate = "20000";
+    useCpu = false;
     headless.enable = true;
     container.enable = true;
     passwordFile = "/home/heywoodlh/.config/remote-desktop/password";

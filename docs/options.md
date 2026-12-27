@@ -4880,6 +4880,8 @@ false
 
 ## heywoodlh\.home\.t3\.notifications\.ntfy\.enable
 
+
+
 Send T3 Code thread notifications to an ntfy topic\.
 
 
@@ -4901,8 +4903,6 @@ false
 
 
 ## heywoodlh\.home\.t3\.notifications\.ntfy\.clickTarget
-
-
 
 Where notification clicks open the thread: the T3 Code web UI or the T3 Code iOS app\.
 
@@ -7332,8 +7332,6 @@ string
 
 ## heywoodlh\.nixos\.printers\.enable
 
-
-
 Whether to enable the office printer configuration in CUPS\.
 
 
@@ -7363,6 +7361,8 @@ true
 
 
 ## heywoodlh\.nixos\.scrutiny\.enable
+
+
 
 Enable heywoodlh scrutiny monitoring configuration\.
 Remember to run ` sudo systemctl start scrutiny-collector.timer ` for initial dashboard population\.
@@ -7626,6 +7626,32 @@ false
 
 
 
+## heywoodlh\.nixos\.selkies\.headless\.softwareRenderer
+
+
+
+Render the nested session with llvmpipe instead of the GPU\. The parent compositor
+offers no dmabuf, so frames reach it through shared memory either way; turning this
+off moves the renderer itself onto the render node\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
+
+
+
 ## heywoodlh\.nixos\.selkies\.keyframeInterval
 
 
@@ -7766,6 +7792,31 @@ signed integer
 
 ```nix
 config.heywoodlh.defaults.user.uid
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
+
+
+
+## heywoodlh\.nixos\.selkies\.useCpu
+
+
+
+Force software video encoding\. Set this off to let Selkies probe the render node and
+encode with VA-API, falling back to the software encoder when the probe fails\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
 ```
 
 *Declared by:*

@@ -18,6 +18,9 @@
  		wl_buffer = import_dmabuf(wl, &dmabuf);
  	} else if (wlr_buffer_get_shm(wlr_buffer, &shm)) {
  		wl_buffer = import_shm(wl, &shm);
+@@ -615,1 +615,1 @@
+-	if (damage == NULL) {
++	if (true) { /* the nested client under-reports damage; repaint every commit */
 @@ -940,7 +940,7 @@
  static const struct wlr_drm_format_set *output_get_formats(
  		struct wlr_output *wlr_output, uint32_t buffer_caps) {

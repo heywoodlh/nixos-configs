@@ -200,6 +200,11 @@
     rateControlMode = "crf";
     videoBitrate = "20000";
     useCpu = false;
+    # WebRTC has no media path through the Cloudflare tunnel; keep clients on MSE.
+    mode = "websockets";
+    dualMode = false;
+    # The phone is the bottleneck: half the frames and half the bandwidth.
+    framerate = "30";
     headless.enable = true;
     container.enable = true;
     passwordFile = "/home/heywoodlh/.config/remote-desktop/password";

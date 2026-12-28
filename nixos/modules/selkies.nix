@@ -24,7 +24,7 @@ with lib; let
   displayFile = "${sessionDir}/umbriel-display";
   umbrielPackage = config.programs.umbriel.package.override {
     wlroots_0_20 = pkgs.wlroots_0_20.overrideAttrs (old: {
-      patches = (old.patches or []) ++ [./patches/wlroots-wayland-shm-without-dmabuf.patch];
+      patches = (old.patches or []) ++ [./patches/wlroots-wayland-nested-session.patch];
     });
   };
   umbriel = "${umbrielPackage}/bin/umbriel";
@@ -107,8 +107,18 @@ in {
       description = ''
         Streaming mode handed to Selkies (`--mode`): `webrtc` or `websockets`. Upstream defaults
         to websockets, which routes video through MSE and is far less forgiving than WebRTC.
+        WebRTC has no media path through a Cloudflare tunnel (no UDP, no TURN), so a client that
+        switches to it gets a black stream.
       '';
       type = types.nullOr (types.enum ["webrtc" "websockets"]);
+    };
+    dualMode = mkOption {
+      default = true;
+      description = ''
+        Let clients switch streaming mode from the UI. Turn this off to pin the deployment to
+        `mode` and keep clients off a transport that cannot carry video here.
+      '';
+      type = types.bool;
     };
     encoder = mkOption {
       default = null;
@@ -248,6 +258,9 @@ in {
             }
             // optionalAttrs cfg.useCpu {
               SELKIES_USE_CPU = "true";
+            }
+            // optionalAttrs (!cfg.dualMode) {
+              SELKIES_ENABLE_DUAL_MODE = "false";
             }
             // optionalAttrs cfg.cssScaling {
               SELKIES_USE_CSS_SCALING = "true";
@@ -443,7 +456,7 @@ in {
             linger = true;
           };
           heywoodlh.nixos.selkies = {
-            inherit (cfg) enable user uid address passwordFile selkiesPort cssScaling mode encoder framerate rateControlMode videoBitrate keyframeInterval useCpu;
+            inherit (cfg) enable user uid address passwordFile selkiesPort cssScaling mode encoder framerate rateControlMode videoBitrate keyframeInterval useCpu dualMode;
             headless.enable = cfg.headless.enable;
             headless.softwareRenderer = cfg.headless.softwareRenderer;
           };

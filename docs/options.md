@@ -7554,6 +7554,31 @@ false
 
 
 
+## heywoodlh\.nixos\.selkies\.dualMode
+
+
+
+Let clients switch streaming mode from the UI\. Turn this off to pin the deployment to
+` mode ` and keep clients off a transport that cannot carry video here\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
+
+
+
 ## heywoodlh\.nixos\.selkies\.encoder
 
 
@@ -7683,6 +7708,8 @@ null
 
 Streaming mode handed to Selkies (` --mode `): ` webrtc ` or ` websockets `\. Upstream defaults
 to websockets, which routes video through MSE and is far less forgiving than WebRTC\.
+WebRTC has no media path through a Cloudflare tunnel (no UDP, no TURN), so a client that
+switches to it gets a black stream\.
 
 
 

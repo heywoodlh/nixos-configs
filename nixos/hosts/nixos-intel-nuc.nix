@@ -200,8 +200,6 @@
     rateControlMode = "crf";
     videoBitrate = "20000";
     useCpu = false;
-    # Render with the GPU: llvmpipe tears under the shm-only capture compositor.
-    headless.softwareRenderer = false;
     # Odd display sizes leave a partial H.264 macroblock at the edges.
     alignedResolution = true;
     # WebRTC has no media path through the Cloudflare tunnel; keep clients on MSE.

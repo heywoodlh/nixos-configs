@@ -454,18 +454,17 @@ in {
       })
     ]))
 
-    (mkIf (cfg.headless.enable && !compositorIsUmbriel) {
-      # The machine type pins the seat session to Umbriel's desktop file.
-      services.displayManager.defaultSession = mkForce "niri";
-      programs.niri.enable = mkDefault true;
-    })
-
     (optionalAttrs (options ? home-manager && options ? heywoodlh.umbriel) (mkIf cfg.headless.enable {
-      heywoodlh.umbriel.enable = mkForce compositorIsUmbriel;
+      heywoodlh.umbriel.enable = true;
 
       home-manager.users.${user} = {
-        heywoodlh.home.umbriel.enable = mkForce compositorIsUmbriel;
-        heywoodlh.home.niri.enable = mkForce (!compositorIsUmbriel);
+        heywoodlh.home.umbriel.enable = mkIf compositorIsUmbriel true;
+        heywoodlh.home.niri.enable = mkIf (!compositorIsUmbriel) true;
+        # Both desktop modules pin this package, and one host can now enable both.
+        heywoodlh.home.onepassword.package = mkForce pkgs._1password-gui;
+        # Noctalia takes one hotkey command and the two desktops each want their own.
+        heywoodlh.home.noctalia.hotkeyCommand =
+          mkIf (!compositorIsUmbriel) (mkForce "exec ${pkgs.niri}/bin/niri msg action show-hotkey-overlay");
         heywoodlh.home.noctalia = {
           idleLock = mkDefault false;
           idleScreenOff = mkDefault false;

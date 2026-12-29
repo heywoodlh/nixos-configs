@@ -332,11 +332,6 @@ in {
             ExecStart = pkgs.writeShellScript "${user}-selkies" ''
               # pam_systemd resets XDG_RUNTIME_DIR, so set the session dir after PAM has run.
               export XDG_RUNTIME_DIR="${sessionDir}"
-              ${renderNodeSetup}
-              if [ -n "$render_node" ]; then
-                # Outside a container this compositor renders on the GPU; keep it there.
-                export SELKIES_RENDER_DRI="$render_node"
-              fi
               ${optionalString (!cfg.headless.enable) waitForDesktop}
               SELKIES_BASIC_AUTH_PASSWORD=$(<"$CREDENTIALS_DIRECTORY/password")
               export SELKIES_BASIC_AUTH_PASSWORD
@@ -382,6 +377,12 @@ in {
             DBUS_SESSION_BUS_ADDRESS = "unix:path=${runtimeDir}/bus";
             XDG_SESSION_TYPE = "wayland";
             XDG_CURRENT_DESKTOP = "umbriel";
+          }
+          // optionalAttrs cfg.headless.softwareRenderer {
+            # llvmpipe defers draws to worker threads, so a buffer handed to the
+            # parent before they finish arrives torn.
+            MESA_GLTHREAD = "false";
+            LP_NUM_THREADS = "0";
           };
           serviceConfig = {
             User = user;

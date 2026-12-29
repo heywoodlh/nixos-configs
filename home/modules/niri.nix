@@ -60,7 +60,7 @@ with lib; let
     while held() and time.monotonic() < deadline:
         time.sleep(0.02)
   '';
-  onepasswordToggle = pkgs.writeShellScriptBin "1password-toggle.sh" ''
+  onepasswordToggle = pkgs.writeShellScriptBin "1password-quick-access.sh" ''
     if ! ps aux | grep -i "1password" | grep -iq silent; then
       ${onepasswordCfg.wrapper}/bin/1password-gui-wrapper --silent &
     fi
@@ -423,7 +423,7 @@ in {
           // optionalAttrs onepasswordCfg.enable {
             # a toggle must fire once per press, not repeat while the chord is held
             "Ctrl+Super+S" = {
-              spawn = ["${onepasswordToggle}/bin/1password-toggle.sh"];
+              spawn = ["${onepasswordToggle}/bin/1password-quick-access.sh"];
               _props.repeat = false;
             };
           };

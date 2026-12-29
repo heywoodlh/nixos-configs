@@ -7677,6 +7677,33 @@ false
 
 
 
+## heywoodlh\.nixos\.selkies\.headless\.renderDevice
+
+
+
+Render node the nested session renders on when ` softwareRenderer ` is off\. SceneFX
+only picks a node by itself when the parent backend advertises dmabuf, which the
+shm-only parent does not, so this has to be named\. Left null, the unit picks the
+first render node whose driver is not ` nvidia ` and falls back to llvmpipe if none\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
+
+
+
 ## heywoodlh\.nixos\.selkies\.headless\.softwareRenderer
 
 

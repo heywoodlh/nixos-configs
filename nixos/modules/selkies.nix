@@ -30,6 +30,36 @@ with lib; let
   umbriel = "${umbrielPackage}/bin/umbriel";
   sessionUnits = ["display-manager.service"] ++ optional cfg.headless.enable "${headlessService}.service";
   selkies = pkgs.callPackage "${nixtop-source}/pkgs/selkies/package.nix" {};
+  renderNodeSetup = ''
+    render_node=""
+    if [ -d /dev/dri ]; then
+      for drv in /sys/class/drm/renderD*/device/driver; do
+        target="$(${pkgs.coreutils}/bin/readlink -f "$drv" 2>/dev/null || true)"
+        [ -n "$target" ] || continue
+        case "$(${pkgs.coreutils}/bin/basename "$target")" in
+          nvidia) continue ;;
+        esac
+        node="/dev/dri/$(${pkgs.coreutils}/bin/basename "$(${pkgs.coreutils}/bin/dirname "$(${pkgs.coreutils}/bin/dirname "$drv")")")"
+        if [ -e "$node" ]; then
+          render_node="$node"
+          break
+        fi
+      done
+    fi
+  '';
+  rendererSetup =
+    if cfg.headless.softwareRenderer
+    then "export WLR_RENDERER_FORCE_SOFTWARE=1"
+    else ''
+      ${renderNodeSetup}
+      ${optionalString (cfg.headless.renderDevice != null) ''render_node="${cfg.headless.renderDevice}"''}
+      if [ -n "$render_node" ]; then
+        export WLR_RENDER_DRM_DEVICE="$render_node"
+      else
+        # No usable node: stay on the software renderer rather than refuse to start.
+        export WLR_RENDERER_FORCE_SOFTWARE=1
+      fi
+    '';
   waitForDesktop = ''
     WAYLAND_DISPLAY=
     for _ in {1..300}; do
@@ -191,6 +221,16 @@ in {
         '';
         type = types.bool;
       };
+      renderDevice = mkOption {
+        default = null;
+        description = ''
+          Render node the nested session renders on when `softwareRenderer` is off. SceneFX
+          only picks a node by itself when the parent backend advertises dmabuf, which the
+          shm-only parent does not, so this has to be named. Left null, the unit picks the
+          first render node whose driver is not `nvidia` and falls back to llvmpipe if none.
+        '';
+        type = types.nullOr types.str;
+      };
     };
     container = {
       enable = mkOption {
@@ -292,6 +332,11 @@ in {
             ExecStart = pkgs.writeShellScript "${user}-selkies" ''
               # pam_systemd resets XDG_RUNTIME_DIR, so set the session dir after PAM has run.
               export XDG_RUNTIME_DIR="${sessionDir}"
+              ${renderNodeSetup}
+              if [ -n "$render_node" ]; then
+                # Fenced GL readback for the capture beats an SHM framebuffer read mid-composite.
+                export SELKIES_RENDER_DRI="$render_node"
+              fi
               ${optionalString (!cfg.headless.enable) waitForDesktop}
               SELKIES_BASIC_AUTH_PASSWORD=$(<"$CREDENTIALS_DIRECTORY/password")
               export SELKIES_BASIC_AUTH_PASSWORD
@@ -330,18 +375,14 @@ in {
           ];
           requires = ["selkies.service"];
           partOf = ["selkies.service"];
-          environment =
-            {
-              XDG_RUNTIME_DIR = sessionDir;
-              PIPEWIRE_RUNTIME_DIR = runtimeDir;
-              PULSE_SERVER = "unix:${runtimeDir}/pulse/native";
-              DBUS_SESSION_BUS_ADDRESS = "unix:path=${runtimeDir}/bus";
-              XDG_SESSION_TYPE = "wayland";
-              XDG_CURRENT_DESKTOP = "umbriel";
-            }
-            // optionalAttrs cfg.headless.softwareRenderer {
-              WLR_RENDERER_FORCE_SOFTWARE = "1";
-            };
+          environment = {
+            XDG_RUNTIME_DIR = sessionDir;
+            PIPEWIRE_RUNTIME_DIR = runtimeDir;
+            PULSE_SERVER = "unix:${runtimeDir}/pulse/native";
+            DBUS_SESSION_BUS_ADDRESS = "unix:path=${runtimeDir}/bus";
+            XDG_SESSION_TYPE = "wayland";
+            XDG_CURRENT_DESKTOP = "umbriel";
+          };
           serviceConfig = {
             User = user;
             PAMName = "login";
@@ -350,6 +391,7 @@ in {
             ExecStart = pkgs.writeShellScript "${user}-umbriel" ''
               # pam_systemd resets XDG_RUNTIME_DIR, so set the session dir after PAM has run.
               export XDG_RUNTIME_DIR="${sessionDir}"
+              ${rendererSetup}
               capture=""
               for _ in {1..600}; do
                 for socket in "$XDG_RUNTIME_DIR"/wayland-*; do
@@ -471,6 +513,7 @@ in {
             inherit (cfg) enable user uid address passwordFile selkiesPort cssScaling mode encoder framerate rateControlMode videoBitrate keyframeInterval useCpu dualMode alignedResolution;
             headless.enable = cfg.headless.enable;
             headless.softwareRenderer = cfg.headless.softwareRenderer;
+            headless.renderDevice = cfg.headless.renderDevice;
           };
         };
       };

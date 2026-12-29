@@ -32,6 +32,7 @@ with lib; let
     if cfg.headless.compositor == "niri"
     then "${pkgs.niri}/bin/niri"
     else umbriel;
+  compositorIsUmbriel = cfg.headless.compositor == "umbriel";
   nestedDesktop =
     if cfg.headless.compositor == "niri"
     then "niri"
@@ -454,10 +455,11 @@ in {
     ]))
 
     (optionalAttrs (options ? home-manager && options ? heywoodlh.umbriel) (mkIf cfg.headless.enable {
-      heywoodlh.umbriel.enable = true;
+      heywoodlh.umbriel.enable = mkForce compositorIsUmbriel;
 
       home-manager.users.${user} = {
-        heywoodlh.home.umbriel.enable = true;
+        heywoodlh.home.umbriel.enable = mkForce compositorIsUmbriel;
+        heywoodlh.home.niri.enable = mkForce (!compositorIsUmbriel);
         heywoodlh.home.noctalia = {
           idleLock = mkDefault false;
           idleScreenOff = mkDefault false;

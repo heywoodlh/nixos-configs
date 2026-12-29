@@ -7482,6 +7482,32 @@ string
 
 
 
+## heywoodlh\.nixos\.selkies\.alignedResolution
+
+
+
+Force the display resolution to a multiple of 16 pixels\. Odd sizes give H\.264 a
+partial macroblock at the right and bottom edges, which some decoders paint as
+glitches; aligning costs at most 15 pixels of desktop\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
+
+
+
 ## heywoodlh\.nixos\.selkies\.container\.enable
 
 

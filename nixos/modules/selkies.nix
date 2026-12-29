@@ -142,6 +142,15 @@ in {
       '';
       type = types.nullOr types.str;
     };
+    alignedResolution = mkOption {
+      default = false;
+      description = ''
+        Force the display resolution to a multiple of 16 pixels. Odd sizes give H.264 a
+        partial macroblock at the right and bottom edges, which some decoders paint as
+        glitches; aligning costs at most 15 pixels of desktop.
+      '';
+      type = types.bool;
+    };
     rateControlMode = mkOption {
       default = null;
       description = ''
@@ -261,6 +270,9 @@ in {
             }
             // optionalAttrs (!cfg.dualMode) {
               SELKIES_ENABLE_DUAL_MODE = "false";
+            }
+            // optionalAttrs cfg.alignedResolution {
+              SELKIES_FORCE_ALIGNED_RESOLUTION = "true";
             }
             // optionalAttrs cfg.cssScaling {
               SELKIES_USE_CSS_SCALING = "true";
@@ -456,7 +468,7 @@ in {
             linger = true;
           };
           heywoodlh.nixos.selkies = {
-            inherit (cfg) enable user uid address passwordFile selkiesPort cssScaling mode encoder framerate rateControlMode videoBitrate keyframeInterval useCpu dualMode;
+            inherit (cfg) enable user uid address passwordFile selkiesPort cssScaling mode encoder framerate rateControlMode videoBitrate keyframeInterval useCpu dualMode alignedResolution;
             headless.enable = cfg.headless.enable;
             headless.softwareRenderer = cfg.headless.softwareRenderer;
           };

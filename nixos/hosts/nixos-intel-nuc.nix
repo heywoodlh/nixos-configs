@@ -200,6 +200,8 @@
     rateControlMode = "crf";
     videoBitrate = "20000";
     useCpu = false;
+    # Odd display sizes leave a partial H.264 macroblock at the edges.
+    alignedResolution = true;
     # WebRTC has no media path through the Cloudflare tunnel; keep clients on MSE.
     mode = "websockets";
     dualMode = false;

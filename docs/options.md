@@ -7677,6 +7677,32 @@ false
 
 
 
+## heywoodlh\.nixos\.selkies\.headless\.compositor
+
+
+
+Compositor for the nested session\. Niri renders through smithay’s GLES renderer
+instead of SceneFX, and composites a nested session of its own; Umbriel’s shm-only
+parent path is the one that has been tearing\.
+
+
+
+*Type:*
+one of “umbriel”, “niri”
+
+
+
+*Default:*
+
+```nix
+"umbriel"
+```
+
+*Declared by:*
+ - [https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies\.nix](https://tangled.org/heywoodlh.io/nixos-configs/blob/main/nixos/modules/selkies.nix)
+
+
+
 ## heywoodlh\.nixos\.selkies\.headless\.renderDevice
 
 

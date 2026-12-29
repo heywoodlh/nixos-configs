@@ -208,6 +208,7 @@
     # The phone is the bottleneck: half the frames and half the bandwidth.
     framerate = "30";
     headless.enable = true;
+    headless.compositor = "niri";
     container.enable = true;
     passwordFile = "/home/heywoodlh/.config/remote-desktop/password";
   };

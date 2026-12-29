@@ -11,7 +11,7 @@ with lib; let
   user = cfg.user;
   homeDir = config.users.users.${user}.home;
   runtimeDir = "/run/user/${toString cfg.uid}";
-  headlessService = "${user}-umbriel";
+  headlessService = "${user}-${cfg.headless.compositor}";
   # The headless stack gets a runtime dir of its own so its Wayland sockets can
   # never collide with, or be picked up as, the seat session's. Audio and the
   # session bus stay on the shared dir so the nested desktop keeps working.
@@ -28,6 +28,14 @@ with lib; let
     });
   };
   umbriel = "${umbrielPackage}/bin/umbriel";
+  nestedCompositor =
+    if cfg.headless.compositor == "niri"
+    then "${pkgs.niri}/bin/niri"
+    else umbriel;
+  nestedDesktop =
+    if cfg.headless.compositor == "niri"
+    then "niri"
+    else "umbriel";
   sessionUnits = ["display-manager.service"] ++ optional cfg.headless.enable "${headlessService}.service";
   selkies = pkgs.callPackage "${nixtop-source}/pkgs/selkies/package.nix" {};
   renderNodeSetup = ''
@@ -212,6 +220,15 @@ in {
         '';
         type = types.bool;
       };
+      compositor = mkOption {
+        default = "umbriel";
+        description = ''
+          Compositor for the nested session. Niri renders through smithay's GLES renderer
+          instead of SceneFX, and composites a nested session of its own; Umbriel's shm-only
+          parent path is the one that has been tearing.
+        '';
+        type = types.enum ["umbriel" "niri"];
+      };
       softwareRenderer = mkOption {
         default = true;
         description = ''
@@ -357,7 +374,7 @@ in {
         users.users.${user}.extraGroups = ["render" "video"];
 
         systemd.services.${headlessService} = {
-          description = "Umbriel session for ${user} inside the Selkies virtual display";
+          description = "${nestedDesktop} session for ${user} inside the Selkies virtual display";
           wantedBy = ["multi-user.target"];
           # The session retries until selkies publishes its socket; never rate-limit it.
           startLimitIntervalSec = 0;
@@ -370,29 +387,30 @@ in {
           ];
           requires = ["selkies.service"];
           partOf = ["selkies.service"];
-          environment = {
-            XDG_RUNTIME_DIR = sessionDir;
-            PIPEWIRE_RUNTIME_DIR = runtimeDir;
-            PULSE_SERVER = "unix:${runtimeDir}/pulse/native";
-            DBUS_SESSION_BUS_ADDRESS = "unix:path=${runtimeDir}/bus";
-            XDG_SESSION_TYPE = "wayland";
-            XDG_CURRENT_DESKTOP = "umbriel";
-          }
-          // optionalAttrs cfg.headless.softwareRenderer {
-            # llvmpipe defers draws to worker threads, so a buffer handed to the
-            # parent before they finish arrives torn.
-            MESA_GLTHREAD = "false";
-            LP_NUM_THREADS = "0";
-          };
+          environment =
+            {
+              XDG_RUNTIME_DIR = sessionDir;
+              PIPEWIRE_RUNTIME_DIR = runtimeDir;
+              PULSE_SERVER = "unix:${runtimeDir}/pulse/native";
+              DBUS_SESSION_BUS_ADDRESS = "unix:path=${runtimeDir}/bus";
+              XDG_SESSION_TYPE = "wayland";
+              XDG_CURRENT_DESKTOP = nestedDesktop;
+            }
+            // optionalAttrs (cfg.headless.compositor == "umbriel" && cfg.headless.softwareRenderer) {
+              # llvmpipe defers draws to worker threads, so a buffer handed to the
+              # parent before they finish arrives torn.
+              MESA_GLTHREAD = "false";
+              LP_NUM_THREADS = "0";
+            };
           serviceConfig = {
             User = user;
             PAMName = "login";
             WorkingDirectory = homeDir;
             ExecStartPre = "${pkgs.coreutils}/bin/install -d -m 0700 ${sessionDir}";
-            ExecStart = pkgs.writeShellScript "${user}-umbriel" ''
+            ExecStart = pkgs.writeShellScript "${user}-session" ''
               # pam_systemd resets XDG_RUNTIME_DIR, so set the session dir after PAM has run.
               export XDG_RUNTIME_DIR="${sessionDir}"
-              ${rendererSetup}
+              ${optionalString (cfg.headless.compositor == "umbriel") rendererSetup}
               capture=""
               for _ in {1..600}; do
                 for socket in "$XDG_RUNTIME_DIR"/wayland-*; do
@@ -412,7 +430,7 @@ in {
               # compositor reuses the same name and would otherwise look unchanged.
               before="$(${pkgs.coreutils}/bin/stat -c %i "$XDG_RUNTIME_DIR"/wayland-* 2>/dev/null | tr '\n' ' ')"
               rm -f "${displayFile}"
-              ${umbriel} &
+              ${nestedCompositor} &
               pid=$!
               for _ in {1..300}; do
                 for socket in "$XDG_RUNTIME_DIR"/wayland-*; do
@@ -513,6 +531,7 @@ in {
           heywoodlh.nixos.selkies = {
             inherit (cfg) enable user uid address passwordFile selkiesPort cssScaling mode encoder framerate rateControlMode videoBitrate keyframeInterval useCpu dualMode alignedResolution;
             headless.enable = cfg.headless.enable;
+            headless.compositor = cfg.headless.compositor;
             headless.softwareRenderer = cfg.headless.softwareRenderer;
             headless.renderDevice = cfg.headless.renderDevice;
           };

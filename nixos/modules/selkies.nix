@@ -454,6 +454,12 @@ in {
       })
     ]))
 
+    (mkIf (cfg.headless.enable && !compositorIsUmbriel) {
+      # The machine type pins the seat session to Umbriel's desktop file.
+      services.displayManager.defaultSession = mkForce "niri";
+      programs.niri.enable = mkDefault true;
+    })
+
     (optionalAttrs (options ? home-manager && options ? heywoodlh.umbriel) (mkIf cfg.headless.enable {
       heywoodlh.umbriel.enable = mkForce compositorIsUmbriel;
 

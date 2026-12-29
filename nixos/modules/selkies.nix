@@ -332,6 +332,11 @@ in {
             ExecStart = pkgs.writeShellScript "${user}-selkies" ''
               # pam_systemd resets XDG_RUNTIME_DIR, so set the session dir after PAM has run.
               export XDG_RUNTIME_DIR="${sessionDir}"
+              ${renderNodeSetup}
+              if [ -n "$render_node" ]; then
+                # Outside a container this compositor renders on the GPU; keep it there.
+                export SELKIES_RENDER_DRI="$render_node"
+              fi
               ${optionalString (!cfg.headless.enable) waitForDesktop}
               SELKIES_BASIC_AUTH_PASSWORD=$(<"$CREDENTIALS_DIRECTORY/password")
               export SELKIES_BASIC_AUTH_PASSWORD

@@ -345,6 +345,7 @@
         ./nixos/modules/nvidia-patch.nix
         ./nixos/modules/nvidia-hang-watchdog.nix
         ./nixos/modules/gaming.nix
+        ./nixos/modules/jovian.nix
         ./nixos/modules/cachyos-kernel.nix
         ./nixos/modules/steam-deck.nix
         ./nixos/modules/vmware-workstation.nix
@@ -367,7 +368,6 @@
       home-manager.nixosModules.home-manager
       inputs.stylix.nixosModules.stylix
       inputs.kyle.nixosModules.appleSilicon
-      inputs.jovian-nixos.nixosModules.default
       inputs.steam-asahi.nixosModules.default
       inputs.tether.nixosModules.default
     ];

@@ -122,6 +122,14 @@ Everything is wired in the root `flake.nix`:
 - NixOS configurations are usually built with a helper script called
   `nixos-switch`, which runs
   `sudo nixos-rebuild switch --flake ~/opt/nixos-configs#$(hostname)`.
+- Every pull request must carry a deploy command for its current head, using
+  the fully qualified flake URI with the full 40-character rev so it does not
+  depend on a local checkout:
+  `sudo nixos-rebuild switch --accept-flake-config --flake "github:heywoodlh/nixos-configs/<rev>#<host>"`.
+  Keep that command in the first comment (the pull request description) and
+  update it on every push, so the description always names the latest rev
+  instead of a superseded one. Give the same command in the reply when handing
+  back the pull request, with one line per host the change touches.
 - Agents: do not build or cache NixOS closures locally. Validate with
   `nix-instantiate --parse`, `nix eval`, and `kubectl create
   --dry-run=client` (for `kubernetes` manifests) only; GitHub Actions builds

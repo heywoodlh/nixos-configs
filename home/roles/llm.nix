@@ -161,6 +161,20 @@ with lib; let
     All of this user's hosts are connected to each other via Tailscale
     (tailnet: `barn-banana.ts.net`). Use `<hostname>.barn-banana.ts.net`
     for cross-host SSH/HTTP access.
+
+    ## Delivering NixOS changes
+
+    When handing back a `~/opt/nixos-configs` pull request, always give the
+    deploy command for its current head, fully qualified so it does not depend
+    on a local checkout, with the full 40-character rev:
+
+    ```
+    sudo nixos-rebuild switch --accept-flake-config --flake "github:heywoodlh/nixos-configs/<rev>#<host>"
+    ```
+
+    Give one line per host the change touches, and keep the same command
+    updated in the pull request's description on every push so it never names
+    a superseded rev.
   '';
   memosAgentContext = ''
     The shared instance is at ${memosRemoteUrl}; write to it with

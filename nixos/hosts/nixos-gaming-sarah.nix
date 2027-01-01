@@ -151,11 +151,25 @@ in {
       command = "${apple-music}/bin/apple-music";
     };
   in {
-    # KDE's hybrid-sleep mode powers the host down, leaving it unreachable until woken at the case
-    home.activation.powerdevilSleepMode = ''
-      ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file "$HOME/.config/powerdevilrc" \
-        --group AC --group SuspendAndShutdown --key SleepMode 1
-    '';
+    # Sunshine captures HDMI-A-1 over KMS, so a blanked/DPMS-off output tears the stream down.
+    # Never turn the display off or dim it. The host itself may still suspend after 30 min idle
+    # (standby == suspend-to-idle, which keeps the NIC powered so wake-on-lan still works).
+    programs.plasma = {
+      kscreenlocker = {
+        autoLock = false;
+        lockOnResume = false;
+      };
+      powerdevil.AC = {
+        turnOffDisplay.idleTimeout = "never";
+        dimDisplay.enable = false;
+        autoSuspend.action = "sleep";
+        autoSuspend.idleTimeout = 1800;
+        whenSleepingEnter = "standby";
+      };
+      # powerdevil 6.8 keeps this boolean beside the timeout; System Settings writes both when
+      # "Turn off screen" is set to Never, and plasma-manager does not manage the boolean.
+      configFile."powerdevilrc"."AC/Display".TurnOffDisplayWhenIdle = false;
+    };
 
     heywoodlh.home = {
       applications = [

@@ -133,6 +133,15 @@ in {
     ${pkgs.ethtool}/bin/ethtool -s enp2s0 wol g
   '';
 
+  # Suspend-to-idle keeps the NIC powered, so a magic packet still wakes the host
+  boot.kernelParams = ["mem_sleep_default=s2idle"];
+
+  systemd.sleep.settings.Sleep = {
+    AllowHibernation = false;
+    AllowHybridSleep = false;
+    AllowSuspendThenHibernate = false;
+  };
+
   home-manager.users.heywoodlh = let
     apple-music = pkgs.writeShellScriptBin "apple-music" ''
       ${pkgs.google-chrome}/bin/google-chrome-stable --password-store=basic --app=https://music.apple.com
@@ -142,6 +151,12 @@ in {
       command = "${apple-music}/bin/apple-music";
     };
   in {
+    # KDE's hybrid-sleep mode powers the host down, leaving it unreachable until woken at the case
+    home.activation.powerdevilSleepMode = ''
+      ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file "$HOME/.config/powerdevilrc" \
+        --group AC --group SuspendAndShutdown --key SleepMode 1
+    '';
+
     heywoodlh.home = {
       applications = [
         apple-music-desktop

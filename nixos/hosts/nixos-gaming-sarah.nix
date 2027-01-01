@@ -133,6 +133,15 @@ in {
     ${pkgs.ethtool}/bin/ethtool -s enp2s0 wol g
   '';
 
+  # Suspend-to-idle keeps the NIC powered, so a magic packet still wakes the host
+  boot.kernelParams = ["mem_sleep_default=s2idle"];
+
+  systemd.sleep.settings.Sleep = {
+    AllowHibernation = false;
+    AllowHybridSleep = false;
+    AllowSuspendThenHibernate = false;
+  };
+
   home-manager.users.heywoodlh = let
     apple-music = pkgs.writeShellScriptBin "apple-music" ''
       ${pkgs.google-chrome}/bin/google-chrome-stable --password-store=basic --app=https://music.apple.com
@@ -142,6 +151,26 @@ in {
       command = "${apple-music}/bin/apple-music";
     };
   in {
+    # Sunshine captures HDMI-A-1 over KMS, so a blanked/DPMS-off output tears the stream down.
+    # Never turn the display off or dim it. The host itself may still suspend after 30 min idle
+    # (standby == suspend-to-idle, which keeps the NIC powered so wake-on-lan still works).
+    programs.plasma = {
+      kscreenlocker = {
+        autoLock = false;
+        lockOnResume = false;
+      };
+      powerdevil.AC = {
+        turnOffDisplay.idleTimeout = "never";
+        dimDisplay.enable = false;
+        autoSuspend.action = "sleep";
+        autoSuspend.idleTimeout = 1800;
+        whenSleepingEnter = "standby";
+      };
+      # powerdevil 6.8 keeps this boolean beside the timeout; System Settings writes both when
+      # "Turn off screen" is set to Never, and plasma-manager does not manage the boolean.
+      configFile."powerdevilrc"."AC/Display".TurnOffDisplayWhenIdle = false;
+    };
+
     heywoodlh.home = {
       applications = [
         apple-music-desktop

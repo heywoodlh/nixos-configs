@@ -191,14 +191,31 @@
     SUBSYSTEM=="hidraw", KERNELS=="0005:045E:*", GROUP="input", MODE="0660"
   '';
 
-  heywoodlh.nixos.remote-desktop = {
+  heywoodlh.nixos.selkies = {
     enable = true;
     address = "100.88.18.11";
     cssScaling = true;
     keyframeInterval = 2;
+    # CBR at the 8 Mbps default starves large updates and leaves stale macroblocks.
+    rateControlMode = "crf";
+    videoBitrate = "20000";
+    useCpu = false;
+    # Odd display sizes leave a partial H.264 macroblock at the edges.
+    alignedResolution = true;
+    # WebRTC has no media path through the Cloudflare tunnel; keep clients on MSE.
+    mode = "websockets";
+    dualMode = false;
+    # The phone is the bottleneck: half the frames and half the bandwidth.
+    framerate = "30";
     headless.enable = true;
+    headless.compositor = "niri";
+    container.enable = true;
     passwordFile = "/home/heywoodlh/.config/remote-desktop/password";
   };
-  home-manager.users.heywoodlh.heywoodlh.home.noctalia.idleLock = true;
+  home-manager.users.heywoodlh.heywoodlh.home.noctalia = {
+    lockScreen = true;
+    idleLock = true;
+    idleScreenOff = true;
+  };
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [8082];
 }

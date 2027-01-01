@@ -10,14 +10,12 @@ with lib.types; let
   cfg = config.heywoodlh.nixos.sunshine;
   umbriel = "${config.programs.umbriel.package}/bin/umbriel";
   useKde = config.heywoodlh.nixos.kde.enable;
-  wakeMonitors =
-    if useKde
-    then "${pkgs.kdePackages.libkscreen}/bin/kscreen-doctor -d on"
-    else "${umbriel} msg dpms-on";
+  # kscreen-doctor needs the Wayland platform; without it, it exits 0 and leaves DPMS off.
   powerOnMonitors =
     if useKde
     then "QT_QPA_PLATFORM=wayland DISPLAY=:0 ${pkgs.kdePackages.libkscreen}/bin/kscreen-doctor --dpms on"
     else "${umbriel} msg dpms-on";
+  wakeMonitors = powerOnMonitors;
   # Dummy HDMI adapters only advertise a fixed EDID mode list, so inject
   # client resolutions as custom modes before switching to them.
   autoAdjustRes =
@@ -145,7 +143,7 @@ in {
     };
     systemd.user.services.sunshine-wake-monitor = lib.mkIf config.services.sunshine.enable {
       description = "Monitor Sunshine TCP connections and wake monitors";
-      wantedBy = ["multi-user.target"];
+      wantedBy = ["default.target"];
       after = ["network-online.target"];
       wants = ["network-online.target"];
       serviceConfig = {
@@ -158,6 +156,22 @@ in {
           done
         '';
         Restart = "on-failure";
+      };
+    };
+
+    # A resume leaves the output DPMS-off, so KMS capture finds no monitor and Sunshine
+    # exits to a restart loop until the display is powered back on.
+    systemd.user.services.sunshine-resume = lib.mkIf config.services.sunshine.enable {
+      description = "Power the display on and restart Sunshine after resume";
+      after = ["suspend.target" "hibernate.target" "hybrid-sleep.target"];
+      wantedBy = ["suspend.target" "hibernate.target" "hybrid-sleep.target"];
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = pkgs.writeShellScript "sunshine_resume" ''
+          sleep 3
+          ${wakeMonitors}
+          ${pkgs.systemd}/bin/systemctl --user restart sunshine.service
+        '';
       };
     };
 
@@ -225,6 +239,13 @@ in {
       capSysAdmin = true;
       openFirewall = true;
     };
+
+    systemd.user.services.sunshine.serviceConfig.ExecStartPre = lib.mkIf config.services.sunshine.enable "-${pkgs.writeShellScript "sunshine_wake_display" ''
+      for _ in 1 2 3 4 5; do
+        ${wakeMonitors} && exit 0
+        sleep 2
+      done
+    ''}";
 
     security.wrappers.sunshine.capabilities = lib.mkForce "cap_sys_admin+p cap_sys_nice+p";
 

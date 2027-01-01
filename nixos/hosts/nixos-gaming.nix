@@ -164,6 +164,19 @@ in {
   home-manager.users.heywoodlh = {
     heywoodlh.home.umbriel.outputs."HDMI-A-1".mode = "2560x1440@143.972";
 
+    # Sunshine captures HDMI-A-1 over KMS, so a blanked output tears the stream down.
+    programs.plasma = {
+      kscreenlocker = {
+        autoLock = false;
+        lockOnResume = false;
+      };
+      powerdevil.AC = {
+        turnOffDisplay.idleTimeout = "never";
+        dimDisplay.enable = false;
+      };
+      configFile."powerdevilrc"."AC/Display".TurnOffDisplayWhenIdle = false;
+    };
+
     # ELDEN RING Reforged saves live in the game's Proton prefix, not in the mod
     # directory, so sync that directory with steam-deck.
     services.syncthing.settings = {

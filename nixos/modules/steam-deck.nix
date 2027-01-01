@@ -35,12 +35,20 @@ in {
             config.allowUnfree = true;
           })._1password-gui;
 
-        pipewire-jupiter = prev.pipewire-jupiter.overrideAttrs (old: {
-          patches =
-            builtins.filter
-            (p: !(lib.hasSuffix "0060-libjack-path.patch" (builtins.toString p)))
-            (old.patches or []);
-        });
+        # jovian's pipewire fork vendors these changes, so the upstream patches must not be applied
+        jovianPackages =
+          prev.jovianPackages
+          // {
+            pipewire = prev.jovianPackages.pipewire.overrideAttrs (old: {
+              patches =
+                builtins.filter
+                (p:
+                  !(lib.any
+                    (name: lib.hasSuffix name (builtins.toString p))
+                    ["0060-libjack-path.patch" "libcamera-0.8-compat.patch"]))
+                (old.patches or []);
+            });
+          };
       })
     ];
 

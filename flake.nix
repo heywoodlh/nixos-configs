@@ -12,7 +12,7 @@
       inputs.nixpkgs.follows = "nixpkgs-nvidia";
       inputs.utils.follows = "flake-utils";
     };
-    nixpkgs-jovian-nixos.url = "github:NixOS/nixpkgs/56c02bc00adcf003215cc4bd996d6efaf4cff188";
+    nixpkgs-jovian-nixos.url = "github:NixOS/nixpkgs/78cc855faf4382e44b781c23bf9f456b924ef0e2";
     stylix = {
       url = "github:nix-community/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -345,6 +345,7 @@
         ./nixos/modules/nvidia-patch.nix
         ./nixos/modules/nvidia-hang-watchdog.nix
         ./nixos/modules/gaming.nix
+        ./nixos/modules/jovian.nix
         ./nixos/modules/cachyos-kernel.nix
         ./nixos/modules/steam-deck.nix
         ./nixos/modules/vmware-workstation.nix
@@ -367,7 +368,6 @@
       home-manager.nixosModules.home-manager
       inputs.stylix.nixosModules.stylix
       inputs.kyle.nixosModules.appleSilicon
-      inputs.jovian-nixos.nixosModules.default
       inputs.steam-asahi.nixosModules.default
       inputs.tether.nixosModules.default
     ];

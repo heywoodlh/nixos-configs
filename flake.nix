@@ -12,7 +12,7 @@
       inputs.nixpkgs.follows = "nixpkgs-nvidia";
       inputs.utils.follows = "flake-utils";
     };
-    nixpkgs-jovian-nixos.url = "github:NixOS/nixpkgs/78cc855faf4382e44b781c23bf9f456b924ef0e2";
+    nixpkgs-jovian-nixos.url = "github:NixOS/nixpkgs/42e80bdb073e6a841e528a0dac6fc8817b4ed35f";
     stylix = {
       url = "github:nix-community/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
